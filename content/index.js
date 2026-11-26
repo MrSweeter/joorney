@@ -54,7 +54,8 @@ async function onVersionLoaded() {
         return handleMessage(message, sender);
     });
 
-    sendRuntimeMessage(MESSAGE_ACTION.TO_BACKGROUND.TAB_LOADED);
+    // The background sets the tab's toolbar icon from it (background/src/toolbar_state.js)
+    sendRuntimeMessage(MESSAGE_ACTION.TO_BACKGROUND.TAB_LOADED, { versionInfo });
 
     loadedURL = url;
 }
