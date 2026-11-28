@@ -6,7 +6,8 @@
 
 import { hasChanged } from './compare.js';
 
-// Bumping it requires a migrate_<previous>.js registered in MIGRATIONS below
+// Bumping it requires a migrate_<previous>.js registered in MIGRATIONS below, and an example of the new version in
+// assets/examples (npm run examples-check)
 export const CONFIGURATION_VERSION = 3;
 
 // Pure comparison, in its own module for src/api/local.js (bundled in the content scripts, without the migrators)
