@@ -2,6 +2,7 @@ import { getSunRiseSunSet } from '../../api/sun.js';
 import BackgroundFeature from '../../generic/background.js';
 import { StorageSync, Tabs } from '../../utils/browser.js';
 import { getThemeModeCookie, setThemeModeCookie } from '../../utils/cookies.js';
+import { sanitizeVersion } from '../../utils/version.js';
 import configuration from './configuration.js';
 
 export default class ThemeSwitchBackgroundFeature extends BackgroundFeature {
@@ -63,7 +64,7 @@ export default class ThemeSwitchBackgroundFeature extends BackgroundFeature {
         // [ODOO] < 17.2
         if (`${url}`.includes('action=studio')) return;
         // [ODOO] < 17.4
-        const useConfiguredCookie = args.version < 17.4;
+        const useConfiguredCookie = Number.parseFloat(sanitizeVersion(args.version?.version)) < 17.4;
         const origin = url.origin;
         const currentMode = await getThemeModeCookie(origin, useConfiguredCookie);
 
