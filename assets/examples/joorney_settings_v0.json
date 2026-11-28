@@ -1,0 +1,170 @@
+{
+    "adminDebugLoginRunbotEnabled": true,
+    "ambientEnabled": true,
+    "ambientStatus": {
+        "aprilfool-yly": false
+    },
+    "ambientWhitelistMode": false,
+    "assignMeTaskEnabled": true,
+    "autoOpenRunbotContextMenu": {
+        "joorney_autoOpenRunbot_open_with_version": {
+            "id": "joorney_autoOpenRunbot_open_with_version",
+            "title": "Open runbot with version %version%",
+            "active": true,
+            "favorite": true,
+            "order": 100
+        }
+    },
+    "autoOpenRunbotEnabled": true,
+    "awesomeLoadingImages": [
+        "joorney://loader",
+        "https://github.githubassets.com/images/mona-loading-dark.gif",
+        "https://media.tenor.com/nBt6RZkFJh8AAAAi/never-gonna.gif",
+        "https://static.wikia.nocookie.net/fbbc7304-c0ac-44dc-9ccd-a839ee627a9a/scale-to-width/370"
+    ],
+    "awesomeLoadingLargeEnabled": false,
+    "awesomeLoadingLargeImage": "joorney://loader",
+    "awesomeLoadingSmallEnabled": true,
+    "awesomeLoadingSmallImage": "joorney://loader",
+    "awesomeStyleCSS": "/* Joorney example: wider form sheets on large screens */\n@media (min-width: 1600px) {\n    .o_form_view .o_form_sheet_bg > .o_form_sheet {\n        max-width: 1400px;\n    }\n}\n",
+    "awesomeStyleEnabled": true,
+    "cacheEncodingBase64": true,
+    "contextOdooMenusContextMenu": {
+        "3f9a1c2e": {
+            "path": "Technical/User Interface/Views",
+            "order": 0,
+            "active": true,
+            "favorite": true
+        },
+        "8b4d7e10": {
+            "path": "Technical/Actions/Server Actions",
+            "order": 1,
+            "active": true,
+            "favorite": true
+        },
+        "c2e85a47": {
+            "path": "Technical/Actions/Window Actions",
+            "order": 2,
+            "active": true,
+            "favorite": false
+        },
+        "5d0b9f36": {
+            "path": "Technical/Automation/Scheduled Actions",
+            "order": 3,
+            "active": true,
+            "favorite": false
+        },
+        "a71c4e92": {
+            "path": "Technical/Sequences & Identifiers/External Identifiers",
+            "order": 4,
+            "active": true,
+            "favorite": true
+        },
+        "e6f3082b": {
+            "path": "Technical/Security/Access Rights",
+            "order": 5,
+            "active": true,
+            "favorite": true
+        },
+        "9c2a6d54": {
+            "path": "Technical/Security/Record Rules",
+            "order": 6,
+            "active": true,
+            "favorite": false
+        },
+        "1e7b5f83": {
+            "path": "Technical/User Interface/Menu Items",
+            "order": 7,
+            "active": true,
+            "favorite": false
+        },
+        "f40d9c61": {
+            "path": "Technical/Database Structure/Models",
+            "order": 8,
+            "active": true,
+            "favorite": false
+        },
+        "6a8e2b1d": {
+            "path": "Settings/General Settings",
+            "order": 9,
+            "active": true,
+            "favorite": false
+        },
+        "b3c7d905": {
+            "path": "Users & Companies/Users",
+            "order": 10,
+            "active": true,
+            "favorite": false
+        }
+    },
+    "contextOdooMenusEnabled": true,
+    "contextOdooMenusWhitelistMode": false,
+    "developerMode": false,
+    "followUnfollowEnabled": true,
+    "followUnfollowWhitelistMode": false,
+    "impersonateLoginRunbotEnabled": true,
+    "languageMode": "system",
+    "languageStatic": "en",
+    "newServerActionCodeEnabled": true,
+    "newServerActionCodeWhitelistMode": false,
+    "omniboxFocusCurrentTab": false,
+    "optionsAdvancedHostView": true,
+    "originsFilterIsBlacklist": true,
+    "originsFilterOrigins": {
+        "https://www.odoo.com": {
+            "awesomeStyle": true,
+            "pinMessage": true,
+            "showMyBadge": true,
+            "starringTaskEffect": true
+        },
+        "http://localhost:8069": {
+            "pinMessage": true,
+            "showMyBadge": true
+        },
+        "regex://.*\\.runbot\\d{3}\\.odoo\\.com": {
+            "awesomeStyle": true,
+            "unfocusApp": true
+        }
+    },
+    "pinMessageContextMenu": {},
+    "pinMessageDefaultShown": false,
+    "pinMessageEnabled": true,
+    "pinMessageSelfAuthorEnabled": true,
+    "pinMessageWhitelistMode": true,
+    "saveKnowledgeEnabled": false,
+    "showMyBadgeEnabled": true,
+    "showMyBadgeWhitelistMode": true,
+    "starringTaskEffectEnabled": false,
+    "supportedDevVersions": [],
+    "supportedVersions": ["17.0", "18.0", "19.0", "20.0"],
+    "themeSwitchDarkStartTime": "20:30",
+    "themeSwitchDarkStopTime": "07:30",
+    "themeSwitchEnabled": true,
+    "themeSwitchLocationLatitude": "51.477928",
+    "themeSwitchLocationLongitude": "-0.001545",
+    "themeSwitchMode": "dynamicTime",
+    "toastMode": "ui",
+    "toastType": "{\"info\":false,\"warning\":true,\"danger\":true,\"success\":false}",
+    "tooltipMetadataEnabled": true,
+    "tooltipMetadataWhitelistMode": false,
+    "unfocusAppDarkImageURL": "https://i.imgur.com/YzShNtH.png",
+    "unfocusAppEnabled": true,
+    "unfocusAppLightImageURL": "https://i.imgur.com/AkTvOga.png",
+    "unfocusAppOrigins": {
+        "https://www.odoo.com": {
+            "base.menu_administration": 2,
+            "project.menu_main_pm": 2,
+            "mail.menu_root_discuss": 0,
+            "utm.menu_link_tracker_root": 0
+        }
+    },
+    "unfocusAppReorderEnabled": true,
+    "unfocusAppShareEnabled": false,
+    "useSimulatedUI": false,
+    "windowActionFallbacks": {
+        "https://www.odoo.com": {
+            "my-tasks": "project.task",
+            "all-tasks": "project.task"
+        }
+    }
+}
