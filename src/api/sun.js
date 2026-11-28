@@ -1,5 +1,9 @@
 import { Console } from '../utils/browser.js';
+import { roundCoordinate } from '../utils/util.js';
 import { getSunSchedule, setSunSchedule } from './local.js';
+
+// About 1 km: moves the sun times by a few seconds at most
+export const LOCATION_DECIMALS = 2;
 
 const FULL_DAY_SECONDS = 24 * 60 * 60;
 
@@ -51,8 +55,8 @@ export async function getSunRiseSunSet(latitude, longitude) {
     try {
         // "auto" gives times local to the coordinates: only a fallback when the browser timezone is unknown
         const params = new URLSearchParams({
-            latitude,
-            longitude,
+            latitude: roundCoordinate(latitude, LOCATION_DECIMALS),
+            longitude: roundCoordinate(longitude, LOCATION_DECIMALS),
             daily: 'sunrise,sunset,daylight_duration',
             timezone: timezone || 'auto',
             forecast_days: 1,

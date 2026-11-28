@@ -196,10 +196,6 @@
     width: 100%;
 }
 
-.joorney-ts-field.is-place {
-    flex-basis: 240px;
-}
-
 .joorney-ts-field .joorney-input[readonly] {
     color: var(--joorney-text-muted);
     cursor: default;
@@ -207,16 +203,76 @@
     border-style: dashed;
 }
 
-/* Its own row under the fields: the data source is credited where it is used */
-.joorney-ts-credit {
+.joorney-ts-field.is-place {
+    flex: 1 1 280px;
+}
+
+/* Its own row under the fields: inside the place field it would lift its input above the others
+   (align-items: flex-end), and the data source is credited where it is used */
+.joorney-ts-place-notes {
     flex-basis: 100%;
-    margin: -12px 0 0;
+    margin-top: -12px;
+}
+
+.joorney-ts-search {
+    position: relative;
+}
+
+.joorney-ts-search-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    z-index: 2;
+    max-height: 260px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border);
+    border-radius: var(--joorney-radius-control);
+    box-shadow: var(--joorney-shadow-pop);
+}
+
+.joorney-ts-search-group {
+    padding: 8px 10px 4px;
+    font-size: 12px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ts-search-options {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.joorney-ts-search-result {
+    padding: 6px 10px;
+    color: var(--joorney-text);
+    cursor: pointer;
+    border-radius: var(--joorney-radius-control);
+}
+
+.joorney-ts-search-result:hover,
+.joorney-ts-search-result[aria-selected="true"] {
+    background: var(--joorney-hover);
+}
+
+.joorney-ts-search-status {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ts-credit {
+    margin: 4px 0 0;
     font-size: 12px;
     color: var(--joorney-text-muted);
 }
 
 .joorney-ts-credit a {
-    color: var(--joorney-text);
+    color: inherit;
     text-decoration: underline;
 }
 

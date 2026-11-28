@@ -164,7 +164,10 @@ const themeSwitch = () => `
         <div class="joorney-ts-fields" id="joorney-ts-location" hidden>
             <div class="joorney-ts-field is-place">
                 <label class="joorney-label" for="joorney_theme_switch_place" data-i18n="optionsThemeSwitch_place">Place</label>
-                <select id="joorney_theme_switch_place" class="joorney-input"></select>
+                <div class="joorney-ts-search">
+                    <input id="joorney_theme_switch_place" class="joorney-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="joorney_theme_switch_place_list" aria-describedby="joorney_theme_switch_search_status" autocomplete="off" spellcheck="false">
+                    <ul id="joorney_theme_switch_place_list" class="joorney-ts-search-results" role="listbox" hidden></ul>
+                </div>
             </div>
             <div class="joorney-ts-field">
                 <label class="joorney-label" for="joorney_theme_switch_latitude" data-i18n="optionsThemeSwitch_latitude">Latitude</label>
@@ -177,7 +180,10 @@ const themeSwitch = () => `
             <button type="button" id="joorney_theme_switch_get_location_button" class="joorney-btn is-secondary">
                 ${iconHTML('my_location')}<span data-i18n="optionsPreferences_getLocation">Get current location</span>
             </button>
-            <p class="joorney-ts-credit"><span data-i18n="optionsThemeSwitch_credit">Sunrise and sunset by</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
+            <div class="joorney-ts-place-notes">
+                <p id="joorney_theme_switch_search_status" class="joorney-ts-search-status" aria-live="polite"></p>
+                <p class="joorney-ts-credit"><span data-i18n="optionsThemeSwitch_credit">Sunrise, sunset and place search by</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
+            </div>
         </div>
         <div class="joorney-ts-fields" id="joorney-ts-time" hidden>
             <div class="joorney-ts-field">
