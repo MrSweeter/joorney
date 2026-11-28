@@ -38,11 +38,13 @@ export default class ThemeSwitchPopupFeature extends PopupCustomizableFeature {
         const select = this.container.querySelector('#joorney_theme_switch_mode_switcher');
         const placeRow = this.container.querySelector('[data-role="place"]');
         const placeSelect = this.container.querySelector('#joorney_theme_switch_place_switcher');
-        const { themeSwitchMode, themeSwitchLocationLatitude, themeSwitchLocationLongitude } = await StorageSync.get({
-            themeSwitchMode: this.defaultSettings.themeSwitchMode,
-            themeSwitchLocationLatitude: this.defaultSettings.themeSwitchLocationLatitude,
-            themeSwitchLocationLongitude: this.defaultSettings.themeSwitchLocationLongitude,
-        });
+        const { themeSwitchMode, themeSwitchLocationLatitude, themeSwitchLocationLongitude, themeSwitchLocationName } =
+            await StorageSync.get({
+                themeSwitchMode: this.defaultSettings.themeSwitchMode,
+                themeSwitchLocationLatitude: this.defaultSettings.themeSwitchLocationLatitude,
+                themeSwitchLocationLongitude: this.defaultSettings.themeSwitchLocationLongitude,
+                themeSwitchLocationName: this.defaultSettings.themeSwitchLocationName,
+            });
 
         select.value = themeSwitchMode;
         placeRow.hidden = themeSwitchMode !== 'dynamicLocation';
@@ -53,10 +55,13 @@ export default class ThemeSwitchPopupFeature extends PopupCustomizableFeature {
 
         const customLabel = (latitude, longitude) =>
             t('optionsThemeSwitch_placeCustomCoords', `${latitude}`, `${longitude}`);
+        const office = findPlace(themeSwitchLocationLatitude, themeSwitchLocationLongitude);
+        // A searched place (options page) is not an office: its name stands for the custom coordinates
         placeSelect.innerHTML = placeOptionsHTML(
-            customLabel(themeSwitchLocationLatitude, themeSwitchLocationLongitude)
+            (!office && themeSwitchLocationName) ||
+                customLabel(themeSwitchLocationLatitude, themeSwitchLocationLongitude)
         );
-        placeSelect.value = findPlace(themeSwitchLocationLatitude, themeSwitchLocationLongitude)?.name ?? '';
+        placeSelect.value = office?.name ?? '';
         placeSelect.onchange = () => {
             const place = getPlace(placeSelect.value);
             if (!place) return;
@@ -64,6 +69,7 @@ export default class ThemeSwitchPopupFeature extends PopupCustomizableFeature {
             this.saveSettings({
                 themeSwitchLocationLatitude: place.latitude,
                 themeSwitchLocationLongitude: place.longitude,
+                themeSwitchLocationName: place.name,
             });
         };
     }

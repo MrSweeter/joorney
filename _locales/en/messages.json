@@ -2461,11 +2461,11 @@
     },
     "optionsThemeSwitch_place": {
         "message": "Place",
-        "description": "Theme Switch settings: select of predefined places, filling the latitude and longitude"
+        "description": "Theme Switch settings: label of the place field, an Odoo office or a place searched by name, filling the latitude and longitude (also the place select of the popup)"
     },
     "optionsThemeSwitch_placeCustom": {
         "message": "Custom coordinates",
-        "description": "Theme Switch settings: place option when the latitude and longitude are typed or come from the current location"
+        "description": "Theme Switch settings: first option and placeholder of the place field, when the latitude and longitude are typed or come from the current location"
     },
     "optionsThemeSwitch_placeCustomCoords": {
         "message": "Custom coordinates ($latitude$, $longitude$)",
@@ -2483,11 +2483,31 @@
     },
     "optionsThemeSwitch_placesOdoo": {
         "message": "Odoo offices",
-        "description": "Theme Switch settings: group of predefined places in the place select"
+        "description": "Theme Switch settings: group of predefined places in the place field and the popup place select"
+    },
+    "optionsThemeSwitch_searchPlaceholder": {
+        "message": "Search a city or pick an office",
+        "description": "Theme Switch settings: placeholder of the place field while it is focused and empty"
+    },
+    "optionsThemeSwitch_searchResults": {
+        "message": "Search results",
+        "description": "Theme Switch settings: group of the Open-Meteo places in the place field, under the Odoo offices"
+    },
+    "optionsThemeSwitch_searchLoading": {
+        "message": "Searching…",
+        "description": "Theme Switch settings: place search status while waiting for results"
+    },
+    "optionsThemeSwitch_searchNoResult": {
+        "message": "No place found",
+        "description": "Theme Switch settings: place search status when nothing matches"
+    },
+    "optionsThemeSwitch_searchError": {
+        "message": "Search unavailable, type the coordinates instead",
+        "description": "Theme Switch settings: place search status when Open-Meteo cannot be reached"
     },
     "optionsThemeSwitch_credit": {
-        "message": "Sunrise and sunset by",
-        "description": "Theme Switch settings: credit under the location fields, followed by the \"Open-Meteo.com\" and \"CC BY 4.0\" links"
+        "message": "Sunrise, sunset and place search by",
+        "description": "Theme Switch settings: credit under the location fields, for the sunrise and sunset times and the place search, followed by the \"Open-Meteo.com\", \"GeoNames\" and \"CC BY 4.0\" links"
     },
     "optionsThemeSwitch_darkStart": {
         "message": "Dark from",

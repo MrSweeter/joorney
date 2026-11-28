@@ -43,7 +43,7 @@ COMPATIBILITY
 Odoo 17.0 and later, including Odoo 20.0. Odoo 16 is no longer supported.
 
 PRIVACY
-Joorney has no analytics or tracking and never sells your data. Your settings are stored in your Chrome profile. Odoo data is only exchanged with the Odoo site you are using, under your own session. Your location is used only if you turn on sunrise/sunset dark mode. Full policy: https://mrsweeter.github.io/joorney/privacy-en.html
+Joorney has no analytics or tracking and never sells your data. Your settings are stored in your Chrome profile. Odoo data is only exchanged with the Odoo site you are using, under your own session. Your location is used only if you turn on sunrise/sunset dark mode, and the place search sends only the name you type. Full policy: https://mrsweeter.github.io/joorney/privacy-en.html
 
 PERMISSIONS
 "Read and change all your data on all websites": Odoo can run on any domain, including self-hosted and local ones. Joorney checks whether a page is Odoo and does nothing on other sites.
@@ -102,7 +102,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 
 ### Data Collection
 
-**Does the extension collect user data?** Yes. Only location is sent to a third party (Open-Meteo), and only when the user turns it on.
+**Does the extension collect user data?** Yes. Only location is sent to a third party (Open-Meteo), and only when the user turns it on or searches a place.
 
 | Data Type                    | Collected? | Transmitted Off-Device? | Purpose | Shared with Third Parties? |
 | ---------------------------- | ---------- | ----------------------- | ------- | -------------------------- |
@@ -111,7 +111,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | Financial info               | No         | No                      |  | No |
 | Authentication info          | No         | No                      | Odoo calls rely on the browser sending the user's own session cookie. Joorney never reads or stores credentials. | No |
 | Personal communications      | No         | No                      | Pin Message works on chatter messages on the user's Odoo site, and nothing is kept outside it. | No |
-| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude, longitude and the browser time zone go to Open-Meteo, at most once a day |
+| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location", types in coordinates or picks a place search result. | **Yes**: latitude, longitude and the browser time zone go to Open-Meteo, at most once a day; the place search sends the typed name to Open-Meteo |
 | Web history                  | **Yes**    | Google Sync only        | The Odoo site addresses the user adds for per-site rules are kept in synced storage. | No |
 | User activity                | No         | No                      |  | No |
 | Website content              | **Yes**    | No                      | A local cache of Odoo responses (actions, task, menu and badge data), kept per site and user and deleted after 12h without use. | No |
@@ -129,6 +129,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | Host | Data sent | When |
 | ---- | --------- | ---- |
 | api.open-meteo.com | latitude, longitude and the browser time zone | Theme Switch in location mode, at most once a day |
+| geocoding-api.open-meteo.com | the typed place name and the Joorney language | Theme Switch place search, while typing |
 | raw.githubusercontent.com | none | `store/odoo.json`, `store/announce.json` |
 | www.odoo.com | none (public event search) | every background start, cached 30 days |
 | cdnjs.cloudflare.com, fonts.googleapis.com | none | popup and options CSS and fonts |

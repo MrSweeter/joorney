@@ -22,6 +22,8 @@ export default {
         // Royal Observatory of Belgium (the Belgian Greenwich)
         themeSwitchLocationLatitude: 50.798,
         themeSwitchLocationLongitude: 4.358,
+        // Label of the office or search result picked, '' for coordinates typed or from the location button
+        themeSwitchLocationName: '',
         themeSwitchDarkStartTime: '20:30',
         themeSwitchDarkStopTime: '07:30',
     },

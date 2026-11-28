@@ -9,7 +9,7 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
 -   **Pages you visit**: Joorney reads the address of the current tab and checks the page for an Odoo session (`odoo.__session_info__`). That is how it knows whether you are on Odoo, which Odoo version it is, and which features to turn on. This information is only used inside your browser. On pages that aren't Odoo, Joorney does nothing.
 -   **Odoo data**: on Odoo pages, Joorney calls the Odoo site you are on, logged in as you, to do what you ask (open menus, read record information, assign a task to you, pin messages, show badges). These requests go only to that Odoo site.
 -   **Cookies**: only the Theme Switch feature uses cookies. It reads and writes `color_scheme` and `configured_color_scheme` on the Odoo site.
--   **Location**: only for Theme Switch's automatic dark mode. Joorney gets your location only when you click the location button in its settings, or you can type the coordinates in yourself.
+-   **Location**: only for Theme Switch's automatic dark mode. Joorney gets your location only when you click the location button in its settings, or you can type the coordinates in yourself. You can also search for a place by name: what you type is sent to Open-Meteo to find its coordinates.
 
 ## Storage
 
@@ -34,6 +34,7 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------- |
 | The Odoo site you are using                                                                                      | When you use a Joorney feature on it     | Requests made with your own Odoo session |
 | [Open-Meteo](https://open-meteo.com) (api.open-meteo.com)                                                        | Theme Switch with location, at most once a day | Latitude, longitude and your computer's time zone |
+| [Open-Meteo](https://open-meteo.com) (geocoding-api.open-meteo.com)                                              | While you type in the Theme Switch place search | The place name you type and the Joorney language |
 | raw.githubusercontent.com                                                                                        | At startup and when you open the options | None (public version and announcement data) |
 | www.odoo.com                                                                                                     | At startup, at most once every 30 days   | None (public Odoo Experience event dates) |
 | cdnjs.cloudflare.com, fonts.googleapis.com                                                                       | When you open the popup or options       | None (styles and fonts)       |
@@ -41,7 +42,7 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
 
 As with any website, these services see your IP address.
 
-Sunrise and sunset times come from [Open-Meteo.com](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Sunrise and sunset times and place search results come from [Open-Meteo.com](https://open-meteo.com), with location data based on [GeoNames](https://www.geonames.org), both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Joorney rounds the place coordinates to 4 decimals.
 
 ## Chrome permissions
 

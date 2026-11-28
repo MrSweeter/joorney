@@ -1989,8 +1989,23 @@
     "optionsThemeSwitch_placesOdoo": {
         "message": "Bureaux Odoo"
     },
+    "optionsThemeSwitch_searchPlaceholder": {
+        "message": "Chercher une ville ou choisir un bureau"
+    },
+    "optionsThemeSwitch_searchResults": {
+        "message": "Résultats de recherche"
+    },
+    "optionsThemeSwitch_searchLoading": {
+        "message": "Recherche…"
+    },
+    "optionsThemeSwitch_searchNoResult": {
+        "message": "Aucun lieu trouvé"
+    },
+    "optionsThemeSwitch_searchError": {
+        "message": "Recherche indisponible, saisissez les coordonnées"
+    },
     "optionsThemeSwitch_credit": {
-        "message": "Lever et coucher du soleil par"
+        "message": "Lever, coucher du soleil et recherche de lieu par"
     },
     "optionsThemeSwitch_darkStart": {
         "message": "Sombre à partir de"
