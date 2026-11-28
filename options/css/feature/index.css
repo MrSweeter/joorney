@@ -1177,7 +1177,8 @@ src/features/unfocusApp/content.js does it (contain, center top) */
 }
 
 .joorney-cm-add .joorney-input[aria-invalid="true"],
-.joorney-cm-editfield .joorney-input[aria-invalid="true"] {
+.joorney-cm-editfield .joorney-input[aria-invalid="true"],
+.joorney-ts-field .joorney-input[aria-invalid="true"] {
     border-color: #b3541e;
     box-shadow: 0 0 0 1px #b3541e;
 }
