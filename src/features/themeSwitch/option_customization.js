@@ -2,6 +2,20 @@ import OptionCustomizationFeature from '../../generic/option_customization.js';
 import { getUserLocation, StorageSync } from '../../utils/browser.js';
 import configuration from './configuration.js';
 
+const COORDINATE_FIELDS = [
+    { id: 'joorney_theme_switch_latitude', key: 'themeSwitchLocationLatitude', coord: 'latitude', limit: 90 },
+    { id: 'joorney_theme_switch_longitude', key: 'themeSwitchLocationLongitude', coord: 'longitude', limit: 180 },
+];
+
+function parseCoordinate(text, limit) {
+    const normalized = String(text ?? '')
+        .trim()
+        .replace(',', '.');
+    if (!normalized) return undefined;
+    const value = Number(normalized);
+    return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
+}
+
 export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomizationFeature {
     constructor() {
         super(configuration);
@@ -21,14 +35,16 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
             };
         }
 
-        const latitudeElement = document.getElementById('joorney_theme_switch_latitude');
-        latitudeElement.value = configuration.themeSwitchLocationLatitude;
-        latitudeElement.onchange = async (e) => await StorageSync.set({ themeSwitchLocationLatitude: e.target.value });
-
-        const longitudeElement = document.getElementById('joorney_theme_switch_longitude');
-        longitudeElement.value = configuration.themeSwitchLocationLongitude;
-        longitudeElement.onchange = async (e) =>
-            await StorageSync.set({ themeSwitchLocationLongitude: e.target.value });
+        for (const { id, key, limit } of COORDINATE_FIELDS) {
+            const input = document.getElementById(id);
+            input.value = configuration[key];
+            input.setAttribute('aria-invalid', 'false');
+            input.onchange = async () => {
+                const value = parseCoordinate(input.value, limit);
+                input.setAttribute('aria-invalid', String(value === undefined));
+                if (value !== undefined) await StorageSync.set({ [key]: value });
+            };
+        }
 
         const getLocationElement = document.getElementById('joorney_theme_switch_get_location_button');
         getLocationElement.onclick = this.updateLocation;
@@ -57,8 +73,11 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
 
     async updateLocation() {
         const coords = await getUserLocation();
-        document.getElementById('joorney_theme_switch_latitude').value = coords.latitude;
-        document.getElementById('joorney_theme_switch_longitude').value = coords.longitude;
+        for (const { id, coord } of COORDINATE_FIELDS) {
+            const input = document.getElementById(id);
+            input.value = coords[coord];
+            input.setAttribute('aria-invalid', 'false');
+        }
 
         await StorageSync.set({
             themeSwitchLocationLatitude: coords.latitude,
