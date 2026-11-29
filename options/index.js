@@ -1,15 +1,14 @@
 import { closeAnnounce, reopenAnnounce } from '../src/api/local.js';
 import { escapeHTML } from '../src/html_generator.js';
-import { isDevMode } from '../src/utils/browser.js';
+import { Console, isDevMode } from '../src/utils/browser.js';
 import { getAnnounce, refreshSupportedVersions } from '../src/utils/check_version.js';
 import { applyI18n, initI18n, t } from '../src/utils/i18n.js';
 import { iconHTML } from '../src/utils/icons.js';
-import { checkConfigurationVersion } from './import_export.js';
+import { refreshMigrationBadge } from './import_export.js';
 import { PAGES } from './menu.js';
-import { PAGE as IMPORT_EXPORT_PAGE } from './pages/importexport/index.js';
 import { getNextTourID } from './src/checklist/index.js';
 import ChecklistManager from './src/checklist/manager.js';
-import { loadManifest, loadMenus, navigate, parseRoute, setMenuBadge } from './src/layout.js';
+import { loadManifest, loadMenus, navigate, parseRoute } from './src/layout.js';
 import { UI_EVENTS } from './src/ui/events.js';
 
 async function onDOMContentLoaded() {
@@ -24,7 +23,7 @@ async function onDOMContentLoaded() {
     await refreshSupportedVersions();
 
     await loadOptionMenus(announce?.closed ? undefined : announce);
-    showMigrationBadge();
+    refreshMigrationBadge().catch((e) => Console.warn(e));
 
     const searchParams = new URLSearchParams(window.location.search);
     toggleTechnicalMenus(!searchParams.get('debug') && !(await isDevMode()));
@@ -52,11 +51,6 @@ async function loadOptionMenus(announce) {
     // Opened without a route, on the page of the next tour: that page may need params (the feature page)
     const params = route.page === defaultMenu.id ? route.params : route.page ? {} : (defaultMenu.tourParams ?? {});
     loadMenus(PAGES, defaultMenu, (page) => updateMenuTour(page.tour), params);
-}
-
-async function showMigrationBadge() {
-    const { outdated } = await checkConfigurationVersion();
-    setMenuBadge(IMPORT_EXPORT_PAGE.id, outdated, t('options_migrateNeeded'));
 }
 
 async function getDefaultMenu(pageMenus, announce) {

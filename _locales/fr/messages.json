@@ -946,7 +946,7 @@
         "message": "Paramètres"
     },
     "options_menu_importExport": {
-        "message": "Importer, exporter et migrer"
+        "message": "Import et export"
     },
     "options_menu_more": {
         "message": "Plus"
@@ -956,6 +956,9 @@
     },
     "options_migrateNeeded": {
         "message": "Migration de la configuration nécessaire"
+    },
+    "options_settingsUpgraded": {
+        "message": "Paramètres mis à jour après une mise à jour"
     },
     "optionsUi_state_everywhere": {
         "message": "Active par défaut"
@@ -1110,10 +1113,50 @@
         "message": "Les fonctionnalités Runbot ne s'exécutent que sur les origines runbot et n'ont pas d'exception par hôte."
     },
     "optionsImportExport_title": {
-        "message": "Importer, exporter et migrer"
+        "message": "Import et export"
     },
     "optionsImportExport_subtitle": {
         "message": "Sauvegardez vos paramètres, restaurez-les depuis un fichier ou mettez à jour une ancienne configuration."
+    },
+    "optionsImportExport_upgradedTitle": {
+        "message": "Paramètres mis à jour"
+    },
+    "optionsImportExport_upgradedText": {
+        "message": "Joorney a mis à jour vos paramètres de la v$from$ vers la v$to$ après sa mise à jour :",
+        "placeholders": {
+            "from": {
+                "content": "$1",
+                "example": "1"
+            },
+            "to": {
+                "content": "$2",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_upgradedHelp": {
+        "message": "Rien à faire : vos fonctionnalités utilisent déjà les paramètres mis à jour. Gardez-en une copie si vous le souhaitez."
+    },
+    "optionsImportExport_upgradedDownloadBackup": {
+        "message": "Télécharger la sauvegarde (v$version$)",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "1"
+            }
+        }
+    },
+    "optionsImportExport_upgradedDownloadCurrent": {
+        "message": "Télécharger les nouveaux paramètres (v$version$)",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_upgradedDismiss": {
+        "message": "Compris"
     },
     "optionsImportExport_exportTitle": {
         "message": "Exporter"
@@ -1131,7 +1174,7 @@
         "message": "Importer"
     },
     "optionsImportExport_importWarning": {
-        "message": "L'import remplace vos paramètres actuels par le contenu du fichier, puis recharge cette page."
+        "message": "L'import remplace tous vos paramètres actuels par le contenu du fichier, puis recharge cette page. Une sauvegarde des paramètres actuels est conservée sur cet appareil."
     },
     "optionsImportExport_drop": {
         "message": "Déposez ici un fichier de paramètres Joorney (.json), ou"
@@ -1143,10 +1186,10 @@
         "message": "Retirer le fichier choisi"
     },
     "optionsImportExport_fileOutdated": {
-        "message": "Ce fichier a été créé par une version plus ancienne. L'importer tel quel peut laisser certains paramètres inutilisés :"
+        "message": "Ce fichier a été créé par une version plus ancienne de Joorney : il est mis au format actuel à l'import."
     },
-    "optionsImportExport_fileNewer": {
-        "message": "Ce fichier vient d'une version plus récente de Joorney : certains paramètres pourraient ne pas être utilisés."
+    "optionsImportExport_fileDropped": {
+        "message": "Certains paramètres de ce fichier ont une valeur inattendue : ils sont ignorés et gardent leur valeur par défaut."
     },
     "optionsImportExport_summaryVersion": {
         "message": "version de configuration $version$",
@@ -1175,8 +1218,20 @@
             }
         }
     },
+    "optionsImportExport_summaryDropped": {
+        "message": "$count$ paramètres ignorés",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
     "optionsImportExport_confirmDetail": {
-        "message": "Vos paramètres actuels seront remplacés."
+        "message": "Tous vos paramètres actuels sont remplacés. Une sauvegarde en est conservée sur cet appareil."
+    },
+    "optionsImportExport_importUnchanged": {
+        "message": "Vos paramètres correspondent déjà à ce fichier : rien à importer."
     },
     "optionsImportExport_confirmYes": {
         "message": "Oui, importer"
@@ -1186,6 +1241,9 @@
     },
     "optionsImportExport_imported": {
         "message": "Paramètres importés. Rechargez vos onglets Odoo ouverts pour les appliquer."
+    },
+    "optionsImportExport_restored": {
+        "message": "Sauvegarde restaurée. Rechargez vos onglets Odoo ouverts pour l’appliquer."
     },
     "optionsImportExport_error_read": {
         "message": "Le fichier n'a pas pu être lu."
@@ -1202,14 +1260,32 @@
     "optionsImportExport_error_shape": {
         "message": "Les paramètres d'hôtes de ce fichier ne sont pas valides."
     },
+    "optionsImportExport_error_format": {
+        "message": "Ce fichier utilise un format que cette version de Joorney ne sait pas lire."
+    },
+    "optionsImportExport_error_newer": {
+        "message": "Ce fichier a été créé par une version plus récente de Joorney (v$version$). Mettez d'abord l'extension à jour.",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "4"
+            }
+        }
+    },
+    "optionsImportExport_error_migrate": {
+        "message": "Ce fichier n'a pas pu être mis au format actuel."
+    },
     "optionsImportExport_error_write": {
         "message": "Les paramètres n'ont pas pu être enregistrés, le fichier est peut-être trop volumineux pour le stockage synchronisé."
     },
     "optionsImportExport_migrateTitle": {
         "message": "Migrer"
     },
+    "optionsImportExport_migrateHelp": {
+        "message": "Joorney met vos paramètres à jour de lui-même quand une mise à jour change leur format, et garde une sauvegarde des précédents."
+    },
     "optionsImportExport_migrateOutdated": {
-        "message": "Vos paramètres utilisent un ancien format (v$stored$). Migrez-les vers la v$expected$ pour que toutes les fonctionnalités continuent de fonctionner.",
+        "message": "Vos paramètres utilisent encore un ancien format (v$stored$) : la mise à jour automatique vers la v$expected$ n'a pas eu lieu ou a échoué. Certaines fonctionnalités peuvent utiliser leurs paramètres par défaut d'ici là.",
         "placeholders": {
             "stored": {
                 "content": "$1",
@@ -1217,7 +1293,19 @@
             },
             "expected": {
                 "content": "$2",
-                "example": "2"
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_migrateRetry": {
+        "message": "Mettre à jour maintenant"
+    },
+    "optionsImportExport_migrateNewer": {
+        "message": "Ces paramètres viennent d'une version plus récente de Joorney (v$version$). Mettez l'extension à jour : ils restent tels quels d'ici là.",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "4"
             }
         }
     },
@@ -1230,8 +1318,22 @@
             }
         }
     },
-    "optionsImportExport_openMigration": {
-        "message": "Ouvrir la migration"
+    "optionsImportExport_migrateLast": {
+        "message": "Dernière mise à jour : v$from$ → v$to$, $date$.",
+        "placeholders": {
+            "from": {
+                "content": "$1",
+                "example": "1"
+            },
+            "to": {
+                "content": "$2",
+                "example": "3"
+            },
+            "date": {
+                "content": "$3",
+                "example": "28/11/26 14:05"
+            }
+        }
     },
     "options_error_missingOrigin": {
         "message": "Origine manquante"
@@ -1482,26 +1584,17 @@
     "migration_download": {
         "message": "Télécharger le fichier migré"
     },
+    "migration_importIt": {
+        "message": "L'importer"
+    },
     "migration_subtitle": {
-        "message": "Mettez à jour les paramètres enregistrés par une ancienne version de Joorney vers le format actuel."
+        "message": "Mettez au format actuel un fichier de paramètres enregistré par une ancienne version de Joorney."
     },
     "migration_sourceTitle": {
         "message": "Source"
     },
     "migration_sourceHelp": {
-        "message": "Choisissez les paramètres à migrer : ceux enregistrés dans ce navigateur, ou un fichier exporté auparavant."
-    },
-    "migration_current": {
-        "message": "Paramètres actuels"
-    },
-    "migration_storedVersion": {
-        "message": "v$version$ enregistrée",
-        "placeholders": {
-            "version": {
-                "content": "$1",
-                "example": "1"
-            }
-        }
+        "message": "Mettez au format actuel un fichier exporté par une ancienne version de Joorney, sans toucher à vos paramètres actuels : téléchargez-le, ou importez-le ensuite."
     },
     "migration_drop": {
         "message": "Déposez un export .json ici ou"
@@ -1553,23 +1646,20 @@
     "migration_step_1": {
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
+    "migration_step_2": {
+        "message": "Supprime les paramètres restés d’anciennes migrations, et enregistre les coordonnées de Thème automatique comme des nombres."
+    },
     "migration_running": {
         "message": "Migration en cours…"
     },
-    "migration_backupHelp": {
-        "message": "La migration remplace vos paramètres enregistrés par les paramètres migrés. Téléchargez d'abord une sauvegarde depuis Import / export si vous souhaitez conserver les anciens."
-    },
     "migration_done": {
-        "message": "Paramètres migrés vers la v$version$ et enregistrés.",
+        "message": "Fichier mis à jour vers la v$version$.",
         "placeholders": {
             "version": {
                 "content": "$1",
-                "example": "2"
+                "example": "3"
             }
         }
-    },
-    "migration_backToImportExport": {
-        "message": "Retour à Import / export"
     },
     "migration_upToDate": {
         "message": "Déjà à jour (v$version$), rien à migrer.",
@@ -1590,19 +1680,150 @@
         }
     },
     "migration_error_failed": {
-        "message": "La migration n'a pas pu être enregistrée. Réessayez."
-    },
-    "migration_confirm": {
-        "message": "Vos paramètres actuels seront remplacés par le fichier migré."
-    },
-    "migration_error_refresh": {
-        "message": "Paramètres enregistrés, mais la page n'a pas pu s'actualiser. Rechargez-la pour voir le résultat."
-    },
-    "optionsImportExport_fileMigrateLink": {
-        "message": "migrez-le d'abord"
+        "message": "Le fichier n'a pas pu être mis à jour."
     },
     "optionsImportExport_migrateFile": {
-        "message": "Migrer un fichier"
+        "message": "Mettre à jour un fichier sans l’importer"
+    },
+    "optionsImportExport_backupsTitle": {
+        "message": "Sauvegardes locales"
+    },
+    "optionsImportExport_backupsEmpty": {
+        "message": "Aucune sauvegarde pour l'instant."
+    },
+    "optionsImportExport_backupReason_migration": {
+        "message": "Avant une mise à jour automatique"
+    },
+    "optionsImportExport_backupReason_import": {
+        "message": "Avant un import"
+    },
+    "optionsImportExport_backupReason_restore": {
+        "message": "Avant une restauration"
+    },
+    "optionsImportExport_backupsLocal": {
+        "message": "Gardées sur cet appareil uniquement, non synchronisées avec votre compte de navigateur."
+    },
+    "optionsImportExport_backupFold": {
+        "message": "Regrouper les sauvegardes identiques"
+    },
+    "optionsImportExport_backupCount_migration": {
+        "message": "Avant une mise à jour"
+    },
+    "optionsImportExport_backupCount_import": {
+        "message": "Avant un import"
+    },
+    "optionsImportExport_backupCount_restore": {
+        "message": "Avant une restauration"
+    },
+    "optionsImportExport_backupCountValue": {
+        "message": "$kept$ / $limit$",
+        "placeholders": {
+            "kept": {
+                "content": "$1",
+                "example": "1"
+            },
+            "limit": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "optionsImportExport_backupAutomatic": {
+        "message": "Automatique"
+    },
+    "optionsImportExport_backupUpgradedOnRestore": {
+        "message": "mise à jour en v$version$ à la restauration",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_backupLastSaved": {
+        "message": "dernière copie : $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "Aujourd'hui, 13:18"
+            }
+        }
+    },
+    "optionsImportExport_backupInUse": {
+        "message": "Utilisée"
+    },
+    "optionsImportExport_backupSameOne": {
+        "message": "identique à 1 autre"
+    },
+    "optionsImportExport_backupSameMany": {
+        "message": "identique à $count$ autres",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "optionsImportExport_backupIdentical": {
+        "message": "identique"
+    },
+    "optionsImportExport_backupMenu": {
+        "message": "Plus d'actions pour $title$, $date$",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "Before an import"
+            },
+            "date": {
+                "content": "$2",
+                "example": "Today, 12:18"
+            }
+        }
+    },
+    "optionsImportExport_backupDownloadOf": {
+        "message": "Télécharger la sauvegarde du $date$",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "Today, 12:18"
+            }
+        }
+    },
+    "optionsImportExport_dateToday": {
+        "message": "Aujourd'hui, $time$",
+        "placeholders": {
+            "time": {
+                "content": "$1",
+                "example": "12:57"
+            }
+        }
+    },
+    "optionsImportExport_dateYesterday": {
+        "message": "Hier, $time$",
+        "placeholders": {
+            "time": {
+                "content": "$1",
+                "example": "17:40"
+            }
+        }
+    },
+    "optionsImportExport_backupDownload": {
+        "message": "Télécharger"
+    },
+    "optionsImportExport_backupRestore": {
+        "message": "Restaurer"
+    },
+    "optionsImportExport_restoreConfirm": {
+        "message": "Remplacer vos paramètres par cette sauvegarde ?"
+    },
+    "optionsImportExport_restoreConfirmDetail": {
+        "message": "Vos paramètres actuels sont d'abord sauvegardés."
+    },
+    "optionsImportExport_restoreUnchanged": {
+        "message": "Vos paramètres correspondent déjà à cette sauvegarde : rien à restaurer."
+    },
+    "optionsImportExport_restoreYes": {
+        "message": "Restaurer"
     },
     "optionsHosts_error_invalidRegex": {
         "message": "Expression régulière invalide"
