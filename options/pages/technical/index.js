@@ -232,7 +232,10 @@ async function localUsage() {
         { labelKey: 'optionsTechnical_storage_disabledSites', keys: ['offs'] },
         { labelKey: 'optionsTechnical_storage_announcement', keys: ['journey_announces'] },
         { labelKey: 'optionsTechnical_storage_ambient', keys: ['ambient_dates'] },
-        { labelKey: 'optionsTechnical_storage_sun', keys: ['joorney_sunrise', 'joorney_sunset', 'joorney_date'] },
+        {
+            labelKey: 'optionsTechnical_storage_sun',
+            keys: ['joorney_sunrise', 'joorney_sunset', 'joorney_date', 'joorney_latitude', 'joorney_longitude'],
+        },
     ]) {
         sections.push({ label: t(labelKey), usage: await getStorageUsage(...keys) });
     }

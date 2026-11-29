@@ -10,6 +10,8 @@ const LOCAL_DEFAULT = {
     joorney_sunrise: 0,
     joorney_sunset: 23 * 60 + 59,
     joorney_date: '',
+    joorney_latitude: null,
+    joorney_longitude: null,
     joorneyLocalCacheCall: {},
     odooLanguages: {},
     unfocusAppNames: {},
@@ -138,6 +140,8 @@ export async function getSunSchedule() {
         joorney_sunrise: LOCAL_DEFAULT.joorney_sunrise,
         joorney_sunset: LOCAL_DEFAULT.joorney_sunset,
         joorney_date: LOCAL_DEFAULT.joorney_date,
+        joorney_latitude: LOCAL_DEFAULT.joorney_latitude,
+        joorney_longitude: LOCAL_DEFAULT.joorney_longitude,
     });
     return cached;
 }
