@@ -2463,6 +2463,32 @@
         "message": "Longitude",
         "description": "Theme Switch settings: Longitude"
     },
+    "optionsThemeSwitch_place": {
+        "message": "Place",
+        "description": "Theme Switch settings: select of predefined places, filling the latitude and longitude"
+    },
+    "optionsThemeSwitch_placeCustom": {
+        "message": "Custom coordinates",
+        "description": "Theme Switch settings: place option when the latitude and longitude are typed or come from the current location"
+    },
+    "optionsThemeSwitch_placeCustomCoords": {
+        "message": "Custom coordinates ($latitude$, $longitude$)",
+        "description": "Theme Switch popup: place option showing the coordinates in use, edited on the options page",
+        "placeholders": {
+            "latitude": {
+                "content": "$1",
+                "example": "50.798"
+            },
+            "longitude": {
+                "content": "$2",
+                "example": "4.358"
+            }
+        }
+    },
+    "optionsThemeSwitch_placesOdoo": {
+        "message": "Odoo offices",
+        "description": "Theme Switch settings: group of predefined places in the place select"
+    },
     "optionsThemeSwitch_darkStart": {
         "message": "Dark from",
         "description": "Theme Switch settings: Dark from"

@@ -1970,6 +1970,28 @@
     "optionsThemeSwitch_longitude": {
         "message": "Longitude"
     },
+    "optionsThemeSwitch_place": {
+        "message": "Lieu"
+    },
+    "optionsThemeSwitch_placeCustom": {
+        "message": "Coordonnées personnalisées"
+    },
+    "optionsThemeSwitch_placeCustomCoords": {
+        "message": "Coordonnées personnalisées ($latitude$, $longitude$)",
+        "placeholders": {
+            "latitude": {
+                "content": "$1",
+                "example": "50.798"
+            },
+            "longitude": {
+                "content": "$2",
+                "example": "4.358"
+            }
+        }
+    },
+    "optionsThemeSwitch_placesOdoo": {
+        "message": "Bureaux Odoo"
+    },
     "optionsThemeSwitch_darkStart": {
         "message": "Sombre à partir de"
     },

@@ -196,6 +196,17 @@
     width: 100%;
 }
 
+.joorney-ts-field.is-place {
+    flex-basis: 240px;
+}
+
+.joorney-ts-field .joorney-input[readonly] {
+    color: var(--joorney-text-muted);
+    cursor: default;
+    background: var(--joorney-surface-soft);
+    border-style: dashed;
+}
+
 .joorney-feature-subtitle {
     margin: 0 0 4px;
     font-size: 14px;
