@@ -1,14 +1,25 @@
 import { Console } from '../utils/browser.js';
 import { getSunSchedule, setSunSchedule } from './local.js';
 
-// "7:12:34 AM" -> minutes since midnight
-function parseTime12h(timeStr) {
-    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i.exec(`${timeStr ?? ''}`.trim());
+// "08:16:04" (time_format=24) -> minutes since midnight
+function parseTime24h(timeStr) {
+    const match = /^(\d{1,2}):(\d{2})/.exec(`${timeStr ?? ''}`.trim());
     if (!match) return undefined;
-    const hours = Number.parseInt(match[1], 10) % 12;
-    const minutes = Number.parseInt(match[2], 10);
-    const isPM = match[3].toUpperCase() === 'PM';
-    return (hours + (isPM ? 12 : 0)) * 60 + minutes;
+    return Number.parseInt(match[1], 10) * 60 + Number.parseInt(match[2], 10);
+}
+
+// sunrise and sunset are null on polar days: sun_status tells polar night from midnight sun
+function parseSunTimes(results) {
+    switch (results?.sun_status) {
+        case 'polar_night':
+            return { sunrise: 0, sunset: 0 };
+        case 'midnight_sun':
+            return { sunrise: 0, sunset: 24 * 60 };
+    }
+    const sunrise = parseTime24h(results?.sunrise);
+    const sunset = parseTime24h(results?.sunset);
+    if (sunrise === undefined || sunset === undefined) return undefined;
+    return { sunrise, sunset };
 }
 
 // The browser's clock is what the times are compared with (themeSwitch background)
@@ -40,21 +51,20 @@ export async function getSunRiseSunSet(latitude, longitude) {
 
     try {
         // Without timezone, the times are local to the coordinates. "auto" is refused (INVALID_TZID): leave it out
-        const params = new URLSearchParams({ lat: latitude, lng: longitude });
+        const params = new URLSearchParams({ lat: latitude, lng: longitude, time_format: 24 });
         if (timezone) params.set('timezone', timezone);
         const response = await fetch(`https://api.sunrisesunset.io/json?${params}`);
         if (!response.ok) throw new Error(`HTTP ${response.status} while fetching sunrise/sunset`);
 
         const json = await response.json();
+        if (json.status !== 'OK') throw new Error(`${json.status} while fetching sunrise/sunset`);
 
-        // null during polar day/night
-        const sunrise = parseTime12h(json.results?.sunrise);
-        const sunset = parseTime12h(json.results?.sunset);
-        if (sunrise === undefined || sunset === undefined) return undefined;
+        const times = parseSunTimes(json.results);
+        if (!times) return undefined;
 
         const data = {
-            joorney_sunrise: sunrise,
-            joorney_sunset: sunset,
+            joorney_sunrise: times.sunrise,
+            joorney_sunset: times.sunset,
             joorney_date: today,
             joorney_latitude: latitude,
             joorney_longitude: longitude,
