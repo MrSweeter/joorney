@@ -1,3 +1,4 @@
+import { hasChanged } from '../migration/compare.js';
 import { Console, StorageLocal } from '../utils/browser';
 import { hasUnknownKey } from '../utils/util';
 
@@ -12,10 +13,19 @@ const LOCAL_DEFAULT = {
     joorneyLocalCacheCall: {},
     odooLanguages: {},
     unfocusAppNames: {},
+    // Sync settings saved before an automatic upgrade, an import or a restore, newest first
+    settingsBackups: [],
+    lastSettingsUpgrade: null, // { from, to, at, ok, error, backupId, dismissed } (src/migration/upgrade.js)
+    // Not in sync storage: it would be part of the settings the backups hold and compare
+    foldIdenticalBackups: false,
 };
 
 // Runbot builds each have their own origin: keep only the most recent ones
 const MAX_ODOO_LANGUAGES = 50;
+// Settings backups kept for each reason. Each one is a full copy of the sync settings (100 KB at most): a few fit
+// easily in the local quota. Per reason, so a series of imports or restores never drops the backup made before an
+// automatic upgrade
+export const SETTINGS_BACKUP_LIMITS = { migration: 2, import: 2, restore: 2 };
 
 async function setLocal(obj) {
     if (hasUnknownKey(obj, LOCAL_DEFAULT)) {
@@ -134,4 +144,77 @@ export async function getSunSchedule() {
 
 export async function setSunSchedule(scheduleData) {
     await setLocal(scheduleData);
+}
+
+// Settings backups
+export async function getSettingsBackups() {
+    const { settingsBackups } = await StorageLocal.get({ settingsBackups: LOCAL_DEFAULT.settingsBackups });
+    return settingsBackups;
+}
+
+/**
+ * A backup identical to one of the same reason refreshes that one (date, first place) instead of adding a copy: the
+ * copy would use one of the reason's slots, and push out an older backup that differs. Each reason keeps its own copy,
+ * so deleting or trimming a backup of another reason never loses these settings.
+ * @returns {Promise<{ id: string, refreshed: boolean }>} refreshed: an existing backup, its id kept
+ */
+export async function pushSettingsBackup(reason, settings, configurationVersion) {
+    const stored = await getSettingsBackups();
+    const same = stored.find(
+        (b) =>
+            b.reason === reason && b.configurationVersion === configurationVersion && !hasChanged(b.settings, settings)
+    );
+    if (same) {
+        const refreshed = { ...same, at: Date.now() };
+        await setLocal({ settingsBackups: [refreshed, ...stored.filter((b) => b !== same)] });
+        return { id: same.id, refreshed: true };
+    }
+    const backup = {
+        id: crypto.randomUUID(),
+        reason, // A key of SETTINGS_BACKUP_LIMITS
+        at: Date.now(),
+        configurationVersion,
+        settings,
+    };
+    // Newest first: a backup is dropped once its reason has as many newer ones as its limit
+    const kept = {};
+    const settingsBackups = [backup, ...stored].filter((b) => {
+        // Unknown reason: the import limit, as the list shows it with the import label
+        const limit = SETTINGS_BACKUP_LIMITS[b.reason] ?? SETTINGS_BACKUP_LIMITS.import;
+        kept[b.reason] = (kept[b.reason] ?? 0) + 1;
+        return kept[b.reason] <= limit;
+    });
+    await setLocal({ settingsBackups });
+    return { id: backup.id, refreshed: false };
+}
+
+export async function removeSettingsBackup(id) {
+    const settingsBackups = (await getSettingsBackups()).filter((backup) => backup.id !== id);
+    await setLocal({ settingsBackups });
+}
+
+export async function getLastSettingsUpgrade() {
+    const { lastSettingsUpgrade } = await StorageLocal.get({ lastSettingsUpgrade: LOCAL_DEFAULT.lastSettingsUpgrade });
+    return lastSettingsUpgrade;
+}
+
+export async function setLastSettingsUpgrade(lastSettingsUpgrade) {
+    await setLocal({ lastSettingsUpgrade });
+}
+
+export async function getFoldIdenticalBackups() {
+    const { foldIdenticalBackups } = await StorageLocal.get({
+        foldIdenticalBackups: LOCAL_DEFAULT.foldIdenticalBackups,
+    });
+    return foldIdenticalBackups;
+}
+
+export async function setFoldIdenticalBackups(foldIdenticalBackups) {
+    await setLocal({ foldIdenticalBackups });
+}
+
+export async function dismissSettingsUpgrade() {
+    const lastSettingsUpgrade = await getLastSettingsUpgrade();
+    if (!lastSettingsUpgrade || lastSettingsUpgrade.dismissed) return;
+    await setLocal({ lastSettingsUpgrade: { ...lastSettingsUpgrade, dismissed: true } });
 }

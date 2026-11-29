@@ -1,6 +1,6 @@
 import { getAnnounceData, getOdooData } from '../api/github.js';
 import { getAnnounceCloseStatus } from '../api/local.js';
-import { Action, getInstallType, Runtime } from './browser.js';
+import { Action, getInstallType, Runtime, Tabs } from './browser.js';
 import { updateSupportedDevelopmentVersion, updateSupportedVersion } from './version.js';
 
 const fetchVersion = 'https://raw.githubusercontent.com/MrSweeter/joorney/master/manifest.json';
@@ -50,7 +50,14 @@ function removeBuildFromVersion(version) {
 - 2.3.0: [Feature] Ambient
 */
 const openOption4Version = ['2.1.0', '2.2.0', '2.3.0'];
-export async function openOption(force = false, previousVersionFull = false) {
+const SETTINGS_UPGRADED_URL = 'options/index.html?page=page-importexport&upgraded=1';
+
+export async function openOption(force = false, previousVersionFull = false, { upgraded = false } = {}) {
+    // Before the announcement and the tour: the user is told what changed in their settings first
+    if (upgraded) {
+        await Tabs.create({ url: Runtime.getURL(SETTINGS_UPGRADED_URL) });
+        return;
+    }
     const previousVersion = previousVersionFull ? removeBuildFromVersion(previousVersionFull) : null;
     const currentVersion = removeBuildFromVersion(Runtime.getManifest().version);
     const announce = await getAnnounce();
