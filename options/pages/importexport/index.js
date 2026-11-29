@@ -3,6 +3,7 @@ import {
     getFoldIdenticalBackups,
     getLastSettingsUpgrade,
     getSettingsBackups,
+    removeSettingsBackup,
     SETTINGS_BACKUP_LIMITS,
     setFoldIdenticalBackups,
 } from '../../../src/api/local.js';
@@ -13,6 +14,7 @@ import { Console } from '../../../src/utils/browser.js';
 import { getLocaleTag, t } from '../../../src/utils/i18n.js';
 import { toLocaleDateTimeStringFormatted } from '../../../src/utils/util.js';
 import {
+    backupSettingsNow,
     backupsMatchingStored,
     checkConfigurationVersion,
     downloadSettings,
@@ -40,6 +42,11 @@ const PAGE_ID = IMPORT_EXPORT_PAGE_ID;
 // The *Key names let scripts/i18n_check.js see them
 // Same keys as SETTINGS_BACKUP_LIMITS, in the order of the counters
 const BACKUP_REASONS = {
+    manual: {
+        labelKey: 'optionsImportExport_backupReason_manual',
+        countKey: 'optionsImportExport_backupCount_manual',
+        icon: 'bookmark',
+    },
     migration: {
         labelKey: 'optionsImportExport_backupReason_migration',
         countKey: 'optionsImportExport_backupCount_migration',
@@ -68,6 +75,7 @@ let backups = [];
 let currentBackupIds = new Set(); // Backups identical to the settings in use
 let foldIdentical = false; // Identical backups in one row (local preference, the switch of the panel)
 let pendingRestoreId;
+let pendingDeleteId;
 let openMenuButton; // The ⋮ button of the backup menu open
 
 const root = () => document.getElementById('joorney-importexport-page');
@@ -77,6 +85,7 @@ export async function loadPage(pageFeatures, _currentSettings, params = {}) {
     features = pageFeatures;
     pending = undefined;
     pendingRestoreId = undefined;
+    pendingDeleteId = undefined;
     openMenuButton = undefined;
     backups = [];
     for (const link of document.querySelectorAll('[data-migration-link]')) link.href = routeURL(MIGRATION_PAGE_ID);
@@ -87,7 +96,9 @@ export async function loadPage(pageFeatures, _currentSettings, params = {}) {
     loadExport();
     loadImport(params);
     loadRestore();
+    loadBackupCreate();
     loadBackupFold();
+    loadDelete();
     await Promise.all([loadUpgradeCard(params.upgraded === '1'), loadMigrate(), loadBackups()]);
 }
 
@@ -392,6 +403,7 @@ function renderBackupCounts() {
 }
 
 function backupTitle(backup) {
+    if (backup.reason === 'manual' && backup.note) return backup.note;
     return t((BACKUP_REASONS[backup.reason] ?? BACKUP_REASONS.import).labelKey);
 }
 
@@ -412,10 +424,11 @@ const longDate = (timestamp) => new Date(timestamp).toLocaleDateString(getLocale
 function backupGroupHTML({ head, others }) {
     const id = escapeHTML(head.id);
     const title = backupTitle(head);
+    const mine = head.reason === 'manual';
     // The whole group is in use: its backups are identical
     const inUse = [head, ...others].some((backup) => currentBackupIds.has(backup.id));
     const outdated = head.configurationVersion !== CONFIGURATION_VERSION;
-    const meta = [t('optionsImportExport_backupAutomatic')];
+    const meta = [mine ? t('optionsImportExport_backupYours') : t('optionsImportExport_backupAutomatic')];
     if (outdated) meta.push(t('optionsImportExport_backupUpgradedOnRestore', CONFIGURATION_VERSION));
     // The row shows its head's date: a newer identical copy (e.g. refreshed before a restore) would go unseen, folded
     const latest = others.find((backup) => backup.at > head.at);
@@ -437,6 +450,13 @@ function backupGroupHTML({ head, others }) {
             <i class="joorney-icon" data-icon="restart_alt" aria-hidden="true"></i>
             <span>${escapeHTML(t('optionsImportExport_backupRestore'))}</span>
         </button>`;
+    // Only the user's own backups: the automatic ones are the way back from an upgrade, an import or a restore
+    const deleteItem = mine
+        ? `<div class="joorney-ie-backup-menu-sep" role="separator"></div>
+        <button type="button" role="menuitem" class="is-danger" data-backup-action="delete">
+            <i class="joorney-icon" data-icon="delete" aria-hidden="true"></i><span>${escapeHTML(t('optionsImportExport_backupDelete'))}</span>
+        </button>`
+        : '';
     const sameList =
         others.length > 0
             ? `<ul id="joorney-backup-same-${id}" class="joorney-ie-backup-same-list" hidden>${others.map(sameBackupHTML).join('')}</ul>`
@@ -465,6 +485,7 @@ function backupGroupHTML({ head, others }) {
                     <button type="button" role="menuitem" data-backup-action="download">
                         <i class="joorney-icon" data-icon="cloud_download" aria-hidden="true"></i><span>${escapeHTML(t('optionsImportExport_backupDownload'))}</span>
                     </button>
+                    ${deleteItem}
                 </div>
             </div>
         </div>
@@ -493,6 +514,7 @@ function onBackupClick(e) {
     if (action === 'same') return toggleSameBackups(button);
     closeBackupMenu();
     if (action === 'download') downloadBackup(backup);
+    else if (action === 'delete') askDelete(backup);
     else askRestore(backup);
 }
 
@@ -522,6 +544,7 @@ function toggleBackupMenu(button) {
     closeBackupMenu();
     if (!open) return;
     closeRestore();
+    closeDelete();
     openMenuButton = button;
     button.setAttribute('aria-expanded', 'true');
     const menu = document.getElementById(button.getAttribute('aria-controls'));
@@ -545,7 +568,12 @@ function closeMenuOnOutsideClick(e) {
     if (openMenuButton && !openMenuButton.parentElement.contains(e.target)) closeBackupMenu();
 }
 
-const BACKUP_NOTE_IDS = ['joorney-restore-confirm', 'joorney-restore-unchanged', 'joorney-backup-error'];
+const BACKUP_NOTE_IDS = [
+    'joorney-restore-confirm',
+    'joorney-delete-confirm',
+    'joorney-restore-unchanged',
+    'joorney-backup-error',
+];
 
 // The confirmations and the error open in the row they are about: under a long list, they would be out of sight
 function showUnderRow(element, backupId) {
@@ -557,9 +585,111 @@ function showUnderRow(element, backupId) {
 // Closed and back in their place before the rows are redrawn, which would remove them
 function dockBackupNotes() {
     closeRestore();
+    closeDelete();
     hideRowMessages();
     const dock = document.getElementById('joorney-backup-dock');
     for (const id of BACKUP_NOTE_IDS) dock.append(document.getElementById(id));
+}
+//#endregion
+
+//#region Create backup
+function loadBackupCreate() {
+    const createButton = document.getElementById('joorney-backup-create');
+    const form = document.getElementById('joorney-backup-form');
+    const input = document.getElementById('joorney-backup-note');
+    const saveButton = document.getElementById('joorney-backup-save');
+    const status = document.getElementById('joorney-backup-status');
+    status.textContent = '';
+    document.getElementById('joorney-backup-hint').textContent = t(
+        'optionsImportExport_backupNoteHint',
+        SETTINGS_BACKUP_LIMITS.manual
+    );
+    const closeForm = (focusButton) => {
+        form.hidden = true;
+        createButton.setAttribute('aria-expanded', 'false');
+        input.value = '';
+        if (focusButton) createButton.focus();
+    };
+    closeForm(false);
+    createButton.onclick = () => {
+        closeBackupMenu();
+        closeRestore();
+        closeDelete();
+        status.textContent = '';
+        form.hidden = false;
+        createButton.setAttribute('aria-expanded', 'true');
+        input.focus();
+    };
+    document.getElementById('joorney-backup-cancel').onclick = () => closeForm(true);
+    form.onkeydown = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeForm(true);
+        } else if (e.key === 'Enter' && e.target === input) {
+            e.preventDefault();
+            saveButton.click();
+        }
+    };
+    saveButton.onclick = async () => {
+        saveButton.disabled = true;
+        try {
+            const { duplicateOf } = await backupSettingsNow(input.value);
+            closeForm(true);
+            if (duplicateOf) {
+                status.textContent = t('optionsImportExport_backupDuplicate', formatDate(duplicateOf.at));
+            } else {
+                status.textContent = t('optionsImportExport_backupSaved');
+                await loadBackups();
+            }
+        } catch (ex) {
+            Console.error(ex);
+            status.textContent = t('optionsImportExport_error_write');
+        } finally {
+            saveButton.disabled = false;
+        }
+    };
+}
+//#endregion
+
+//#region Delete
+function loadDelete() {
+    document.getElementById('joorney-delete-confirm-no').onclick = () => {
+        const id = pendingDeleteId;
+        closeDelete();
+        // Delete is in the row's menu, closed by now: back to its button
+        document.querySelector(`[data-backup-id="${CSS.escape(id ?? '')}"] [data-backup-action="menu"]`)?.focus();
+    };
+    document.getElementById('joorney-delete-confirm-yes').onclick = confirmDelete;
+}
+
+function askDelete(backup) {
+    closeRestore();
+    pendingDeleteId = backup.id;
+    hideRowMessages();
+    showUnderRow(document.getElementById('joorney-delete-confirm'), backup.id);
+    document.getElementById('joorney-delete-confirm-no').focus();
+}
+
+function closeDelete() {
+    pendingDeleteId = undefined;
+    document.getElementById('joorney-delete-confirm').hidden = true;
+}
+
+async function confirmDelete() {
+    const id = pendingDeleteId;
+    if (!id) return;
+    closeDelete();
+    let failed = false;
+    try {
+        await removeSettingsBackup(id);
+    } catch (ex) {
+        Console.error(ex);
+        failed = true;
+    }
+    await loadBackups();
+    // After the redraw, which closes it: the row is still there
+    if (failed) showBackupError(t('optionsImportExport_error_write'), id);
+    else document.getElementById('joorney-backup-create').focus();
 }
 //#endregion
 
@@ -574,6 +704,7 @@ function loadRestore() {
 }
 
 async function askRestore(backup) {
+    closeDelete();
     closeRestore();
     hideRowMessages();
     if (await restoreChangesNothing(backup)) {

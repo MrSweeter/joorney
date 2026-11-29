@@ -158,6 +158,10 @@
                 <h2 id="joorney-backups-title" class="joorney-panel-title" data-i18n="optionsImportExport_backupsTitle">Local backups</h2>
                 <p class="joorney-help mb-0" data-i18n="optionsImportExport_backupsLocal">Kept on this device only, not synced with your browser account.</p>
             </div>
+            <button type="button" id="joorney-backup-create" class="joorney-btn" aria-expanded="false" aria-controls="joorney-backup-form">
+                <i class="joorney-icon" data-icon="add" aria-hidden="true"></i>
+                <span data-i18n="optionsImportExport_backupCreate">Create backup</span>
+            </button>
         </div>
         <div id="joorney-backup-toolbar" class="joorney-ie-backup-toolbar" hidden>
             <div id="joorney-backup-counts" class="joorney-ie-backup-counts"></div>
@@ -166,6 +170,29 @@
                 <span id="joorney-backup-fold-label" data-i18n="optionsImportExport_backupFold">Group identical backups</span>
             </div>
         </div>
+        <div id="joorney-backup-form" class="joorney-ie-backup-form" hidden>
+            <div class="joorney-row">
+                <input
+                    type="text"
+                    id="joorney-backup-note"
+                    class="joorney-input"
+                    maxlength="80"
+                    autocomplete="off"
+                    placeholder="Note (optional)"
+                    aria-label="Note (optional)"
+                    aria-describedby="joorney-backup-hint"
+                    data-i18n-placeholder="optionsImportExport_backupNote"
+                    data-i18n-aria-label="optionsImportExport_backupNote"
+                >
+                <button type="button" id="joorney-backup-save" class="joorney-btn">
+                    <i class="joorney-icon" data-icon="save" aria-hidden="true"></i>
+                    <span data-i18n="optionsImportExport_backupSave">Save</span>
+                </button>
+                <button type="button" id="joorney-backup-cancel" class="joorney-btn is-secondary" data-i18n="optionsImportExport_cancel">Cancel</button>
+            </div>
+            <p id="joorney-backup-hint" class="joorney-ie-backup-hint"></p>
+        </div>
+        <p id="joorney-backup-status" class="joorney-ie-status joorney-ie-backup-status" role="status"></p>
         <p id="joorney-backups-empty" class="joorney-help mb-0" data-i18n="optionsImportExport_backupsEmpty">No backup yet.</p>
         <ul id="joorney-backups" class="joorney-ie-backups"></ul>
         <!-- Moved under the row they are about when shown, back here before the list is redrawn -->
@@ -178,6 +205,16 @@
                     </div>
                     <button type="button" id="joorney-restore-confirm-yes" class="joorney-btn" data-i18n="optionsImportExport_restoreYes">Restore</button>
                     <button type="button" id="joorney-restore-confirm-no" class="joorney-btn is-secondary" data-i18n="optionsImportExport_cancel">Cancel</button>
+                </div>
+            </div>
+            <div id="joorney-delete-confirm" class="joorney-note" role="alertdialog" aria-labelledby="joorney-delete-confirm-text" aria-describedby="joorney-delete-confirm-detail" hidden>
+                <div class="joorney-ie-row-confirm">
+                    <div class="joorney-ie-row-confirm-text">
+                        <b id="joorney-delete-confirm-text" data-i18n="optionsImportExport_deleteConfirm">Delete this backup?</b>
+                        <span id="joorney-delete-confirm-detail" data-i18n="optionsImportExport_deleteConfirmDetail">It can't be recovered.</span>
+                    </div>
+                    <button type="button" id="joorney-delete-confirm-yes" class="joorney-btn is-danger" data-i18n="optionsImportExport_deleteYes">Delete</button>
+                    <button type="button" id="joorney-delete-confirm-no" class="joorney-btn is-secondary" data-i18n="optionsImportExport_cancel">Cancel</button>
                 </div>
             </div>
             <div id="joorney-restore-unchanged" class="joorney-note is-success" role="status" hidden>
