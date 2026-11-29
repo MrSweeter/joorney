@@ -73,7 +73,7 @@ export async function readSettingsFile(file) {
     const version = settings.configurationVersion;
     if (version !== undefined && !(Number.isInteger(version) && version >= 0))
         throw new SettingsFileError(FILE_ERRORS.versionKey);
-    // Same shape in every configuration version (options/migration/migrator)
+    // Same shape in every configuration version (src/migration)
     for (const key of NESTED_OBJECT_KEYS) {
         const value = settings[key];
         if (value === undefined) continue;
