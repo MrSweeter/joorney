@@ -111,7 +111,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | Financial info               | No         | No                      |  | No |
 | Authentication info          | No         | No                      | Odoo calls rely on the browser sending the user's own session cookie. Joorney never reads or stores credentials. | No |
 | Personal communications      | No         | No                      | Pin Message works on chatter messages on the user's Odoo site, and nothing is kept outside it. | No |
-| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude and longitude go to SunriseSunset.io, at most once a day |
+| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude, longitude and the browser time zone go to SunriseSunset.io, at most once a day |
 | Web history                  | **Yes**    | Google Sync only        | The Odoo site addresses the user adds for per-site rules are kept in synced storage. | No |
 | User activity                | No         | No                      |  | No |
 | Website content              | **Yes**    | No                      | A local cache of Odoo responses (actions, task, menu and badge data), kept per site and user and deleted after 12h without use. | No |
@@ -128,7 +128,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 
 | Host | Data sent | When |
 | ---- | --------- | ---- |
-| api.sunrisesunset.io | latitude and longitude | Theme Switch in location mode |
+| api.sunrisesunset.io | latitude, longitude and the browser time zone | Theme Switch in location mode |
 | raw.githubusercontent.com | none | `store/odoo.json`, `store/announce.json` |
 | www.odoo.com | none (public event search) | every background start, cached 30 days |
 | cdnjs.cloudflare.com, fonts.googleapis.com | none | popup and options CSS and fonts |
