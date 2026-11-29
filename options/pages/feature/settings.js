@@ -162,6 +162,10 @@ const themeSwitch = () => `
         </div>
         <p class="joorney-help" id="joorney-ts-none" data-i18n="optionsThemeSwitch_noSetting" hidden>No further setting for this mode.</p>
         <div class="joorney-ts-fields" id="joorney-ts-location" hidden>
+            <div class="joorney-ts-field is-place">
+                <label class="joorney-label" for="joorney_theme_switch_place" data-i18n="optionsThemeSwitch_place">Place</label>
+                <select id="joorney_theme_switch_place" class="joorney-input"></select>
+            </div>
             <div class="joorney-ts-field">
                 <label class="joorney-label" for="joorney_theme_switch_latitude" data-i18n="optionsThemeSwitch_latitude">Latitude</label>
                 <input id="joorney_theme_switch_latitude" class="joorney-input" type="text" inputmode="decimal" autocomplete="off">

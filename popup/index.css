@@ -303,6 +303,10 @@ h2.joorney-popup-sechead {
     flex: none;
 }
 
+.joorney-ts-popup .joorney-popup-setting-label {
+    min-width: 3.5em;
+}
+
 .joorney-popup-field .joorney-input {
     flex: 1;
     height: 32px;

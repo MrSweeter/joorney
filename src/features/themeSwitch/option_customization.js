@@ -1,6 +1,8 @@
 import OptionCustomizationFeature from '../../generic/option_customization.js';
 import { getUserLocation, StorageSync } from '../../utils/browser.js';
+import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
+import { findPlace, getPlace, placeOptionsHTML } from './places.js';
 
 const COORDINATE_FIELDS = [
     { id: 'joorney_theme_switch_latitude', key: 'themeSwitchLocationLatitude', coord: 'latitude', limit: 90 },
@@ -20,6 +22,7 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
     constructor() {
         super(configuration);
         this.updateLocation = this.updateLocation.bind(this);
+        this.selectPlace = this.selectPlace.bind(this);
     }
 
     async load() {
@@ -46,6 +49,12 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
             };
         }
 
+        const placeSelect = document.getElementById('joorney_theme_switch_place');
+        placeSelect.innerHTML = placeOptionsHTML(t('optionsThemeSwitch_placeCustom'));
+        placeSelect.onchange = this.selectPlace;
+        const place = findPlace(configuration.themeSwitchLocationLatitude, configuration.themeSwitchLocationLongitude);
+        this.renderPlace(place?.name ?? '');
+
         const getLocationElement = document.getElementById('joorney_theme_switch_get_location_button');
         getLocationElement.onclick = this.updateLocation;
 
@@ -71,13 +80,37 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
         document.getElementById('joorney-ts-none').hidden = hasLocation || hasTime;
     }
 
-    async updateLocation() {
-        const coords = await getUserLocation();
+    renderPlace(name) {
+        document.getElementById('joorney_theme_switch_place').value = name;
+        for (const { id } of COORDINATE_FIELDS) {
+            document.getElementById(id).readOnly = name !== '';
+        }
+    }
+
+    fillCoordinates(coords) {
         for (const { id, coord } of COORDINATE_FIELDS) {
             const input = document.getElementById(id);
             input.value = coords[coord];
             input.setAttribute('aria-invalid', 'false');
         }
+    }
+
+    async selectPlace(event) {
+        const place = getPlace(event.target.value);
+        this.renderPlace(place?.name ?? '');
+        if (!place) return;
+
+        this.fillCoordinates(place);
+        await StorageSync.set({
+            themeSwitchLocationLatitude: place.latitude,
+            themeSwitchLocationLongitude: place.longitude,
+        });
+    }
+
+    async updateLocation() {
+        const coords = await getUserLocation();
+        this.renderPlace('');
+        this.fillCoordinates(coords);
 
         await StorageSync.set({
             themeSwitchLocationLatitude: coords.latitude,

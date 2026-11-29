@@ -3,6 +3,7 @@ import { escapeHTML } from '../../html_generator.js';
 import { StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
+import { findPlace, getPlace, placeOptionsHTML } from './places.js';
 
 const MODES = [
     { value: 'system', labelKey: 'themeSwitch_mode_system' },
@@ -20,20 +21,50 @@ export default class ThemeSwitchPopupFeature extends PopupCustomizableFeature {
     blockHTML() {
         const options = MODES.map((m) => `<option value="${m.value}">${escapeHTML(t(m.labelKey))}</option>`).join('');
         return `
-            <div class="joorney-popup-field">
-                <label class="joorney-popup-setting-label" for="joorney_theme_switch_mode_switcher">${escapeHTML(t('optionsThemeSwitch_modeLabel'))}</label>
-                <select id="joorney_theme_switch_mode_switcher" class="joorney-input">${options}</select>
+            <div class="joorney-ts-popup">
+                <div class="joorney-popup-field">
+                    <label class="joorney-popup-setting-label" for="joorney_theme_switch_mode_switcher">${escapeHTML(t('optionsThemeSwitch_modeLabel'))}</label>
+                    <select id="joorney_theme_switch_mode_switcher" class="joorney-input">${options}</select>
+                </div>
+                <div class="joorney-popup-field" data-role="place" hidden>
+                    <label class="joorney-popup-setting-label" for="joorney_theme_switch_place_switcher">${escapeHTML(t('optionsThemeSwitch_place'))}</label>
+                    <select id="joorney_theme_switch_place_switcher" class="joorney-input"></select>
+                </div>
             </div>
         `;
     }
 
     async render(_active) {
         const select = this.container.querySelector('#joorney_theme_switch_mode_switcher');
-        // Same default as the options page and the background (configuration.js)
-        const { themeSwitchMode } = await StorageSync.get({
+        const placeRow = this.container.querySelector('[data-role="place"]');
+        const placeSelect = this.container.querySelector('#joorney_theme_switch_place_switcher');
+        const { themeSwitchMode, themeSwitchLocationLatitude, themeSwitchLocationLongitude } = await StorageSync.get({
             themeSwitchMode: this.defaultSettings.themeSwitchMode,
+            themeSwitchLocationLatitude: this.defaultSettings.themeSwitchLocationLatitude,
+            themeSwitchLocationLongitude: this.defaultSettings.themeSwitchLocationLongitude,
         });
+
         select.value = themeSwitchMode;
-        select.onchange = () => this.saveSettings({ themeSwitchMode: select.value });
+        placeRow.hidden = themeSwitchMode !== 'dynamicLocation';
+        select.onchange = () => {
+            placeRow.hidden = select.value !== 'dynamicLocation';
+            this.saveSettings({ themeSwitchMode: select.value });
+        };
+
+        const customLabel = (latitude, longitude) =>
+            t('optionsThemeSwitch_placeCustomCoords', `${latitude}`, `${longitude}`);
+        placeSelect.innerHTML = placeOptionsHTML(
+            customLabel(themeSwitchLocationLatitude, themeSwitchLocationLongitude)
+        );
+        placeSelect.value = findPlace(themeSwitchLocationLatitude, themeSwitchLocationLongitude)?.name ?? '';
+        placeSelect.onchange = () => {
+            const place = getPlace(placeSelect.value);
+            if (!place) return;
+            placeSelect.options[0].textContent = customLabel(place.latitude, place.longitude);
+            this.saveSettings({
+                themeSwitchLocationLatitude: place.latitude,
+                themeSwitchLocationLongitude: place.longitude,
+            });
+        };
     }
 }
