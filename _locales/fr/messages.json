@@ -873,9 +873,6 @@
     "options_allRightsReserved": {
         "message": "Tous droits réservés :"
     },
-    "options_poweredBySunrise": {
-        "message": "Le changement de thème selon la localisation utilise"
-    },
     "options_announce_newIn": {
         "message": "Nouveauté $version$",
         "placeholders": {
@@ -1991,6 +1988,9 @@
     },
     "optionsThemeSwitch_placesOdoo": {
         "message": "Bureaux Odoo"
+    },
+    "optionsThemeSwitch_credit": {
+        "message": "Lever et coucher du soleil par"
     },
     "optionsThemeSwitch_darkStart": {
         "message": "Sombre à partir de"

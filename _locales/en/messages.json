@@ -1101,10 +1101,6 @@
         "message": "All rights reserved:",
         "description": "Options footer, followed by the \"Joorney\" link"
     },
-    "options_poweredBySunrise": {
-        "message": "Theme Switch based on location is powered by",
-        "description": "Options footer, followed by the \"SunriseSunset.io\" link"
-    },
     "options_announce_newIn": {
         "message": "New in $version$",
         "description": "Announcement banner: chip of a release announcement",
@@ -2488,6 +2484,10 @@
     "optionsThemeSwitch_placesOdoo": {
         "message": "Odoo offices",
         "description": "Theme Switch settings: group of predefined places in the place select"
+    },
+    "optionsThemeSwitch_credit": {
+        "message": "Sunrise and sunset by",
+        "description": "Theme Switch settings: credit under the location fields, followed by the \"SunriseSunset.io\" link"
     },
     "optionsThemeSwitch_darkStart": {
         "message": "Dark from",
