@@ -1,6 +1,6 @@
 # Joorney Privacy Policy
 
-Last updated: November 12, 2026
+Last updated: November 28, 2026
 
 Joorney is a Chrome extension that adds features and visual effects to Odoo web pages. It has no analytics or tracking, and it does not sell, rent or share your data.
 
@@ -33,7 +33,7 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
 | Service                                                                                                          | When                                     | Data sent                     |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------- |
 | The Odoo site you are using                                                                                      | When you use a Joorney feature on it     | Requests made with your own Odoo session |
-| [SunriseSunset.io](https://sunrisesunset.io)                                                                     | Theme Switch with location, at most once a day | Latitude and longitude |
+| [SunriseSunset.io](https://sunrisesunset.io)                                                                     | Theme Switch with location, at most once a day | Latitude, longitude and your computer's time zone |
 | raw.githubusercontent.com                                                                                        | At startup and when you open the options | None (public version and announcement data) |
 | www.odoo.com                                                                                                     | At startup, at most once every 30 days   | None (public Odoo Experience event dates) |
 | cdnjs.cloudflare.com, fonts.googleapis.com                                                                       | When you open the popup or options       | None (styles and fonts)       |

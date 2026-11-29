@@ -234,7 +234,14 @@ async function localUsage() {
         { labelKey: 'optionsTechnical_storage_ambient', keys: ['ambient_dates'] },
         {
             labelKey: 'optionsTechnical_storage_sun',
-            keys: ['joorney_sunrise', 'joorney_sunset', 'joorney_date', 'joorney_latitude', 'joorney_longitude'],
+            keys: [
+                'joorney_sunrise',
+                'joorney_sunset',
+                'joorney_date',
+                'joorney_latitude',
+                'joorney_longitude',
+                'joorney_timezone',
+            ],
         },
     ]) {
         sections.push({ label: t(labelKey), usage: await getStorageUsage(...keys) });

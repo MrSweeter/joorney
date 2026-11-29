@@ -11,24 +11,38 @@ function parseTime12h(timeStr) {
     return (hours + (isPM ? 12 : 0)) * 60 + minutes;
 }
 
+// The browser's clock is what the times are compared with (themeSwitch background)
+function getBrowserTimezone() {
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+    } catch {
+        return '';
+    }
+}
+
 export async function getSunRiseSunSet(latitude, longitude) {
     let today = new Date();
     today = `${today.getMonth() + 1}-${today.getDate()}-${today.getFullYear()}`;
+    const timezone = getBrowserTimezone();
     const cached = await getSunSchedule();
 
+    // 0 is a valid time (midnight, polar days), so test for presence rather than truthiness
     if (
-        cached.joorney_sunrise &&
-        cached.joorney_sunset &&
+        cached.joorney_sunrise !== undefined &&
+        cached.joorney_sunset !== undefined &&
         cached.joorney_date === today &&
         cached.joorney_latitude === latitude &&
-        cached.joorney_longitude === longitude
+        cached.joorney_longitude === longitude &&
+        cached.joorney_timezone === timezone
     ) {
         return cached;
     }
 
     try {
-        // Timezone related to coordinates
-        const response = await fetch(`https://api.sunrisesunset.io/json?lat=${latitude}&lng=${longitude}`);
+        // Without timezone, the times are local to the coordinates. "auto" is refused (INVALID_TZID): leave it out
+        const params = new URLSearchParams({ lat: latitude, lng: longitude });
+        if (timezone) params.set('timezone', timezone);
+        const response = await fetch(`https://api.sunrisesunset.io/json?${params}`);
         if (!response.ok) throw new Error(`HTTP ${response.status} while fetching sunrise/sunset`);
 
         const json = await response.json();
@@ -44,6 +58,7 @@ export async function getSunRiseSunSet(latitude, longitude) {
             joorney_date: today,
             joorney_latitude: latitude,
             joorney_longitude: longitude,
+            joorney_timezone: timezone,
         };
 
         await setSunSchedule(data);

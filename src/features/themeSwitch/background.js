@@ -45,7 +45,10 @@ export default class ThemeSwitchBackgroundFeature extends BackgroundFeature {
                 const sunData = await getSunRiseSunSet(themeSwitchLocationLatitude, themeSwitchLocationLongitude);
                 if (!sunData) break;
 
-                expectedMode = time > sunData.joorney_sunrise && time < sunData.joorney_sunset ? 'light' : 'dark';
+                const { joorney_sunrise: sunrise, joorney_sunset: sunset } = sunData;
+                // In the browser's timezone, a location far east or west can have its sunrise after its sunset
+                const isDay = sunrise <= sunset ? time >= sunrise && time < sunset : time >= sunrise || time < sunset;
+                expectedMode = isDay ? 'light' : 'dark';
                 break;
             }
             case 'dynamicTime': {
