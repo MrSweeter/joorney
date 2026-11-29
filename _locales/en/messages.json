@@ -2487,7 +2487,7 @@
     },
     "optionsThemeSwitch_credit": {
         "message": "Sunrise and sunset by",
-        "description": "Theme Switch settings: credit under the location fields, followed by the \"SunriseSunset.io\" link"
+        "description": "Theme Switch settings: credit under the location fields, followed by the \"Open-Meteo.com\" and \"CC BY 4.0\" links"
     },
     "optionsThemeSwitch_darkStart": {
         "message": "Dark from",

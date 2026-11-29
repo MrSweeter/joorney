@@ -1,24 +1,23 @@
 import { Console } from '../utils/browser.js';
 import { getSunSchedule, setSunSchedule } from './local.js';
 
-// "08:16:04" (time_format=24) -> minutes since midnight
-function parseTime24h(timeStr) {
-    const match = /^(\d{1,2}):(\d{2})/.exec(`${timeStr ?? ''}`.trim());
+const FULL_DAY_SECONDS = 24 * 60 * 60;
+
+// "2026-11-28T08:18" -> minutes since midnight
+function parseIsoMinutes(isoStr) {
+    const match = /T(\d{2}):(\d{2})/.exec(`${isoStr ?? ''}`);
     if (!match) return undefined;
     return Number.parseInt(match[1], 10) * 60 + Number.parseInt(match[2], 10);
 }
 
-// sunrise and sunset are null on polar days: sun_status tells polar night from midnight sun
-function parseSunTimes(results) {
-    switch (results?.sun_status) {
-        case 'polar_night':
-            return { sunrise: 0, sunset: 0 };
-        case 'midnight_sun':
-            return { sunrise: 0, sunset: 24 * 60 };
-    }
-    const sunrise = parseTime24h(results?.sunrise);
-    const sunset = parseTime24h(results?.sunset);
-    if (sunrise === undefined || sunset === undefined) return undefined;
+// Open-Meteo returns sunrise = sunset = 00:00 on polar days: daylight_duration tells polar night from midnight sun
+function parseSunTimes(daily) {
+    const sunrise = parseIsoMinutes(daily?.sunrise?.[0]);
+    const sunset = parseIsoMinutes(daily?.sunset?.[0]);
+    const daylight = daily?.daylight_duration?.[0];
+    if (daylight === 0) return { sunrise: 0, sunset: 0 };
+    if (daylight >= FULL_DAY_SECONDS) return { sunrise: 0, sunset: 24 * 60 };
+    if (sunrise === undefined || sunset === undefined || sunrise === sunset) return undefined;
     return { sunrise, sunset };
 }
 
@@ -50,16 +49,19 @@ export async function getSunRiseSunSet(latitude, longitude) {
     }
 
     try {
-        // Without timezone, the times are local to the coordinates. "auto" is refused (INVALID_TZID): leave it out
-        const params = new URLSearchParams({ lat: latitude, lng: longitude, time_format: 24 });
-        if (timezone) params.set('timezone', timezone);
-        const response = await fetch(`https://api.sunrisesunset.io/json?${params}`);
+        // "auto" gives times local to the coordinates: only a fallback when the browser timezone is unknown
+        const params = new URLSearchParams({
+            latitude,
+            longitude,
+            daily: 'sunrise,sunset,daylight_duration',
+            timezone: timezone || 'auto',
+            forecast_days: 1,
+        });
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
         if (!response.ok) throw new Error(`HTTP ${response.status} while fetching sunrise/sunset`);
 
         const json = await response.json();
-        if (json.status !== 'OK') throw new Error(`${json.status} while fetching sunrise/sunset`);
-
-        const times = parseSunTimes(json.results);
+        const times = parseSunTimes(json.daily);
         if (!times) return undefined;
 
         const data = {
