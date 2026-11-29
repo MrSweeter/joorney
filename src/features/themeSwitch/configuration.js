@@ -19,8 +19,9 @@ export default {
         themeSwitchEnabled: false,
         themeSwitchWhitelistMode: false,
         themeSwitchMode: 'system',
-        themeSwitchLocationLatitude: 51.477928,
-        themeSwitchLocationLongitude: -0.001545,
+        // Royal Observatory of Belgium (the Belgian Greenwich)
+        themeSwitchLocationLatitude: 50.798,
+        themeSwitchLocationLongitude: 4.358,
         themeSwitchDarkStartTime: '20:30',
         themeSwitchDarkStopTime: '07:30',
     },
