@@ -1,3 +1,4 @@
+// v0 -> v1: the global allow/block mode becomes a mode per feature
 export default function run(configuration) {
     if (!configuration) return {};
     const result = configuration;
@@ -13,8 +14,7 @@ export default function run(configuration) {
     result.unfocusAppWhitelistMode = isWhitelist;
     result.themeSwitchWhitelistMode = isWhitelist;
 
-    result.originsFilterIsBlacklist = undefined;
+    delete result.originsFilterIsBlacklist;
 
-    result.configurationVersion = 1;
     return result;
 }

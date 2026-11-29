@@ -1194,8 +1194,8 @@
         "description": "Options \"More\" menu entry: extension-wide settings"
     },
     "options_menu_importExport": {
-        "message": "Import, export and migrate",
-        "description": "Options \"More\" menu entry: settings file import/export and configuration migration"
+        "message": "Import & export",
+        "description": "Options \"More\" menu entry: settings file import/export"
     },
     "options_menu_more": {
         "message": "More",
@@ -1208,6 +1208,10 @@
     "options_migrateNeeded": {
         "message": "Configuration migration needed",
         "description": "Options menu: badge tooltip when the stored configuration is older than the extension"
+    },
+    "options_settingsUpgraded": {
+        "message": "Settings upgraded after an update",
+        "description": "Options menu: badge tooltip when the settings were upgraded automatically and the user has not seen it yet"
     },
     "optionsUi_state_everywhere": {
         "message": "On by default",
@@ -1392,12 +1396,58 @@
         "description": "Features page: runbot section note"
     },
     "optionsImportExport_title": {
-        "message": "Import, export and migrate",
+        "message": "Import & export",
         "description": "Options import/export page: title"
     },
     "optionsImportExport_subtitle": {
         "message": "Back up your settings, restore them from a file, or bring an older configuration up to date.",
         "description": "Options import/export page: subtitle"
+    },
+    "optionsImportExport_upgradedTitle": {
+        "message": "Settings upgraded",
+        "description": "Options import/export page: title of the card shown after an automatic upgrade"
+    },
+    "optionsImportExport_upgradedText": {
+        "message": "Joorney upgraded your settings from v$from$ to v$to$ after its update:",
+        "description": "Options import/export page: upgrade card text",
+        "placeholders": {
+            "from": {
+                "content": "$1",
+                "example": "1"
+            },
+            "to": {
+                "content": "$2",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_upgradedHelp": {
+        "message": "Nothing to do: your features already use the upgraded settings. Keep a copy if you want to.",
+        "description": "Options import/export page: upgrade card help, before the download buttons"
+    },
+    "optionsImportExport_upgradedDownloadBackup": {
+        "message": "Download the backup (v$version$)",
+        "description": "Options import/export page: upgrade card, downloads the settings as they were before the upgrade",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "1"
+            }
+        }
+    },
+    "optionsImportExport_upgradedDownloadCurrent": {
+        "message": "Download the new settings (v$version$)",
+        "description": "Options import/export page: upgrade card, downloads the current (upgraded) settings",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_upgradedDismiss": {
+        "message": "Got it",
+        "description": "Options import/export page: upgrade card, hides it"
     },
     "optionsImportExport_exportTitle": {
         "message": "Export",
@@ -1420,7 +1470,7 @@
         "description": "Options import/export page: import section title"
     },
     "optionsImportExport_importWarning": {
-        "message": "Importing overwrites your current settings with the content of the file, then reloads this page.",
+        "message": "Importing replaces all your current settings with the content of the file, then reloads this page. A backup of the current ones is kept on this device.",
         "description": "Options import/export page: warning before importing"
     },
     "optionsImportExport_drop": {
@@ -1436,12 +1486,12 @@
         "description": "Options import/export page: button clearing the chosen file"
     },
     "optionsImportExport_fileOutdated": {
-        "message": "This file was made by an older version. Importing it as is may leave some settings unused:",
-        "description": "Options import/export page: the chosen file has an older configuration version, followed by a link to the migration"
+        "message": "This file was made by an older version of Joorney: it is upgraded to the current format on import.",
+        "description": "Options import/export page: the chosen file has an older configuration version, followed by the upgrade steps"
     },
-    "optionsImportExport_fileNewer": {
-        "message": "This file was made by a newer version of Joorney: some settings may not be used.",
-        "description": "Options import/export page: the chosen file has a newer configuration version"
+    "optionsImportExport_fileDropped": {
+        "message": "Some settings of this file have an unexpected value: they are left out and use their default.",
+        "description": "Options import/export page: some settings of the chosen file have a value of the wrong type"
     },
     "optionsImportExport_summaryVersion": {
         "message": "configuration version $version$",
@@ -1473,9 +1523,23 @@
             }
         }
     },
+    "optionsImportExport_summaryDropped": {
+        "message": "$count$ settings left out",
+        "description": "Options import/export page: chip, number of settings of the chosen file left out (wrong type)",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
     "optionsImportExport_confirmDetail": {
-        "message": "Your current settings will be overwritten.",
+        "message": "All your current settings are replaced. A backup of them is kept on this device.",
         "description": "Options import/export page: inline import confirmation, under \"Do you confirm the file upload?\""
+    },
+    "optionsImportExport_importUnchanged": {
+        "message": "Your settings already match this file: nothing to import.",
+        "description": "Options import/export page: the chosen file would change nothing, so no import and no backup"
     },
     "optionsImportExport_confirmYes": {
         "message": "Yes, import",
@@ -1488,6 +1552,10 @@
     "optionsImportExport_imported": {
         "message": "Settings imported. Reload your open Odoo tabs to apply them.",
         "description": "Options import/export page: after a successful import"
+    },
+    "optionsImportExport_restored": {
+        "message": "Backup restored. Reload your open Odoo tabs to apply it.",
+        "description": "Options import/export page: after a successful restore of a backup"
     },
     "optionsImportExport_error_read": {
         "message": "The file could not be read.",
@@ -1509,6 +1577,24 @@
         "message": "This file has invalid host settings.",
         "description": "Options import/export page: import error, originsFilterOrigins or windowActionFallbacks is not an object of objects"
     },
+    "optionsImportExport_error_format": {
+        "message": "This file uses a format this version of Joorney cannot read.",
+        "description": "Options import/export page: import error, the file metadata (__joorney) has an unknown format"
+    },
+    "optionsImportExport_error_newer": {
+        "message": "This file was made by a newer Joorney (v$version$). Update the extension first.",
+        "description": "Options import/export page: import error, the file (or backup) has a newer configuration version",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "4"
+            }
+        }
+    },
+    "optionsImportExport_error_migrate": {
+        "message": "This file could not be upgraded to the current format.",
+        "description": "Options import/export page: import error, a migrator failed on the chosen file"
+    },
     "optionsImportExport_error_write": {
         "message": "The settings could not be saved, the file may be too large for synced storage.",
         "description": "Options import/export page: import error, chrome.storage.sync rejected the write (quota)"
@@ -1517,9 +1603,13 @@
         "message": "Migrate",
         "description": "Options import/export page: migration section title"
     },
+    "optionsImportExport_migrateHelp": {
+        "message": "Joorney upgrades your settings by itself when an update changes their format, and keeps a backup of the previous ones.",
+        "description": "Options import/export page: migration section help"
+    },
     "optionsImportExport_migrateOutdated": {
-        "message": "Your settings use an older format (v$stored$). Migrate them to v$expected$ to keep every feature working.",
-        "description": "Options import/export page: the stored configuration version is lower than the expected one",
+        "message": "Your settings still use an older format (v$stored$): the automatic upgrade to v$expected$ did not run or failed. Some features may use their default settings until then.",
+        "description": "Options import/export page: the stored configuration version is lower than the expected one (the automatic upgrade did not run or failed)",
         "placeholders": {
             "stored": {
                 "content": "$1",
@@ -1527,7 +1617,21 @@
             },
             "expected": {
                 "content": "$2",
-                "example": "2"
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_migrateRetry": {
+        "message": "Upgrade now",
+        "description": "Options import/export page: button running the automatic upgrade again"
+    },
+    "optionsImportExport_migrateNewer": {
+        "message": "These settings come from a newer Joorney (v$version$). Update the extension: they are left as they are until then.",
+        "description": "Options import/export page: the stored configuration version is higher than the expected one",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "4"
             }
         }
     },
@@ -1541,9 +1645,23 @@
             }
         }
     },
-    "optionsImportExport_openMigration": {
-        "message": "Open migration",
-        "description": "Options import/export page: link to the migration page, settings outdated"
+    "optionsImportExport_migrateLast": {
+        "message": "Last upgrade: v$from$ → v$to$, $date$.",
+        "description": "Options import/export page: last automatic upgrade, under the up to date note",
+        "placeholders": {
+            "from": {
+                "content": "$1",
+                "example": "1"
+            },
+            "to": {
+                "content": "$2",
+                "example": "3"
+            },
+            "date": {
+                "content": "$3",
+                "example": "28/11/26 14:05"
+            }
+        }
     },
     "options_error_missingOrigin": {
         "message": "Missing origin",
@@ -1873,8 +1991,12 @@
         "message": "Download migrated file",
         "description": "Migration page: button downloading the migrated settings"
     },
+    "migration_importIt": {
+        "message": "Import it",
+        "description": "Migration page: link opening Import with the upgraded file selected"
+    },
     "migration_subtitle": {
-        "message": "Bring settings saved by an older Joorney up to the current format.",
+        "message": "Bring a settings file saved by an older Joorney up to the current format.",
         "description": "Migration page: subtitle"
     },
     "migration_sourceTitle": {
@@ -1882,22 +2004,8 @@
         "description": "Migration page: source section title"
     },
     "migration_sourceHelp": {
-        "message": "Choose which settings to migrate: the ones stored in this browser, or a file exported earlier.",
+        "message": "Upgrade a file exported by an older Joorney to the current format, without touching your current settings: download it, or import it afterwards.",
         "description": "Migration page: source section help"
-    },
-    "migration_current": {
-        "message": "Current settings",
-        "description": "Migration page: choice migrating the settings stored in this browser"
-    },
-    "migration_storedVersion": {
-        "message": "Stored v$version$",
-        "description": "Migration page: chip, configuration version of the stored settings",
-        "placeholders": {
-            "version": {
-                "content": "$1",
-                "example": "1"
-            }
-        }
     },
     "migration_drop": {
         "message": "Drop a .json export here or",
@@ -1957,27 +2065,23 @@
         "message": "Starring task effect becomes Starring priority effect.",
         "description": "Migration page: what the migration from version 1 to 2 does"
     },
+    "migration_step_2": {
+        "message": "Removes settings left over from older migrations, and stores the Theme Switch coordinates as numbers.",
+        "description": "Migration page: what the migration from version 2 to 3 does"
+    },
     "migration_running": {
         "message": "Migrating…",
         "description": "Migration page: button label while the migration runs"
     },
-    "migration_backupHelp": {
-        "message": "Running replaces your stored settings with the migrated ones. Download a backup from Import / export first if you want to keep the old ones.",
-        "description": "Migration page: help under the run button"
-    },
     "migration_done": {
-        "message": "Settings migrated to v$version$ and saved.",
-        "description": "Migration page: success note",
+        "message": "File upgraded to v$version$.",
+        "description": "Migration page: success note, the file is upgraded (nothing is saved)",
         "placeholders": {
             "version": {
                 "content": "$1",
-                "example": "2"
+                "example": "3"
             }
         }
-    },
-    "migration_backToImportExport": {
-        "message": "Back to Import / export",
-        "description": "Migration page: link back to Import / export"
     },
     "migration_upToDate": {
         "message": "Already up to date (v$version$), nothing to migrate.",
@@ -2000,24 +2104,180 @@
         }
     },
     "migration_error_failed": {
-        "message": "The migration could not be saved. Try again.",
-        "description": "Migration page: a migrator or a storage write failed"
-    },
-    "migration_confirm": {
-        "message": "Your current settings will be replaced by the migrated file.",
-        "description": "Migration page: confirmation before saving a migrated file"
-    },
-    "migration_error_refresh": {
-        "message": "Settings saved, but the page could not refresh. Reload it to see the result.",
-        "description": "Migration page: the settings were saved, then refreshing the page failed"
-    },
-    "optionsImportExport_fileMigrateLink": {
-        "message": "migrate it first",
-        "description": "Options import/export page: link to the migration, ends the sentence of the outdated file hint"
+        "message": "The file could not be upgraded.",
+        "description": "Migration page: a migrator failed"
     },
     "optionsImportExport_migrateFile": {
-        "message": "Migrate a file",
-        "description": "Options import/export page: link to the migration page, settings up to date"
+        "message": "Upgrade a file without importing",
+        "description": "Options import/export page: link to the migration page (upgrades a file, the stored settings are not touched)"
+    },
+    "optionsImportExport_backupsTitle": {
+        "message": "Local backups",
+        "description": "Options import/export page: title of the backups list (kept in local storage, not synced)"
+    },
+    "optionsImportExport_backupsEmpty": {
+        "message": "No backup yet.",
+        "description": "Options import/export page: the backups list is empty"
+    },
+    "optionsImportExport_backupReason_migration": {
+        "message": "Before an automatic upgrade",
+        "description": "Options import/export page: backup made before an automatic upgrade"
+    },
+    "optionsImportExport_backupReason_import": {
+        "message": "Before an import",
+        "description": "Options import/export page: backup made before an import"
+    },
+    "optionsImportExport_backupReason_restore": {
+        "message": "Before a restore",
+        "description": "Options import/export page: backup made before a restore"
+    },
+    "optionsImportExport_backupsLocal": {
+        "message": "Kept on this device only, not synced with your browser account.",
+        "description": "Options import/export page: help under the Local backups title"
+    },
+    "optionsImportExport_backupFold": {
+        "message": "Group identical backups",
+        "description": "Options import/export page: switch of the backups list, identical backups shown in one row (saved on this device)"
+    },
+    "optionsImportExport_backupCount_migration": {
+        "message": "Before an upgrade",
+        "description": "Options import/export page: counter label, backups made before an automatic upgrade"
+    },
+    "optionsImportExport_backupCount_import": {
+        "message": "Before an import",
+        "description": "Options import/export page: counter label, backups made before an import"
+    },
+    "optionsImportExport_backupCount_restore": {
+        "message": "Before a restore",
+        "description": "Options import/export page: counter label, backups made before a restore"
+    },
+    "optionsImportExport_backupCountValue": {
+        "message": "$kept$ / $limit$",
+        "description": "Options import/export page: counter value, backups kept out of the limit",
+        "placeholders": {
+            "kept": {
+                "content": "$1",
+                "example": "1"
+            },
+            "limit": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "optionsImportExport_backupAutomatic": {
+        "message": "Automatic",
+        "description": "Options import/export page: kind of an automatic backup, in its row"
+    },
+    "optionsImportExport_backupUpgradedOnRestore": {
+        "message": "upgraded to v$version$ when restored",
+        "description": "Options import/export page: a backup of an older configuration version",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "optionsImportExport_backupLastSaved": {
+        "message": "last saved: $date$",
+        "description": "Options import/export page: in a backup row, when an identical backup folded under it is newer than the date the row shows",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "Today, 01:18 PM"
+            }
+        }
+    },
+    "optionsImportExport_backupInUse": {
+        "message": "In use",
+        "description": "Options import/export page: badge on the backup identical to the settings in use"
+    },
+    "optionsImportExport_backupSameOne": {
+        "message": "same as 1 other",
+        "description": "Options import/export page: toggle of the backups identical to this one (one)"
+    },
+    "optionsImportExport_backupSameMany": {
+        "message": "same as $count$ others",
+        "description": "Options import/export page: toggle of the backups identical to this one (several)",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "optionsImportExport_backupIdentical": {
+        "message": "identical",
+        "description": "Options import/export page: a backup folded under an identical one"
+    },
+    "optionsImportExport_backupMenu": {
+        "message": "More actions for $title$, $date$",
+        "description": "Options import/export page: accessible name of a backup's menu button",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "Before an import"
+            },
+            "date": {
+                "content": "$2",
+                "example": "Today, 12:18"
+            }
+        }
+    },
+    "optionsImportExport_backupDownloadOf": {
+        "message": "Download the backup of $date$",
+        "description": "Options import/export page: accessible name of a folded backup's download button",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "Today, 12:18"
+            }
+        }
+    },
+    "optionsImportExport_dateToday": {
+        "message": "Today, $time$",
+        "description": "Options import/export page: date of a backup made today",
+        "placeholders": {
+            "time": {
+                "content": "$1",
+                "example": "12:57"
+            }
+        }
+    },
+    "optionsImportExport_dateYesterday": {
+        "message": "Yesterday, $time$",
+        "description": "Options import/export page: date of a backup made yesterday",
+        "placeholders": {
+            "time": {
+                "content": "$1",
+                "example": "17:40"
+            }
+        }
+    },
+    "optionsImportExport_backupDownload": {
+        "message": "Download",
+        "description": "Options import/export page: downloads a backup as a settings file"
+    },
+    "optionsImportExport_backupRestore": {
+        "message": "Restore",
+        "description": "Options import/export page: restores a backup (asks first)"
+    },
+    "optionsImportExport_restoreConfirm": {
+        "message": "Replace your settings with this backup?",
+        "description": "Options import/export page: inline restore confirmation, in the backup's row"
+    },
+    "optionsImportExport_restoreConfirmDetail": {
+        "message": "Your current settings are saved first.",
+        "description": "Options import/export page: inline restore confirmation, detail"
+    },
+    "optionsImportExport_restoreUnchanged": {
+        "message": "Your settings already match this backup: nothing to restore.",
+        "description": "Options import/export page: restoring this backup would change nothing, so no restore and no backup"
+    },
+    "optionsImportExport_restoreYes": {
+        "message": "Restore",
+        "description": "Options import/export page: confirms a restore"
     },
     "optionsHosts_error_invalidRegex": {
         "message": "Invalid regular expression",

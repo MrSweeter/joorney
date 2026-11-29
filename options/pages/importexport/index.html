@@ -1,8 +1,29 @@
 <link href="./css/importexport/index.css" rel="stylesheet">
 
-<div class="joorney-page">
-    <h1 class="joorney-page-title" data-i18n="optionsImportExport_title">Import, export and migrate</h1>
+<div id="joorney-importexport-page" class="joorney-page">
+    <h1 class="joorney-page-title" data-i18n="optionsImportExport_title">Import &amp; export</h1>
     <p class="joorney-page-subtitle" data-i18n="optionsImportExport_subtitle">Back up your settings, restore them from a file, or bring an older configuration up to date.</p>
+
+    <!--#region Upgraded -->
+    <section id="joorney-upgrade-card" class="joorney-panel is-highlighted" aria-labelledby="joorney-upgrade-title" tabindex="-1" hidden>
+        <h2 id="joorney-upgrade-title" class="joorney-panel-title" data-i18n="optionsImportExport_upgradedTitle">Settings upgraded</h2>
+        <p id="joorney-upgrade-text" class="joorney-help"></p>
+        <div id="joorney-upgrade-chain" class="joorney-migration-chain" role="img"></div>
+        <ul id="joorney-upgrade-steps" class="joorney-migration-steps"></ul>
+        <p class="joorney-help" data-i18n="optionsImportExport_upgradedHelp">Nothing to do: your features already use the upgraded settings. Keep a copy if you want to.</p>
+        <div class="joorney-row">
+            <button type="button" id="joorney-upgrade-download-backup" class="joorney-btn is-secondary">
+                <i class="joorney-icon" data-icon="cloud_download" aria-hidden="true"></i>
+                <span id="joorney-upgrade-download-backup-text"></span>
+            </button>
+            <button type="button" id="joorney-upgrade-download-current" class="joorney-btn is-secondary">
+                <i class="joorney-icon" data-icon="cloud_download" aria-hidden="true"></i>
+                <span id="joorney-upgrade-download-current-text"></span>
+            </button>
+            <button type="button" id="joorney-upgrade-dismiss" class="joorney-btn" data-i18n="optionsImportExport_upgradedDismiss">Got it</button>
+        </div>
+    </section>
+    <!--#endregion -->
 
     <!--#region Export -->
     <section class="joorney-panel" aria-labelledby="joorney-export-title">
@@ -27,7 +48,9 @@
         <h2 id="joorney-import-title" class="joorney-panel-title" data-i18n="optionsImportExport_importTitle">Import</h2>
         <div class="joorney-note is-warning mt-3">
             <i class="joorney-icon" data-icon="warning" aria-hidden="true"></i>
-            <div data-i18n="optionsImportExport_importWarning">Importing overwrites your current settings with the content of the file, then reloads this page.</div>
+            <div data-i18n="optionsImportExport_importWarning">
+                Importing replaces all your current settings with the content of the file, then reloads this page. A backup of the current ones is kept on this device.
+            </div>
         </div>
         <div id="joorney-import-drop" class="joorney-dropzone">
             <i class="joorney-icon joorney-dropzone-icon" data-icon="cloud_upload" aria-hidden="true"></i>
@@ -58,12 +81,19 @@
                     <i class="joorney-icon" data-icon="close" aria-hidden="true"></i>
                 </button>
             </div>
-            <p id="joorney-import-outdated" class="joorney-help mt-3" hidden>
-                <span data-i18n="optionsImportExport_fileOutdated">This file was made by an older version. Importing it as is may leave some settings unused:</span>
-                <a id="joorney-import-migrate-link" href="?page=page-migration" data-migration-link data-i18n="optionsImportExport_fileMigrateLink">migrate it first</a>.
+            <div id="joorney-import-outdated" class="mt-3" hidden>
+                <p class="joorney-help" data-i18n="optionsImportExport_fileOutdated">This file was made by an older version of Joorney: it is upgraded to the current format on import.</p>
+                <div id="joorney-import-chain" class="joorney-migration-chain" role="img"></div>
+                <ul id="joorney-import-steps" class="joorney-migration-steps"></ul>
+            </div>
+            <p id="joorney-import-dropped" class="joorney-help mt-3" data-i18n="optionsImportExport_fileDropped" hidden>
+                Some settings of this file have an unexpected value: they are left out and use their default.
             </p>
-            <p id="joorney-import-newer" class="joorney-help mt-3" data-i18n="optionsImportExport_fileNewer" hidden>This file was made by a newer version of Joorney: some settings may not be used.</p>
 
+            <div id="joorney-import-unchanged" class="joorney-note is-success mt-3 mb-0" role="status" hidden>
+                <i class="joorney-icon" data-icon="check_circle" aria-hidden="true"></i>
+                <span data-i18n="optionsImportExport_importUnchanged">Your settings already match this file: nothing to import.</span>
+            </div>
             <button type="button" id="joorney_import_storage_sync" class="joorney-btn mt-3">
                 <i class="joorney-icon" data-icon="cloud_upload" aria-hidden="true"></i>
                 <span data-i18n="options_importSettings">Import settings</span>
@@ -71,7 +101,7 @@
             <div id="joorney-import-confirm" class="joorney-note mt-3 mb-0" role="alertdialog" aria-labelledby="joorney-import-confirm-text" aria-describedby="joorney-import-confirm-detail" hidden>
                 <div>
                     <b id="joorney-import-confirm-text" data-i18n="options_confirmImport">Do you confirm the file upload?</b>
-                    <div id="joorney-import-confirm-detail" data-i18n="optionsImportExport_confirmDetail">Your current settings will be overwritten.</div>
+                    <div id="joorney-import-confirm-detail" data-i18n="optionsImportExport_confirmDetail">All your current settings are replaced. A backup of them is kept on this device.</div>
                     <div class="joorney-row mt-2">
                         <button type="button" id="joorney-import-confirm-yes" class="joorney-btn" data-i18n="optionsImportExport_confirmYes">Yes, import</button>
                         <button type="button" id="joorney-import-confirm-no" class="joorney-btn is-secondary" data-i18n="optionsImportExport_cancel">Cancel</button>
@@ -82,7 +112,7 @@
 
         <div id="joorney-import-done" class="joorney-note is-success mt-3 mb-0" role="status" hidden>
             <i class="joorney-icon" data-icon="check_circle" aria-hidden="true"></i>
-            <span data-i18n="optionsImportExport_imported">Settings imported. Reload your open Odoo tabs to apply them.</span>
+            <span id="joorney-import-done-text"></span>
         </div>
     </section>
     <!--#endregion -->
@@ -90,20 +120,74 @@
     <!--#region Migrate -->
     <section id="joorney-migrate-panel" class="joorney-panel" aria-labelledby="joorney-migrate-title">
         <h2 id="joorney-migrate-title" class="joorney-panel-title" data-i18n="optionsImportExport_migrateTitle">Migrate</h2>
+        <p class="joorney-help" data-i18n="optionsImportExport_migrateHelp">Joorney upgrades your settings by itself when an update changes their format, and keeps a backup of the previous ones.</p>
         <div class="joorney-ie-migrate">
             <div id="joorney-migrate-outdated" class="joorney-note is-warning" role="status" hidden>
                 <i class="joorney-icon" data-icon="warning" aria-hidden="true"></i>
-                <div id="joorney-migrate-outdated-text"></div>
+                <div>
+                    <div id="joorney-migrate-outdated-text"></div>
+                    <div id="joorney-migrate-error" class="joorney-mono" hidden></div>
+                </div>
+            </div>
+            <button type="button" id="joorney-migrate-retry" class="joorney-btn" hidden>
+                <i class="joorney-icon" data-icon="restart_alt" aria-hidden="true"></i>
+                <span data-i18n="optionsImportExport_migrateRetry">Upgrade now</span>
+            </button>
+            <div id="joorney-migrate-newer" class="joorney-note is-warning" role="status" hidden>
+                <i class="joorney-icon" data-icon="warning" aria-hidden="true"></i>
+                <div id="joorney-migrate-newer-text"></div>
             </div>
             <div id="joorney-migrate-uptodate" class="joorney-note is-success" role="status" hidden>
                 <i class="joorney-icon" data-icon="check_circle" aria-hidden="true"></i>
-                <div id="joorney-migrate-uptodate-text"></div>
+                <div>
+                    <div id="joorney-migrate-uptodate-text"></div>
+                    <div id="joorney-migrate-last" class="joorney-help mb-0" hidden></div>
+                </div>
             </div>
-            <a class="joorney-btn" id="joorney-migrate-open" href="?page=page-migration" data-migration-link hidden>
-                <i class="joorney-icon" data-icon="arrow_forward" aria-hidden="true"></i>
-                <span data-i18n="optionsImportExport_openMigration">Open migration</span>
-            </a>
-            <a class="joorney-btn is-secondary" id="joorney-migrate-file" href="?page=page-migration" data-migration-link hidden data-i18n="optionsImportExport_migrateFile">Migrate a file</a>
+            <a class="joorney-btn is-secondary" id="joorney-migrate-file" href="?page=page-migration" data-migration-link data-i18n="optionsImportExport_migrateFile"
+                >Upgrade a file without importing</a
+            >
+        </div>
+    </section>
+    <!--#endregion -->
+
+    <!--#region Backups -->
+    <section class="joorney-panel" aria-labelledby="joorney-backups-title">
+        <div class="joorney-ie-backups-head">
+            <div class="joorney-ie-backups-intro">
+                <h2 id="joorney-backups-title" class="joorney-panel-title" data-i18n="optionsImportExport_backupsTitle">Local backups</h2>
+                <p class="joorney-help mb-0" data-i18n="optionsImportExport_backupsLocal">Kept on this device only, not synced with your browser account.</p>
+            </div>
+        </div>
+        <div id="joorney-backup-toolbar" class="joorney-ie-backup-toolbar" hidden>
+            <div id="joorney-backup-counts" class="joorney-ie-backup-counts"></div>
+            <div class="joorney-ie-backup-fold">
+                <button type="button" role="switch" class="joorney-switch" id="joorney-backup-fold" aria-checked="false" aria-labelledby="joorney-backup-fold-label"></button>
+                <span id="joorney-backup-fold-label" data-i18n="optionsImportExport_backupFold">Group identical backups</span>
+            </div>
+        </div>
+        <p id="joorney-backups-empty" class="joorney-help mb-0" data-i18n="optionsImportExport_backupsEmpty">No backup yet.</p>
+        <ul id="joorney-backups" class="joorney-ie-backups"></ul>
+        <!-- Moved under the row they are about when shown, back here before the list is redrawn -->
+        <div id="joorney-backup-dock">
+            <div id="joorney-restore-confirm" class="joorney-note" role="alertdialog" aria-labelledby="joorney-restore-confirm-text" aria-describedby="joorney-restore-confirm-detail" hidden>
+                <div class="joorney-ie-row-confirm">
+                    <div class="joorney-ie-row-confirm-text">
+                        <b id="joorney-restore-confirm-text" data-i18n="optionsImportExport_restoreConfirm">Replace your settings with this backup?</b>
+                        <span id="joorney-restore-confirm-detail" data-i18n="optionsImportExport_restoreConfirmDetail">Your current settings are saved first.</span>
+                    </div>
+                    <button type="button" id="joorney-restore-confirm-yes" class="joorney-btn" data-i18n="optionsImportExport_restoreYes">Restore</button>
+                    <button type="button" id="joorney-restore-confirm-no" class="joorney-btn is-secondary" data-i18n="optionsImportExport_cancel">Cancel</button>
+                </div>
+            </div>
+            <div id="joorney-restore-unchanged" class="joorney-note is-success" role="status" hidden>
+                <i class="joorney-icon" data-icon="check_circle" aria-hidden="true"></i>
+                <span data-i18n="optionsImportExport_restoreUnchanged">Your settings already match this backup: nothing to restore.</span>
+            </div>
+            <div id="joorney-backup-error" class="joorney-note is-error" role="alert" hidden>
+                <i class="joorney-icon" data-icon="error" aria-hidden="true"></i>
+                <span id="joorney-backup-error-text"></span>
+            </div>
         </div>
     </section>
     <!--#endregion -->
