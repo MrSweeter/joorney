@@ -177,6 +177,7 @@ const themeSwitch = () => `
             <button type="button" id="joorney_theme_switch_get_location_button" class="joorney-btn is-secondary">
                 ${iconHTML('my_location')}<span data-i18n="optionsPreferences_getLocation">Get current location</span>
             </button>
+            <p class="joorney-ts-credit"><span data-i18n="optionsThemeSwitch_credit">Sunrise and sunset by</span> <a href="https://sunrisesunset.io/" target="_blank" rel="noopener">SunriseSunset.io</a></p>
         </div>
         <div class="joorney-ts-fields" id="joorney-ts-time" hidden>
             <div class="joorney-ts-field">
