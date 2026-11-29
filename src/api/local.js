@@ -13,7 +13,7 @@ const LOCAL_DEFAULT = {
     joorneyLocalCacheCall: {},
     odooLanguages: {},
     unfocusAppNames: {},
-    // Sync settings saved before an automatic upgrade, an import or a restore, newest first
+    // Sync settings saved by the user, or before an automatic upgrade, an import or a restore, newest first
     settingsBackups: [],
     lastSettingsUpgrade: null, // { from, to, at, ok, error, backupId, dismissed } (src/migration/upgrade.js)
     // Not in sync storage: it would be part of the settings the backups hold and compare
@@ -25,7 +25,7 @@ const MAX_ODOO_LANGUAGES = 50;
 // Settings backups kept for each reason. Each one is a full copy of the sync settings (100 KB at most): a few fit
 // easily in the local quota. Per reason, so a series of imports or restores never drops the backup made before an
 // automatic upgrade
-export const SETTINGS_BACKUP_LIMITS = { migration: 2, import: 2, restore: 2 };
+export const SETTINGS_BACKUP_LIMITS = { manual: 5, migration: 2, import: 2, restore: 2 };
 
 async function setLocal(obj) {
     if (hasUnknownKey(obj, LOCAL_DEFAULT)) {
@@ -158,7 +158,7 @@ export async function getSettingsBackups() {
  * so deleting or trimming a backup of another reason never loses these settings.
  * @returns {Promise<{ id: string, refreshed: boolean }>} refreshed: an existing backup, its id kept
  */
-export async function pushSettingsBackup(reason, settings, configurationVersion) {
+export async function pushSettingsBackup(reason, settings, configurationVersion, note = '') {
     const stored = await getSettingsBackups();
     const same = stored.find(
         (b) =>
@@ -176,6 +176,7 @@ export async function pushSettingsBackup(reason, settings, configurationVersion)
         configurationVersion,
         settings,
     };
+    if (note.trim()) backup.note = note.trim();
     // Newest first: a backup is dropped once its reason has as many newer ones as its limit
     const kept = {};
     const settingsBackups = [backup, ...stored].filter((b) => {
