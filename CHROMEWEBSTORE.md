@@ -102,7 +102,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 
 ### Data Collection
 
-**Does the extension collect user data?** Yes. Only location is sent to a third party, and only when the user turns it on.
+**Does the extension collect user data?** Yes. Only location is sent to a third party (Open-Meteo), and only when the user turns it on.
 
 | Data Type                    | Collected? | Transmitted Off-Device? | Purpose | Shared with Third Parties? |
 | ---------------------------- | ---------- | ----------------------- | ------- | -------------------------- |
@@ -111,7 +111,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | Financial info               | No         | No                      |  | No |
 | Authentication info          | No         | No                      | Odoo calls rely on the browser sending the user's own session cookie. Joorney never reads or stores credentials. | No |
 | Personal communications      | No         | No                      | Pin Message works on chatter messages on the user's Odoo site, and nothing is kept outside it. | No |
-| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude, longitude and the browser time zone go to SunriseSunset.io, at most once a day |
+| Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude, longitude and the browser time zone go to Open-Meteo, at most once a day |
 | Web history                  | **Yes**    | Google Sync only        | The Odoo site addresses the user adds for per-site rules are kept in synced storage. | No |
 | User activity                | No         | No                      |  | No |
 | Website content              | **Yes**    | No                      | A local cache of Odoo responses (actions, task, menu and badge data), kept per site and user and deleted after 12h without use. | No |
@@ -128,7 +128,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 
 | Host | Data sent | When |
 | ---- | --------- | ---- |
-| api.sunrisesunset.io | latitude, longitude and the browser time zone | Theme Switch in location mode |
+| api.open-meteo.com | latitude, longitude and the browser time zone | Theme Switch in location mode, at most once a day |
 | raw.githubusercontent.com | none | `store/odoo.json`, `store/announce.json` |
 | www.odoo.com | none (public event search) | every background start, cached 30 days |
 | cdnjs.cloudflare.com, fonts.googleapis.com | none | popup and options CSS and fonts |

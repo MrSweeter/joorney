@@ -33,13 +33,15 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
 | Service                                                                                                          | When                                     | Data sent                     |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------- |
 | The Odoo site you are using                                                                                      | When you use a Joorney feature on it     | Requests made with your own Odoo session |
-| [SunriseSunset.io](https://sunrisesunset.io)                                                                     | Theme Switch with location, at most once a day | Latitude, longitude and your computer's time zone |
+| [Open-Meteo](https://open-meteo.com) (api.open-meteo.com)                                                        | Theme Switch with location, at most once a day | Latitude, longitude and your computer's time zone |
 | raw.githubusercontent.com                                                                                        | At startup and when you open the options | None (public version and announcement data) |
 | www.odoo.com                                                                                                     | At startup, at most once every 30 days   | None (public Odoo Experience event dates) |
 | cdnjs.cloudflare.com, fonts.googleapis.com                                                                       | When you open the popup or options       | None (styles and fonts)       |
 | i.imgur.com, media.tenor.com, github.githubassets.com, static.wikia.nocookie.net, or any image address you enter | Default images in loading and focus effects | None (images) |
 
 As with any website, these services see your IP address.
+
+Sunrise and sunset times come from [Open-Meteo.com](https://open-meteo.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Chrome permissions
 
