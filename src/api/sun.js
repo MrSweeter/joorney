@@ -16,7 +16,13 @@ export async function getSunRiseSunSet(latitude, longitude) {
     today = `${today.getMonth() + 1}-${today.getDate()}-${today.getFullYear()}`;
     const cached = await getSunSchedule();
 
-    if (cached.joorney_sunrise && cached.joorney_sunset && cached.joorney_date === today) {
+    if (
+        cached.joorney_sunrise &&
+        cached.joorney_sunset &&
+        cached.joorney_date === today &&
+        cached.joorney_latitude === latitude &&
+        cached.joorney_longitude === longitude
+    ) {
         return cached;
     }
 
@@ -36,6 +42,8 @@ export async function getSunRiseSunSet(latitude, longitude) {
             joorney_sunrise: sunrise,
             joorney_sunset: sunset,
             joorney_date: today,
+            joorney_latitude: latitude,
+            joorney_longitude: longitude,
         };
 
         await setSunSchedule(data);
