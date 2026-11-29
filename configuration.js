@@ -108,10 +108,10 @@ export function importFeaturePopupFile(featureID) {
 }
 
 // Static imports, no template-literal import() in the build (see scripts/rollup/feature_registry.js):
-// one entry per options/migration/migrator/migrate_<version>.js, add it when bumping configurationVersion
+// one entry per src/migration/migrate_<version>.js, add it when bumping configurationVersion
 const MIGRATORS = {
-    0: () => import('./options/migration/migrator/migrate_0.js'),
-    1: () => import('./options/migration/migrator/migrate_1.js'),
+    0: () => import('./src/migration/migrate_0.js'),
+    1: () => import('./src/migration/migrate_1.js'),
 };
 
 export async function importMigratorFile(fromVersion) {
