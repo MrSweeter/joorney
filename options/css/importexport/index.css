@@ -122,6 +122,33 @@
     color: var(--joorney-text);
 }
 
+.joorney-ie-backup-form {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--joorney-state-everywhere-tint);
+    border: 1px solid var(--joorney-state-everywhere);
+    border-radius: var(--joorney-radius-card);
+}
+
+.joorney-ie-backup-form .joorney-input {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.joorney-ie-backup-hint {
+    margin: 6px 0 0 2px;
+    font-size: 12px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-status:empty {
+    display: none;
+}
+
+.joorney-ie-backup-status {
+    margin: 12px 0 0;
+}
+
 .joorney-ie-backups {
     margin: 16px 0 0;
     padding: 0;
@@ -277,6 +304,17 @@
     color: var(--joorney-text-muted);
 }
 
+.joorney-ie-backup-menu .is-danger,
+.joorney-ie-backup-menu .is-danger .joorney-icon {
+    color: var(--joorney-error-text);
+}
+
+.joorney-ie-backup-menu-sep {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--joorney-border);
+}
+
 .joorney-ie-backup-same-list {
     margin: 0;
     padding: 4px 14px 8px 64px;
@@ -319,6 +357,15 @@
     display: block;
     font-size: 13px;
     color: var(--joorney-text-soft);
+}
+
+.joorney-btn.is-danger {
+    background: var(--joorney-error-text);
+    border-color: var(--joorney-error-text);
+}
+
+.joorney-btn.is-danger:hover {
+    background: #6c1515;
 }
 
 /* Phone: title, then date, then the action, the menu stays on the first line */

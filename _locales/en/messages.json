@@ -2131,6 +2131,10 @@
         "message": "Before a restore",
         "description": "Options import/export page: backup made before a restore"
     },
+    "optionsImportExport_deleteConfirmDetail": {
+        "message": "It can't be recovered.",
+        "description": "Options import/export page: inline delete confirmation, detail"
+    },
     "optionsImportExport_backupsLocal": {
         "message": "Kept on this device only, not synced with your browser account.",
         "description": "Options import/export page: help under the Local backups title"
@@ -2138,6 +2142,10 @@
     "optionsImportExport_backupFold": {
         "message": "Group identical backups",
         "description": "Options import/export page: switch of the backups list, identical backups shown in one row (saved on this device)"
+    },
+    "optionsImportExport_backupCount_manual": {
+        "message": "Yours",
+        "description": "Options import/export page: counter label, manual backups"
     },
     "optionsImportExport_backupCount_migration": {
         "message": "Before an upgrade",
@@ -2164,6 +2172,24 @@
                 "example": "5"
             }
         }
+    },
+    "optionsImportExport_backupNoteHint": {
+        "message": "Your $count$ most recent backups are kept, the automatic ones apart.",
+        "description": "Options import/export page: hint under the note field of Create backup",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "optionsImportExport_backupSave": {
+        "message": "Save",
+        "description": "Options import/export page: saves a manual backup"
+    },
+    "optionsImportExport_backupYours": {
+        "message": "Your backup",
+        "description": "Options import/export page: kind of a manual backup, in its row"
     },
     "optionsImportExport_backupAutomatic": {
         "message": "Automatic",
@@ -2254,6 +2280,44 @@
                 "example": "17:40"
             }
         }
+    },
+    "optionsImportExport_backupReason_manual": {
+        "message": "Manual backup",
+        "description": "Options import/export page: backup made with the Create backup button"
+    },
+    "optionsImportExport_backupCreate": {
+        "message": "Create backup",
+        "description": "Options import/export page: button, saves the current settings as a manual local backup"
+    },
+    "optionsImportExport_backupNote": {
+        "message": "Note (optional)",
+        "description": "Options import/export page: placeholder of the note given to a manual backup"
+    },
+    "optionsImportExport_backupSaved": {
+        "message": "Backup saved.",
+        "description": "Options import/export page: status after a manual backup"
+    },
+    "optionsImportExport_backupDuplicate": {
+        "message": "These settings are already saved in your backup of $date$.",
+        "description": "Options import/export page: status when one of the user's backups already holds the current settings, so none is made",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "11/28/26 2:05 PM"
+            }
+        }
+    },
+    "optionsImportExport_backupDelete": {
+        "message": "Delete",
+        "description": "Options import/export page: button of a manual backup row"
+    },
+    "optionsImportExport_deleteConfirm": {
+        "message": "Delete this backup?",
+        "description": "Options import/export page: inline delete confirmation of a manual backup"
+    },
+    "optionsImportExport_deleteYes": {
+        "message": "Delete",
+        "description": "Options import/export page: confirms the deletion of a manual backup"
     },
     "optionsImportExport_backupDownload": {
         "message": "Download",

@@ -1700,11 +1700,17 @@
     "optionsImportExport_backupReason_restore": {
         "message": "Avant une restauration"
     },
+    "optionsImportExport_deleteConfirmDetail": {
+        "message": "Elle ne pourra pas être récupérée."
+    },
     "optionsImportExport_backupsLocal": {
         "message": "Gardées sur cet appareil uniquement, non synchronisées avec votre compte de navigateur."
     },
     "optionsImportExport_backupFold": {
         "message": "Regrouper les sauvegardes identiques"
+    },
+    "optionsImportExport_backupCount_manual": {
+        "message": "Les vôtres"
     },
     "optionsImportExport_backupCount_migration": {
         "message": "Avant une mise à jour"
@@ -1727,6 +1733,21 @@
                 "example": "5"
             }
         }
+    },
+    "optionsImportExport_backupNoteHint": {
+        "message": "Vos $count$ sauvegardes les plus récentes sont gardées, hors sauvegardes automatiques.",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
+    "optionsImportExport_backupSave": {
+        "message": "Enregistrer"
+    },
+    "optionsImportExport_backupYours": {
+        "message": "Votre sauvegarde"
     },
     "optionsImportExport_backupAutomatic": {
         "message": "Automatique"
@@ -1806,6 +1827,36 @@
                 "example": "17:40"
             }
         }
+    },
+    "optionsImportExport_backupReason_manual": {
+        "message": "Sauvegarde manuelle"
+    },
+    "optionsImportExport_backupCreate": {
+        "message": "Créer une sauvegarde"
+    },
+    "optionsImportExport_backupNote": {
+        "message": "Note (facultative)"
+    },
+    "optionsImportExport_backupSaved": {
+        "message": "Sauvegarde enregistrée."
+    },
+    "optionsImportExport_backupDuplicate": {
+        "message": "Ces paramètres sont déjà enregistrés dans votre sauvegarde du $date$.",
+        "placeholders": {
+            "date": {
+                "content": "$1",
+                "example": "28/11/26 14:05"
+            }
+        }
+    },
+    "optionsImportExport_backupDelete": {
+        "message": "Supprimer"
+    },
+    "optionsImportExport_deleteConfirm": {
+        "message": "Supprimer cette sauvegarde ?"
+    },
+    "optionsImportExport_deleteYes": {
+        "message": "Supprimer"
     },
     "optionsImportExport_backupDownload": {
         "message": "Télécharger"

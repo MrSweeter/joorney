@@ -1,5 +1,10 @@
 import { baseSettings } from '../configuration.js';
-import { getLastSettingsUpgrade, pushSettingsBackup, removeSettingsBackup } from '../src/api/local.js';
+import {
+    getLastSettingsUpgrade,
+    getSettingsBackups,
+    pushSettingsBackup,
+    removeSettingsBackup,
+} from '../src/api/local.js';
 import { escapeHTML } from '../src/html_generator.js';
 import {
     CONFIGURATION_VERSION,
@@ -282,8 +287,9 @@ export async function backupsMatchingStored(backups) {
 }
 
 /**
- * The backups identical to each other in one group, named by its head, the newest. Groups are ordered by their
- * head's date, the one the row shows.
+ * The backups identical to each other in one group. The head names the group: the user's own backup when there is
+ * one, else the newest. Groups are ordered by their head's date, the one the row shows: a newer identical backup (e.g.
+ * made before a restore) joins the group without moving it above backups shown with a later date.
  * @returns {{ head: object, others: object[] }[]} newest head first, others: newest first
  */
 export function groupIdenticalBackups(backups) {
@@ -293,7 +299,32 @@ export function groupIdenticalBackups(backups) {
         if (group) group.push(backup);
         else groups.push([backup]);
     }
-    return groups.map(([head, ...others]) => ({ head, others })).sort((a, b) => b.head.at - a.head.at);
+    return groups
+        .map((members) => {
+            const head = members.find((backup) => backup.reason === 'manual') ?? members[0];
+            return { head, others: members.filter((backup) => backup !== head) };
+        })
+        .sort((a, b) => b.head.at - a.head.at);
+}
+
+/**
+ * Manual backup of the sync settings in local storage, under the lock: an upgrade or an import does not change
+ * them halfway. Not made when one of the user's backups already holds these settings.
+ * @param {string} note shown in the list, optional
+ * @returns {Promise<{ backupId?: string, duplicateOf?: object }>}
+ */
+export async function backupSettingsNow(note = '') {
+    return withSettingsLock(async () => {
+        const current = await StorageSync.get(null);
+        const version = detectVersion(current);
+        if (version === null) throw new Error('No configuration version: nothing to back up');
+        // Any of the user's backups, not only the last one: refused rather than refreshed, its note and date are theirs
+        const saved = (await getSettingsBackups()).find(
+            (backup) => backup.reason === 'manual' && isSameSettings(backup.settings, current)
+        );
+        if (saved) return { duplicateOf: saved };
+        return { backupId: (await pushSettingsBackup('manual', current, version, note)).id };
+    });
 }
 
 /**
