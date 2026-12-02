@@ -1,6 +1,6 @@
 import { addUnfocusAppNames } from '../../api/local.js';
 import ContentFeature from '../../generic/content.js';
-import { escapeHTML } from '../../html_generator.js';
+import { escapeHTML, hasMaterialIcons } from '../../html_generator.js';
 import { isOdooWebsite, isStillSameWebsite } from '../../utils/authorize.js';
 import { StorageSync } from '../../utils/browser.js';
 import { isDarkCookie } from '../../utils/cookies.js';
@@ -19,8 +19,30 @@ const UNFOCUS_STATE = Object.freeze({
 const FOCUS_OPACITY = 1;
 const UNFOCUS_OPACITY = 0.1;
 const STAR_ELEMENT_CLASS = 'joorney-focus-app';
+// [ODOO] 20.0+ dropped Font Awesome: <i class="oi [oi-filled]" data-icon="star"/> instead of fa-star|fa-star-o
 const FOCUS_ICON = 'fa-star';
 const UNFOCUS_ICON = 'fa-star-o';
+const FOCUS_ODOO_ICON = 'oi-filled';
+
+function starIconHTML(state) {
+    const isUnfocus = state === UNFOCUS_STATE.UNFOCUS;
+    const title = escapeHTML(t('unfocusApp_changeFocusState'));
+    if (hasMaterialIcons()) {
+        const filled = isUnfocus ? '' : ` ${FOCUS_ODOO_ICON}`;
+        return `<i title="${title}" class="${STAR_ELEMENT_CLASS} oi${filled} me-1" data-icon="star" data-joorney-state="${state}"></i>`;
+    }
+    const icon = isUnfocus ? UNFOCUS_ICON : FOCUS_ICON;
+    return `<i title="${title}" class="${STAR_ELEMENT_CLASS} fa ${icon} me-1" data-joorney-state="${state}"></i>`;
+}
+
+function setStarIcon(starElement, isUnfocus) {
+    if (starElement.classList.contains('oi')) {
+        starElement.classList.toggle(FOCUS_ODOO_ICON, !isUnfocus);
+        return;
+    }
+    starElement.classList.remove(FOCUS_ICON, UNFOCUS_ICON);
+    starElement.classList.add(isUnfocus ? UNFOCUS_ICON : FOCUS_ICON);
+}
 
 export default class UnfocusApp extends ContentFeature {
     constructor() {
@@ -46,8 +68,8 @@ export default class UnfocusApp extends ContentFeature {
         } = await StorageSync.get(this.defaultSettings);
 
         const elements = document.getElementsByClassName('o_app');
-        if (elements.length === 0 && count === 0) {
-            await sleep(2500);
+        if (elements.length === 0 && count < 3) {
+            await sleep(500);
             return this.appendUnfocusApp(url, count + 1);
         }
 
@@ -86,11 +108,7 @@ export default class UnfocusApp extends ContentFeature {
                 star.remove();
             }
 
-            const isUnfocus = state === UNFOCUS_STATE.UNFOCUS;
-            divElement.innerHTML =
-                `<i title="${escapeHTML(t('unfocusApp_changeFocusState'))}" class="joorney-focus-app fa
-                ${isUnfocus ? UNFOCUS_ICON : FOCUS_ICON} me-1" data-joorney-state="${state}">
-            </i>${divElement.innerHTML}`.trim();
+            divElement.innerHTML = `${starIconHTML(state)}${divElement.innerHTML}`;
         }
     }
 
@@ -194,10 +212,7 @@ export default class UnfocusApp extends ContentFeature {
             : configuration.unfocusAppLightImageURL;
 
         const isUnfocus = state === UNFOCUS_STATE.UNFOCUS;
-        if (starElement) {
-            starElement.classList.remove(isUnfocus ? FOCUS_ICON : UNFOCUS_ICON);
-            starElement.classList.add(isUnfocus ? UNFOCUS_ICON : FOCUS_ICON);
-        }
+        if (starElement) setStarIcon(starElement, isUnfocus);
         element.style.opacity = isUnfocus ? UNFOCUS_OPACITY : FOCUS_OPACITY;
 
         const isSuperfocus = state === UNFOCUS_STATE.SUPER;

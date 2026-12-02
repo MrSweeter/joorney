@@ -20,7 +20,7 @@ const fakeDataTitle = () => t('common_fakeDataTitle');
 // [ODOO] 20.0+ icons are Material Symbols (oi + data-icon ligature), Font Awesome before.
 // Detected from the page: generators have no version context. The 20.0 font is a subset, only use
 // icon names already used by Odoo itself.
-function hasMaterialIcons() {
+export function hasMaterialIcons() {
     return document.querySelector('.oi[data-icon]') !== null;
 }
 
