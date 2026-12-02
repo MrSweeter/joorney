@@ -73,3 +73,405 @@
     flex: 1 1 320px;
     margin: 0;
 }
+
+/*#region Local backups */
+.joorney-ie-backups-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: flex-start;
+}
+
+.joorney-ie-backups-intro {
+    flex: 1 1 320px;
+}
+
+.joorney-ie-backup-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+}
+
+.joorney-ie-backup-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.joorney-ie-backup-fold {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-ie-backup-count {
+    padding: 2px 9px;
+    font-size: 12px;
+    color: var(--joorney-text-soft);
+    background: var(--joorney-surface-soft);
+    border: 1px solid var(--joorney-border);
+    border-radius: 11px;
+}
+
+.joorney-ie-backup-count b {
+    color: var(--joorney-text);
+}
+
+.joorney-ie-backup-form {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--joorney-state-everywhere-tint);
+    border: 1px solid var(--joorney-state-everywhere);
+    border-radius: var(--joorney-radius-card);
+}
+
+.joorney-ie-backup-form .joorney-input {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.joorney-ie-backup-hint {
+    margin: 6px 0 0 2px;
+    font-size: 12px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-status:empty {
+    display: none;
+}
+
+.joorney-ie-backup-status {
+    margin: 12px 0 0;
+}
+
+.joorney-ie-backups {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--joorney-border);
+    border-radius: var(--joorney-radius-card);
+}
+
+.joorney-ie-backups:empty {
+    display: none;
+}
+
+.joorney-ie-backup {
+    position: relative;
+    border-top: 1px solid var(--joorney-border);
+}
+
+.joorney-ie-backup:first-child {
+    border-top: 0;
+    border-radius: var(--joorney-radius-card) var(--joorney-radius-card) 0 0;
+}
+
+.joorney-ie-backup:last-child {
+    border-radius: 0 0 var(--joorney-radius-card) var(--joorney-radius-card);
+}
+
+/* Same columns in every row: kind, title, date, one action, menu */
+.joorney-ie-backup-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 130px 130px 36px;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 14px;
+}
+
+.joorney-ie-backup-kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--joorney-text-soft);
+    background: var(--joorney-hover);
+    border-radius: var(--joorney-radius-card);
+}
+
+/* Solid only on a row that holds identical backups (folded under it) */
+.joorney-ie-backup-kind.is-folded {
+    color: #fff;
+    background: var(--joorney-navy);
+}
+
+.joorney-ie-backup-title {
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.joorney-ie-backup-title .joorney-chip {
+    margin-left: 4px;
+    vertical-align: 2px;
+}
+
+.joorney-ie-backup-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-same {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+    padding: 0;
+    font: inherit;
+    font-weight: 500;
+    color: var(--joorney-state-everywhere-text);
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.joorney-ie-backup-when {
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+    text-align: right;
+}
+
+.joorney-ie-backup-when small {
+    display: block;
+    font-size: 12px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-action .joorney-btn {
+    width: 100%;
+}
+
+.joorney-ie-backup-in-use {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--joorney-state-everywhere-text);
+    background: var(--joorney-state-everywhere-tint);
+    border-radius: 16px;
+}
+
+/* Same look as the menus of Context Odoo Menus (.joorney-cm-pop) */
+.joorney-ie-backup-menu {
+    position: absolute;
+    top: 54px;
+    right: 14px;
+    z-index: 5;
+    min-width: 200px;
+    padding: 4px 0;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: var(--joorney-radius-control);
+    box-shadow: var(--joorney-shadow-pop);
+}
+
+.joorney-ie-backup-menu button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--joorney-text);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.joorney-ie-backup-menu button:hover,
+.joorney-ie-backup-menu button:focus-visible {
+    background: var(--joorney-hover);
+}
+
+.joorney-ie-backup-menu .joorney-icon {
+    font-size: 18px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-menu .is-danger,
+.joorney-ie-backup-menu .is-danger .joorney-icon {
+    color: var(--joorney-error-text);
+}
+
+.joorney-ie-backup-menu-sep {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--joorney-border);
+}
+
+.joorney-ie-backup-same-list {
+    margin: 0;
+    padding: 4px 14px 8px 64px;
+    list-style: none;
+    background: var(--joorney-surface-soft);
+    border-top: 1px dashed var(--joorney-border);
+}
+
+.joorney-ie-backup-same-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px 180px;
+    gap: 14px;
+    align-items: center;
+    padding: 2px 0;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ie-backup-same-list .joorney-icon-btn {
+    justify-self: end;
+}
+
+.joorney-ie-backup > .joorney-note {
+    margin: 0 14px 12px 64px;
+}
+
+.joorney-ie-row-confirm {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    align-items: center;
+}
+
+.joorney-ie-row-confirm-text {
+    flex: 1 1 240px;
+}
+
+.joorney-ie-row-confirm-text span {
+    display: block;
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-btn.is-danger {
+    background: var(--joorney-error-text);
+    border-color: var(--joorney-error-text);
+}
+
+.joorney-btn.is-danger:hover {
+    background: #6c1515;
+}
+
+/* Phone: title, then date, then the action, the menu stays on the first line */
+@media (max-width: 720px) {
+    .joorney-ie-backup-row {
+        grid-template-columns: 36px minmax(0, 1fr) 36px;
+    }
+
+    .joorney-ie-backup-kind {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .joorney-ie-backup-main {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .joorney-ie-backup-more {
+        grid-row: 1;
+        grid-column: 3;
+    }
+
+    .joorney-ie-backup-when {
+        grid-row: 2;
+        grid-column: 2;
+        text-align: left;
+    }
+
+    .joorney-ie-backup-action {
+        grid-row: 3;
+        grid-column: 2;
+    }
+
+    .joorney-ie-backup > .joorney-note {
+        margin-left: 14px;
+    }
+
+    .joorney-ie-backup-same-list {
+        padding-left: 14px;
+    }
+
+    .joorney-ie-backup-same-list li {
+        grid-template-columns: minmax(0, 1fr) 36px;
+    }
+
+    .joorney-ie-backup-same-list .joorney-ie-backup-when {
+        display: none;
+    }
+}
+/*#endregion */
+
+/*#region Migration steps (Import, the upgrade card, the migration page) */
+.joorney-migration-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.joorney-migration-version {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--joorney-text-muted);
+    background: var(--joorney-hover);
+    border-radius: 18px;
+}
+
+.joorney-migration-version.is-from {
+    color: var(--joorney-text);
+}
+
+.joorney-migration-version.is-target {
+    color: #fff;
+    background: var(--joorney-navy);
+}
+
+.joorney-migration-chain .joorney-icon {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-migration-steps {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.joorney-migration-steps li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    border-top: 1px solid var(--joorney-border);
+}
+
+.joorney-migration-steps span:last-child {
+    flex: 1 1 260px;
+}
+
+/*#endregion */

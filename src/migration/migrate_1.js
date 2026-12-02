@@ -1,21 +1,21 @@
+// v1 -> v2: starringTaskEffect is renamed starringPriorityEffect
 export default function run(configuration) {
     if (!configuration) return {};
     const result = configuration;
 
     result.starringPriorityEffectEnabled = result.starringTaskEffectEnabled;
     result.starringPriorityEffectWhitelistMode = result.starringTaskEffectWhitelistMode;
-    result.starringTaskEffectEnabled = undefined;
-    result.starringTaskEffectWhitelistMode = undefined;
+    delete result.starringTaskEffectEnabled;
+    delete result.starringTaskEffectWhitelistMode;
 
     const origins = result.originsFilterOrigins || {};
 
     for (const origin in origins) {
         if (Object.keys(origins[origin]).includes('starringTaskEffect')) {
             origins[origin].starringPriorityEffect = origins[origin].starringTaskEffect;
-            origins[origin].starringTaskEffect = undefined;
+            delete origins[origin].starringTaskEffect;
         }
     }
 
-    result.configurationVersion = 2;
     return result;
 }

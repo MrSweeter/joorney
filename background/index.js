@@ -7,6 +7,7 @@ import {
 import { checkHostsExpiration } from '../src/api/cache.js';
 import { createContextMenu, onContextMenuItemClick, updateContext } from '../src/contextmenu/manager.js';
 import AmbientManager from '../src/features/ambient/ambient_manager.js';
+import { upgradeStoredSettings } from '../src/migration/upgrade.js';
 import { Console, ContextMenus, Runtime, StorageSync, Tabs, WebNavigation, Windows } from '../src/utils/browser.js';
 import { checkVersion, openOption } from '../src/utils/check_version.js';
 import { sleep } from '../src/utils/util.js';
@@ -16,6 +17,13 @@ import { initOmni } from './src/omnibox.js';
 import { listenRequest } from './src/request.js';
 import { onRunbotNavigationCommitted } from './src/runbot.js';
 import { watchDisabledWebsites } from './src/toolbar_state.js';
+
+// Started before anything reads the settings, once per worker start: onInstalled awaits the same run, so it knows
+// whether this start upgraded the settings whichever listener came first
+const settingsUpgrade = upgradeStoredSettings().catch((e) => {
+    Console.error(e);
+    return { upgraded: false, failed: true };
+});
 
 listenNavigation();
 
@@ -53,6 +61,8 @@ async function enableDefaultFeatures(ids) {
 
 Runtime.onInstalled.addListener(async (details) => {
     const isInstall = details.reason === Runtime.OnInstalledReason.INSTALL;
+    // Before the defaults: they would mark settings synced from an older build as current without migrating them
+    const { upgraded } = await settingsUpgrade;
     if (isInstall) {
         const toEnable = await getDefaultFeaturesToEnable();
         const features = await loadFeaturesConfiguration();
@@ -61,7 +71,7 @@ Runtime.onInstalled.addListener(async (details) => {
         await enableDefaultFeatures(toEnable);
     }
     await sleep(1000);
-    await openOption(isInstall, details.previousVersion);
+    await openOption(isInstall, details.previousVersion, { upgraded });
 });
 
 Tabs.onActivated.addListener((activeInfo) => {
