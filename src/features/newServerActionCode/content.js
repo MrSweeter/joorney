@@ -1,7 +1,7 @@
 import ContentFeature from '../../generic/content.js';
 import { isStillSamePage } from '../../utils/authorize.js';
 import { isModelCreateView_fromURL } from '../../utils/url_manager.js';
-import { sleep } from '../../utils/util.js';
+import { sleep, waitForElement } from '../../utils/util.js';
 import configuration from './configuration.js';
 
 export default class NewServerActionCodeContentFeature extends ContentFeature {
@@ -25,7 +25,7 @@ export default class NewServerActionCodeContentFeature extends ContentFeature {
         if (!isNew) return;
         if (!(await isStillSamePage(250, url))) return;
         await this.selectServerActionModel();
-        this.selectExecuteCode();
+        await this.selectExecuteCode();
     }
 
     async selectServerActionModel() {
@@ -65,9 +65,20 @@ export default class NewServerActionCodeContentFeature extends ContentFeature {
         await sleep(500); // [ODOO] 18.3+ action type is not shown by default, wait event end
     }
 
-    selectExecuteCode() {
+    async selectExecuteCode() {
         const badge = document.querySelector(`span.o_selection_badge[value='"code"']`);
-        if (badge) badge.click();
+        if (!badge) return;
+        badge.click();
+        await this.openCodeTab();
+    }
+
+    async openCodeTab() {
+        // [ODOO] 19.0+ the notebook keeps its visible current page (notes) when the Code page appears,
+        // Code has no name and a translated label: reach it from the named Help page that follows it
+        // [ODOO] 17.0/18.0 Code is already the first page, master+ autofocus already activates it
+        const helpTab = await waitForElement('.o_notebook .nav-link[name="ir_actions_server_code_help"]', 1000);
+        const codeTab = helpTab?.closest('li')?.previousElementSibling?.querySelector('.nav-link');
+        if (codeTab && !codeTab.classList.contains('active')) codeTab.click();
     }
 
     async isServerActionCreateView_fromURL(url) {
