@@ -1,0 +1,215 @@
+{
+    "site_title": {
+        "message": "Joorney - Améliorez votre expérience Odoo"
+    },
+    "site_language": {
+        "message": "Langue"
+    },
+    "site_nav_main": {
+        "message": "Menu principal"
+    },
+    "site_nav_popup": {
+        "message": "Popup"
+    },
+    "site_nav_options": {
+        "message": "Options"
+    },
+    "site_nav_features": {
+        "message": "Fonctionnalités"
+    },
+    "site_nav_versions": {
+        "message": "Versions"
+    },
+    "site_install": {
+        "message": "Installer"
+    },
+    "site_installed": {
+        "message": "Installé"
+    },
+    "site_pitch": {
+        "message": "Joorney est une extension Chrome gratuite qui ajoute les boutons, raccourcis et petits plaisirs qui manquent à Odoo. Vous choisissez ce qui tourne, et sur quel Odoo."
+    },
+    "site_addToChrome": {
+        "message": "Ajouter à Chrome"
+    },
+    "site_seeFeatures": {
+        "message": "Voir les $1 fonctionnalités"
+    },
+    "site_seeFeaturesPhone": {
+        "message": "Voir les fonctionnalités"
+    },
+    "site_send": {
+        "message": "L'envoyer sur mon ordinateur"
+    },
+    "site_sent": {
+        "message": "Lien copié"
+    },
+    "site_computerOnly": {
+        "message": "Joorney fonctionne dans Chrome, sur un ordinateur."
+    },
+    "site_look": {
+        "message": "Faites le tour"
+    },
+    "site_orbits": {
+        "message": "Les fonctionnalités, par catégorie"
+    },
+    "site_popup_title": {
+        "message": "Tout est à portée de clic"
+    },
+    "site_popup_lead": {
+        "message": "Choisissez une situation, puis essayez la popup."
+    },
+    "site_popup_icon": {
+        "message": "Icône Joorney de la barre d'outils"
+    },
+    "site_popup_frame": {
+        "message": "Popup Joorney"
+    },
+    "site_popup_example": {
+        "message": "Exemple"
+    },
+    "site_state_ok": {
+        "message": "Sur votre Odoo"
+    },
+    "site_state_okHelp": {
+        "message": "Vos fonctionnalités tournent sur cette page."
+    },
+    "site_state_versionOff": {
+        "message": "Version désactivée"
+    },
+    "site_state_versionOffHelp": {
+        "message": "Cette version d'Odoo est désactivée dans Joorney, ses fonctionnalités ne tournent pas."
+    },
+    "site_state_noSession": {
+        "message": "Pas de session Odoo"
+    },
+    "site_state_noSessionHelp": {
+        "message": "Vous n'êtes pas connecté à un Odoo ici, rien ne tourne."
+    },
+    "site_state_disabled": {
+        "message": "Désactivé ici"
+    },
+    "site_state_disabledHelp": {
+        "message": "Vous avez désactivé Joorney sur ce site avec le bouton d'arrêt."
+    },
+    "site_state_runbot": {
+        "message": "Sur runbot"
+    },
+    "site_state_runbotHelp": {
+        "message": "Les fonctionnalités Runbot rejoignent la liste."
+    },
+    "site_options_title": {
+        "message": "Décidez une fois, pour chaque Odoo"
+    },
+    "site_options_lead": {
+        "message": "Production, test, base client : chacun peut avoir ses propres fonctionnalités. La page des options garde le tout en ordre."
+    },
+    "site_options_hosts": {
+        "message": "Tableau de bord des hôtes"
+    },
+    "site_options_hostsHelp": {
+        "message": "Choisissez un hôte Odoo et activez ses fonctionnalités, ou comparez tous les hôtes dans la grille avancée."
+    },
+    "site_options_board": {
+        "message": "Tableau des fonctionnalités"
+    },
+    "site_options_boardHelp": {
+        "message": "Chaque fonctionnalité selon son état : glissez une carte pour changer où elle tourne."
+    },
+    "site_options_page": {
+        "message": "Une page par fonctionnalité"
+    },
+    "site_options_pageHelp": {
+        "message": "Choisissez où une fonctionnalité tourne et modifiez ses réglages au même endroit."
+    },
+    "site_options_home": {
+        "message": "Accueil"
+    },
+    "site_options_hostList": {
+        "message": "Hôtes"
+    },
+    "site_all": {
+        "message": "Toutes"
+    },
+    "site_features_title": {
+        "message": "$1 fonctionnalités, toutes facultatives"
+    },
+    "site_features_search": {
+        "message": "Chercher une fonctionnalité"
+    },
+    "site_features_runbot": {
+        "message": "Seulement sur runbot.odoo.com et ses builds"
+    },
+    "site_features_none": {
+        "message": "Aucune fonctionnalité ne correspond."
+    },
+    "site_features_showAll": {
+        "message": "Afficher toutes les fonctionnalités"
+    },
+    "site_versions_title": {
+        "message": "Votre Odoo est du voyage"
+    },
+    "site_versions_lead": {
+        "message": "Deux fonctionnalités s'arrêtent là où Odoo a ajouté la sienne : le thème en 19.0 et les messages épinglés en 19.1."
+    },
+    "site_versions_feature": {
+        "message": "Fonctionnalité"
+    },
+    "site_versions_yes": {
+        "message": "Fonctionne"
+    },
+    "site_versions_no": {
+        "message": "Indisponible"
+    },
+    "site_footer_report": {
+        "message": "Signaler un bug ou une idée"
+    },
+    "site_footer_notes": {
+        "message": "Notes de version"
+    },
+    "site_footer_contribute": {
+        "message": "Contribuer"
+    },
+    "site_footer_privacy": {
+        "message": "Confidentialité"
+    },
+    "site_footer_thanks": {
+        "message": "Merci à"
+    },
+    "site_footer_sun": {
+        "message": "SunriseSunset.io, heures du soleil"
+    },
+    "site_footer_icons": {
+        "message": "Material Symbols, icônes"
+    },
+    "site_footer_thanksPhone": {
+        "message": "Merci à SunriseSunset.io et Material Symbols"
+    },
+    "site_footer_license": {
+        "message": "Licence MIT, 2023 - $1, Gaëtan Vanden Bergh (MrSweeter)"
+    },
+    "site_footer_licensePhone": {
+        "message": "Licence MIT"
+    },
+    "site_footer_trademark": {
+        "message": "Odoo est une marque d'Odoo S.A."
+    },
+    "site_feature_previous": {
+        "message": "Précédente"
+    },
+    "site_feature_next": {
+        "message": "Suivante"
+    },
+    "site_feature_what": {
+        "message": "Ce que ça fait"
+    },
+    "site_feature_where": {
+        "message": "Fonctionne sur"
+    },
+    "site_feature_same": {
+        "message": "Même catégorie"
+    },
+    "site_feature_gone": {
+        "message": "Cette fonctionnalité n'est plus disponible : elle ne marchait que sur Odoo 16, que Joorney ne prend plus en charge."
+    }
+}
