@@ -1,7 +1,9 @@
-// Check _locales/<lang>/messages.json against the code:
+// Check _locales/<lang>/messages.json against the code of the extension, and gh-page/locales/<lang>.json against the
+// website, which reads both catalogs (gh-page/src/i18n.js):
 // - every key used (t(), translate(), data-i18n*, __MSG_*__, *Key: '...', feature names) exists in every language
 // - every language defines the same keys
 // - every $name$ in a message has its placeholder
+// - the website's own keys start with 'site_', the extension defines and uses none of them
 // - Chrome message format: names [A-Za-z0-9_@], not starting with '@@', case-insensitive (no duplicates),
 //   manifest name <= 75 and description <= 132 characters
 // Warnings only: unused keys, default locale messages without description, placeholders without example,
@@ -13,7 +15,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP_FOLDERS = ['node_modules', 'bundle', 'docs', 'lib', 'gh-page', '_locales'];
+const SKIP_FOLDERS = ['node_modules', 'bundle', 'docs', 'lib', '_locales', 'locales'];
+const SITE_FOLDER = 'gh-page';
+const SITE_PREFIX = 'site_';
 const MANIFEST_LIMITS = { ext_name: 75, ext_description: 132 };
 // Plain space before ! ? : ; » (group 1) or after « (group 2)
 const FRENCH_PLAIN_SPACE = / ([!?:;»])|(«) /g;
@@ -39,39 +43,44 @@ function walk(folder) {
     });
 }
 
-function main() {
-    const languages = fs.readdirSync(path.join(root, '_locales'));
-    const catalogs = Object.fromEntries(
-        languages.map((lang) => [lang, JSON.parse(read(path.join('_locales', lang, 'messages.json')))])
-    );
+function readCatalogs(languages, getFile) {
+    return Object.fromEntries(languages.map((lang) => [lang, JSON.parse(read(getFile(lang)))]));
+}
 
+// Keys written in the code, with the file using them
+function findUsedKeys(files) {
     const used = new Map();
-    for (const file of walk('.')) {
+    for (const file of files) {
         const content = read(file);
         for (const pattern of KEY_PATTERNS) {
             for (const match of content.matchAll(pattern)) used.set(match[1], file);
         }
     }
-    // src/utils/i18n.js featureName()
+    return used;
+}
+
+// Keys built from the ids of the features, their categories and their tags (src/utils/i18n.js)
+function findFeatureKeys() {
+    const used = new Map();
     for (const featureID of fs.readdirSync(path.join(root, 'src', 'features'))) {
         const folder = `src/features/${featureID}`;
         used.set(`feature_${featureID}_name`, folder);
         used.set(`feature_${featureID}_description`, folder);
         used.set(`feature_${featureID}_details`, folder);
-        // src/utils/i18n.js categoryName() / tagName(): ids are in the feature configuration
         const configuration = read(`${folder}/configuration.js`);
         const category = configuration.match(/^\s*category:\s*'(\w+)'/m)?.[1];
         if (category) used.set(`category_${category}`, folder);
         const tags = configuration.match(/^\s*tags:\s*\[([^\]]*)\]/m)?.[1] ?? '';
         for (const tag of tags.matchAll(/'(\w+)'/g)) used.set(`tag_${tag[1]}`, folder);
     }
+    return used;
+}
 
-    const errors = [];
-    const warnings = [];
+function checkMessages(catalogs, { errors, warnings }) {
     const defaultLanguage = JSON.parse(read('manifest.json')).default_locale;
-    for (const lang of languages) {
+    for (const [lang, catalog] of Object.entries(catalogs)) {
         const names = new Map();
-        for (const [key, entry] of Object.entries(catalogs[lang])) {
+        for (const [key, entry] of Object.entries(catalog)) {
             if (!/^[A-Za-z0-9_@]+$/.test(key) || key.startsWith('@@')) errors.push(`Invalid name '${key}' in ${lang}`);
             const lower = key.toLowerCase();
             if (names.has(lower))
@@ -92,25 +101,6 @@ function main() {
                     );
                 }
             }
-        }
-    }
-
-    for (const [key, file] of used) {
-        for (const lang of languages) {
-            if (!catalogs[lang][key]) errors.push(`Missing '${key}' in ${lang} (used in ${file})`);
-        }
-    }
-
-    const defined = new Set(languages.flatMap((lang) => Object.keys(catalogs[lang])));
-    for (const key of defined) {
-        for (const lang of languages) {
-            if (!catalogs[lang][key]) errors.push(`Missing '${key}' in ${lang} (defined in another language)`);
-        }
-        if (!used.has(key)) warnings.push(`Unused key: ${key}`);
-    }
-
-    for (const lang of languages) {
-        for (const [key, entry] of Object.entries(catalogs[lang])) {
             const placeholders = Object.keys(entry.placeholders ?? {}).map((name) => name.toLowerCase());
             for (const match of entry.message.matchAll(/\$(\w+)\$/g)) {
                 if (!placeholders.includes(match[1].toLowerCase())) {
@@ -119,13 +109,61 @@ function main() {
             }
         }
     }
+}
 
-    for (const warning of warnings) console.warn(warning);
-    for (const error of errors) console.error(error);
+function checkUsedKeys(catalogs, used, { errors }) {
+    for (const [key, file] of used) {
+        for (const [lang, catalog] of Object.entries(catalogs)) {
+            if (!catalog[key]) errors.push(`Missing '${key}' in ${lang} (used in ${file})`);
+        }
+    }
+}
+
+function checkDefinedKeys(catalogs, used, { errors, warnings }) {
+    const defined = new Set(Object.values(catalogs).flatMap((catalog) => Object.keys(catalog)));
+    for (const key of defined) {
+        for (const [lang, catalog] of Object.entries(catalogs)) {
+            if (!catalog[key]) errors.push(`Missing '${key}' in ${lang} (defined in another language)`);
+        }
+        if (!used.has(key)) warnings.push(`Unused key: ${key}`);
+    }
+    return defined;
+}
+
+function main() {
+    const report = { errors: [], warnings: [] };
+    const files = walk('.');
+    const isSiteFile = (file) => file.startsWith(`${SITE_FOLDER}${path.sep}`);
+    const isSiteKey = (key) => key.startsWith(SITE_PREFIX);
+
+    const languages = fs.readdirSync(path.join(root, '_locales'));
+    const catalogs = readCatalogs(languages, (lang) => path.join('_locales', lang, 'messages.json'));
+    const used = new Map([...findUsedKeys(files.filter((file) => !isSiteFile(file))), ...findFeatureKeys()]);
+    checkMessages(catalogs, report);
+    checkUsedKeys(catalogs, used, report);
+    const defined = checkDefinedKeys(catalogs, used, report);
+
+    // Same languages as the extension: the website plays its popup
+    const siteCatalogs = readCatalogs(languages, (lang) => path.join(SITE_FOLDER, 'locales', `${lang}.json`));
+    const usedBySite = [...findUsedKeys(files.filter(isSiteFile))];
+    const ownKeys = new Map(usedBySite.filter(([key]) => isSiteKey(key)));
+    checkMessages(siteCatalogs, report);
+    checkUsedKeys(siteCatalogs, ownKeys, report);
+    checkUsedKeys(catalogs, new Map(usedBySite.filter(([key]) => !isSiteKey(key))), report);
+    const siteDefined = checkDefinedKeys(siteCatalogs, ownKeys, report);
+    for (const key of defined) {
+        if (isSiteKey(key)) report.errors.push(`'${key}' belongs in ${SITE_FOLDER}/locales`);
+    }
+    for (const key of siteDefined) {
+        if (!isSiteKey(key)) report.errors.push(`'${key}' in ${SITE_FOLDER}/locales must start with '${SITE_PREFIX}'`);
+    }
+
+    for (const warning of report.warnings) console.warn(warning);
+    for (const error of report.errors) console.error(error);
     console.info(
-        `${languages.length} languages, ${defined.size} keys defined, ${used.size} used, ${errors.length} error(s), ${warnings.length} warning(s)`
+        `${languages.length} languages, ${defined.size} keys defined, ${used.size} used, ${siteDefined.size} website keys, ${report.errors.length} error(s), ${report.warnings.length} warning(s)`
     );
-    process.exit(errors.length ? 1 : 0);
+    process.exit(report.errors.length ? 1 : 0);
 }
 
 main();

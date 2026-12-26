@@ -1,0 +1,286 @@
+{
+    "site_title": {
+        "message": "Joorney - Improve your Odoo journey",
+        "description": "Title of the home page, in the browser tab"
+    },
+    "site_language": {
+        "message": "Language",
+        "description": "Accessible name of the EN/FR switch"
+    },
+    "site_nav_main": {
+        "message": "Main menu",
+        "description": "Accessible name of the navigation bar"
+    },
+    "site_nav_popup": {
+        "message": "Popup",
+        "description": "Menu entry: section about the toolbar popup"
+    },
+    "site_nav_options": {
+        "message": "Options",
+        "description": "Menu entry: section about the options page"
+    },
+    "site_nav_features": {
+        "message": "Features",
+        "description": "Menu entry: list of the features"
+    },
+    "site_nav_versions": {
+        "message": "Versions",
+        "description": "Menu entry: Odoo versions of each feature"
+    },
+    "site_install": {
+        "message": "Install",
+        "description": "Button of the navigation bar, opens the Chrome Web Store"
+    },
+    "site_installed": {
+        "message": "Installed",
+        "description": "Replaces the Install button when the extension is running on the page"
+    },
+    "site_pitch": {
+        "message": "Joorney is a free Chrome extension that adds the buttons, shortcuts and small pleasures Odoo is missing. You choose what runs, and on which Odoo.",
+        "description": "Sentence under the title of the home page"
+    },
+    "site_addToChrome": {
+        "message": "Add to Chrome",
+        "description": "Main button, opens the Chrome Web Store"
+    },
+    "site_seeFeatures": {
+        "message": "See the $1 features",
+        "description": "Button of the first screen, $1 is the number of features"
+    },
+    "site_seeFeaturesPhone": {
+        "message": "See the features",
+        "description": "Same button on a phone, where the line is short"
+    },
+    "site_send": {
+        "message": "Send it to my computer",
+        "description": "Main button on a phone: shares the link of the store"
+    },
+    "site_sent": {
+        "message": "Link copied",
+        "description": "Replaces the button text once the link is copied, when the phone cannot share"
+    },
+    "site_computerOnly": {
+        "message": "Joorney runs in Chrome on a computer.",
+        "description": "Note under the buttons, on a phone"
+    },
+    "site_look": {
+        "message": "Take a look around",
+        "description": "Hint at the bottom of the first screen, leads to the features"
+    },
+    "site_orbits": {
+        "message": "The features, by category",
+        "description": "Accessible name of the planet and its orbits"
+    },
+    "site_popup_title": {
+        "message": "Everything is one click away",
+        "description": "Title of the popup section"
+    },
+    "site_popup_lead": {
+        "message": "Pick a situation, then try the popup.",
+        "description": "Under the title: the list and the popup can both be used"
+    },
+    "site_popup_icon": {
+        "message": "Joorney toolbar icon",
+        "description": "Accessible name of the toolbar icon, opens and closes the popup"
+    },
+    "site_popup_frame": {
+        "message": "Joorney popup",
+        "description": "Title of the frame that holds the popup"
+    },
+    "site_popup_example": {
+        "message": "Example",
+        "description": "Name of the browser tab of a site that is not an Odoo"
+    },
+    "site_state_ok": {
+        "message": "On your Odoo",
+        "description": "Situation of the popup section"
+    },
+    "site_state_okHelp": {
+        "message": "Your features run on this page.",
+        "description": "Situation of the popup section"
+    },
+    "site_state_versionOff": {
+        "message": "Version turned off",
+        "description": "Situation of the popup section"
+    },
+    "site_state_versionOffHelp": {
+        "message": "This Odoo version is turned off in Joorney, so its features do not run.",
+        "description": "Situation of the popup section"
+    },
+    "site_state_noSession": {
+        "message": "No Odoo session",
+        "description": "Situation of the popup section"
+    },
+    "site_state_noSessionHelp": {
+        "message": "You are not logged in to an Odoo here: nothing runs.",
+        "description": "Situation of the popup section"
+    },
+    "site_state_disabled": {
+        "message": "Disabled here",
+        "description": "Situation of the popup section"
+    },
+    "site_state_disabledHelp": {
+        "message": "You turned Joorney off on this site with the power button.",
+        "description": "Situation of the popup section"
+    },
+    "site_state_runbot": {
+        "message": "On runbot",
+        "description": "Situation of the popup section"
+    },
+    "site_state_runbotHelp": {
+        "message": "The Runbot features join the list.",
+        "description": "Situation of the popup section"
+    },
+    "site_options_title": {
+        "message": "Decide once, for every Odoo you use",
+        "description": "Title of the options section"
+    },
+    "site_options_lead": {
+        "message": "Production, staging, a customer database: each one can have its own features. The options page keeps them in order.",
+        "description": "Under the title of the options section"
+    },
+    "site_options_hosts": {
+        "message": "Hosts dashboard",
+        "description": "View of the options page"
+    },
+    "site_options_hostsHelp": {
+        "message": "Pick an Odoo host and switch features on or off for it, or compare every host in the advanced grid.",
+        "description": "View of the options page"
+    },
+    "site_options_board": {
+        "message": "Features board",
+        "description": "View of the options page"
+    },
+    "site_options_boardHelp": {
+        "message": "Every feature by state: drag a card to change where it runs.",
+        "description": "View of the options page"
+    },
+    "site_options_page": {
+        "message": "One page per feature",
+        "description": "View of the options page"
+    },
+    "site_options_pageHelp": {
+        "message": "Choose where a feature runs and edit its settings in one place.",
+        "description": "View of the options page"
+    },
+    "site_options_home": {
+        "message": "Home",
+        "description": "Menu entry in the picture of the options page"
+    },
+    "site_options_hostList": {
+        "message": "Hosts",
+        "description": "Title of the list of hosts in the picture of the options page"
+    },
+    "site_all": {
+        "message": "All",
+        "description": "Category filter: every category"
+    },
+    "site_features_title": {
+        "message": "$1 features, each one optional",
+        "description": "Title of the features section, $1 is the number of features"
+    },
+    "site_features_search": {
+        "message": "Search a feature",
+        "description": "Label and placeholder of the search field"
+    },
+    "site_features_runbot": {
+        "message": "Only on runbot.odoo.com and its builds",
+        "description": "Note beside the Runbot category"
+    },
+    "site_features_none": {
+        "message": "No feature matches.",
+        "description": "Shown when the search finds nothing"
+    },
+    "site_features_showAll": {
+        "message": "Show all features",
+        "description": "Button under it: clears the search and the filter"
+    },
+    "site_versions_title": {
+        "message": "Your Odoo is coming along",
+        "description": "Title of the versions section: every supported Odoo joins the journey"
+    },
+    "site_versions_lead": {
+        "message": "Two features stop where Odoo added its own: Theme Switch at 19.0 and Pin Message at 19.1.",
+        "description": "Under the title of the versions section"
+    },
+    "site_versions_feature": {
+        "message": "Feature",
+        "description": "First column of the versions table"
+    },
+    "site_versions_yes": {
+        "message": "Works",
+        "description": "Cell of the versions table, for screen readers"
+    },
+    "site_versions_no": {
+        "message": "Not available",
+        "description": "Cell of the versions table, for screen readers"
+    },
+    "site_footer_report": {
+        "message": "Report a bug or an idea",
+        "description": "Button of the footer, opens the GitHub issues"
+    },
+    "site_footer_notes": {
+        "message": "Release notes",
+        "description": "Link of the footer"
+    },
+    "site_footer_contribute": {
+        "message": "Contribute",
+        "description": "Link of the footer"
+    },
+    "site_footer_privacy": {
+        "message": "Privacy",
+        "description": "Link of the footer"
+    },
+    "site_footer_thanks": {
+        "message": "Thanks to",
+        "description": "Title of the credits, in the footer"
+    },
+    "site_footer_sun": {
+        "message": "SunriseSunset.io, sun times",
+        "description": "Credit in the footer"
+    },
+    "site_footer_icons": {
+        "message": "Material Symbols, icons",
+        "description": "Credit in the footer"
+    },
+    "site_footer_thanksPhone": {
+        "message": "Thanks to SunriseSunset.io and Material Symbols",
+        "description": "Credits in the footer of a phone"
+    },
+    "site_footer_license": {
+        "message": "MIT License, 2023 - $1, Gaëtan Vanden Bergh (MrSweeter)",
+        "description": "License in the footer, $1 is the current year"
+    },
+    "site_footer_licensePhone": {
+        "message": "MIT License",
+        "description": "License in the footer of a phone"
+    },
+    "site_footer_trademark": {
+        "message": "Odoo is a trademark of Odoo S.A.",
+        "description": "Last line of the footer"
+    },
+    "site_feature_previous": {
+        "message": "Previous",
+        "description": "Feature page: link to the previous feature"
+    },
+    "site_feature_next": {
+        "message": "Next",
+        "description": "Feature page: link to the next feature"
+    },
+    "site_feature_what": {
+        "message": "What it does",
+        "description": "Feature page: title of the explanation"
+    },
+    "site_feature_where": {
+        "message": "Works on",
+        "description": "Feature page: title of the Odoo versions"
+    },
+    "site_feature_same": {
+        "message": "Same category",
+        "description": "Feature page: title of the other features of the category"
+    },
+    "site_feature_gone": {
+        "message": "This feature is no longer available: it only worked on Odoo 16, which Joorney no longer supports.",
+        "description": "Feature page reached by an old link"
+    }
+}
