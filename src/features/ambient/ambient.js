@@ -2,6 +2,7 @@ import { getFutureEventWithName } from '../../api/odoo.js';
 import { shapeFromText } from '../../utils/confetti.js';
 import { yyyymmdd_hhmmssToDate } from '../../utils/util.js';
 import { bubbles } from './custom_path.js';
+import { seasons } from './seasons.js';
 
 //#region Abstract Loader
 const lockedState = ['circle', 'square', 'star'];
@@ -157,7 +158,7 @@ export function estimateAmbientDuration(ambient) {
         case 'long':
             return ambient.duration;
         case 'count':
-            return ambient.count * ambient.delay;
+            return ambient.count * ambient.delay + (ambient.tail ?? 0);
         case 'onetime':
             return 1;
     }
@@ -402,17 +403,11 @@ export const ambients = {
             },
         ],
     },
-    // season: {
-    //     winter: {},
-    //     spring: {},
-    //     summer: {},
-    //     fall: {},
-    // },
-    // weather: {
-    //     rain: {},
-    //     snow: {},
-    //     sun: {},
-    // },
+    season: {
+        name: 'Seasons',
+        nameKey: 'ambient_category_seasons',
+        ambients: seasons,
+    },
 };
 
 // Utils
@@ -430,71 +425,3 @@ async function getOdooEventDate(domain) {
         event_date_to: yyyymmdd_hhmmssToDate(event.date_end),
     };
 }
-
-//#region SEASON
-// export const fallSeasonLoader = emojisLoader({
-//     emojis: ['🍂'],
-//     alpha: { max: 0.5 },
-//     size: { min: 1, max: 2, dynamic: true },
-//     gravity: { min: 0.4, max: 0.9, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: 0, max: 0.75 },
-//     flat: false,
-// });
-
-// export const winterSeasonLoader = emojisLoader({
-//     emojis: ['❄️', 'circle'],
-//     alpha: { max: 1 },
-//     size: { min: 0.4, max: 1, dynamic: true },
-//     gravity: { min: 0.4, max: 0.6, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: 0, max: 0.5 },
-//     color: '#ffffff',
-//     flat: false,
-// });
-
-// export const summerSeasonLoader = emojisLoader({
-//     emojis: ['☀️'],
-//     alpha: { max: 0.5 },
-//     size: { min: 1, max: 2, dynamic: true },
-//     gravity: { min: 0.4, max: 0.9, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: 0, max: 0.75 },
-//     flat: false,
-// });
-
-// export const springSeasonLoader = emojisLoader({
-//     emojis: ['🌸'],
-//     alpha: { max: 1 },
-//     size: { min: 0.4, max: 1, dynamic: true },
-//     gravity: { min: 0.4, max: 0.6, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: 0, max: 0.5 },
-//     color: '#ffffff',
-//     flat: false,
-// });
-//#endregion
-
-//#region WEATHER
-// export const rainWeatherLoader = emojisLoader({
-//     emojis: ['💧'],
-//     alpha: { max: 1 },
-//     size: { min: 0.1, max: 0.6, dynamic: true },
-//     gravity: { min: 4, max: 5, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: -0.1, max: 0 },
-//     color: '#4a6583',
-//     flat: true,
-// });
-
-// export const snowWeatherLoader = emojisLoader({
-//     emojis: ['circle'],
-//     alpha: { max: 1 },
-//     size: { min: 0.1, max: 0.6, dynamic: true },
-//     gravity: { min: 0.4, max: 0.6, dynamic: true },
-//     drift: { min: -0.4, max: 0.4, dynamic: true },
-//     yRange: { min: -0.1, max: 0.5 },
-//     color: '#ffffff',
-//     flat: false,
-// });
-//#endregion

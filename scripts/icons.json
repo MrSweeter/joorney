@@ -4,6 +4,7 @@
         "FILL": "0..1"
     },
     "icons": [
+        "ac_unit",
         "add",
         "add_photo_alternate",
         "arrow_back",
@@ -58,6 +59,7 @@
         "keyboard",
         "landscape",
         "light_mode",
+        "local_florist",
         "lock",
         "menu",
         "more_vert",
@@ -71,6 +73,7 @@
         "play_circle",
         "power_settings_new",
         "progress_activity",
+        "public",
         "question_mark",
         "radio_button_unchecked",
         "remove",

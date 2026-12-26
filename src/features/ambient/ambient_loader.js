@@ -55,7 +55,7 @@ export default class AmbientLoader {
         const now = Date.now();
         const timeLeft = animationEnd - now;
         const ticks = Math.max(200, 500 * (timeLeft / duration));
-        const ambients = await ambientLoader(ticks);
+        const ambients = await ambientLoader(ticks, duration - timeLeft);
 
         let count = countArg;
         let animationStart = animationStartArg;

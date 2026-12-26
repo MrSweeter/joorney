@@ -6,6 +6,7 @@
     },
     "adminDebugLoginRunbotEnabled": true,
     "ambientEnabled": true,
+    "ambientHemisphere": "north",
     "ambientStatus": {
         "aprilfool-yly": false
     },
