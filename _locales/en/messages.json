@@ -292,7 +292,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_ambient_details": {
-        "message": "Bring your Odoo main menu to life with particle effects for special events and days: falling snow in winter, flying pumpkins for Halloween, fireworks on New Year's Eve. Effects can have an impact on performance, so each event or effect can be turned off in the options.",
+        "message": "Bring your Odoo main menu to life with particle effects for special events and days: falling snow in winter, flying pumpkins for Halloween, fireworks on New Year's Eve. Effects can have an impact on performance, so each event or effect can be turned off in the options. Seasons play behind the app icons and are off until you turn them on there.",
         "description": "Feature details, a few sentences (options)"
     },
     "feature_starringPriorityEffect_description": {
@@ -2853,6 +2853,26 @@
         "message": "Every year, one day",
         "description": "Ambient options page: category header for effects that happen on the same day every year"
     },
+    "ambient_category_seasons": {
+        "message": "Seasons",
+        "description": "Ambient options page: category header for effects that play during a whole season"
+    },
+    "ambient_winter": {
+        "message": "Winter",
+        "description": "Ambient effect name (options > Ambient): the season"
+    },
+    "ambient_spring": {
+        "message": "Spring",
+        "description": "Ambient effect name (options > Ambient): the season"
+    },
+    "ambient_summer": {
+        "message": "Summer",
+        "description": "Ambient effect name (options > Ambient): the season"
+    },
+    "ambient_fall": {
+        "message": "Autumn",
+        "description": "Ambient effect name (options > Ambient): the season"
+    },
     "ambient_futureOdooExperience": {
         "message": "Future Odoo Experience",
         "description": "Ambient effect name (options > Ambient): next Odoo Experience event; \"Odoo Experience\" is an event name, keep it"
@@ -2946,6 +2966,22 @@
     "optionsAmbient_computedHelp": {
         "message": "Dates read from odoo.com.",
         "description": "Options Ambient: help of the group of computed events"
+    },
+    "optionsAmbient_hemisphere": {
+        "message": "Hemisphere",
+        "description": "Ambient options page: label of the list of the two hemispheres, first row of the seasons"
+    },
+    "optionsAmbient_hemisphereHelp": {
+        "message": "Sets the months of the seasons.",
+        "description": "Ambient options page: help under 'Hemisphere'"
+    },
+    "optionsAmbient_hemisphereNorth": {
+        "message": "Northern",
+        "description": "Ambient options page: in the list labelled 'Hemisphere'"
+    },
+    "optionsAmbient_hemisphereSouth": {
+        "message": "Southern",
+        "description": "Ambient options page: in the list labelled 'Hemisphere'"
     },
     "optionsAmbient_preview": {
         "message": "Preview",

@@ -18,6 +18,7 @@ export default {
         ambientEnabled: false,
         ambientWhitelistMode: false,
         ambientStatus: {},
+        ambientHemisphere: 'north', // 'north', 'south': months of the seasons
     },
     supported_version: ['17+'],
 };

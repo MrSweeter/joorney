@@ -592,6 +592,27 @@ export const ACTIONS = [
             await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === true);
         },
     },
+    {
+        name: 'feature-ambient-seasons',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, type, expect, expectStored }) => {
+            const group = document.querySelector('[data-ambient-category-id="season"]');
+            const switches = [...group.querySelectorAll('[role="switch"]')];
+            const isOff = (toggle) => toggle.getAttribute('aria-checked') === 'false';
+            await expect(() => switches.length === 4 && switches.every(isOff), 'the seasons are off by default');
+            await click('[data-ambient-id="spring-ssn"] [role="switch"]');
+            await expectStored('ambientStatus', (status) => status?.['spring-ssn'] === true);
+            await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
+            const winter = group.querySelector('[data-ambient-id="winter-ssn"] .joorney-opt-help');
+            await expect(() => winter.textContent.startsWith('December - February'), 'the northern winter');
+            await type('#joorney-ambient-hemisphere', 'south');
+            await expectStored('ambientHemisphere', 'south');
+            await expect(() => winter.textContent.startsWith('June - August'), 'the southern winter');
+            const yearly = document.getElementById('joorney-amb-body-yearly');
+            await expect(() => !yearly.hidden, 'the group opened before stays open');
+        },
+    },
     // Versions
     {
         name: 'version-switch-off-and-on',

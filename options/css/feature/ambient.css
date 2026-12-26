@@ -103,6 +103,12 @@
     pointer-events: none;
 }
 
+/* On Odoo these ambients play behind the app icons. The icons are part of the screenshots: they are cut out of the canvas,
+   with the same size and crop as the images */
+.joorney-amb-stage.is-behind canvas {
+    mask: url("/images/odoo_homepage_apps_mask.svg") center top / cover no-repeat;
+}
+
 .joorney-amb-stagebar {
     position: absolute;
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));

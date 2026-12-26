@@ -1,6 +1,7 @@
 import { getAmbientDates, setAmbientDates } from '../../api/local.js';
 import { StorageSync } from '../../utils/browser.js';
 import { ambients } from './ambient.js';
+import configuration from './configuration.js';
 
 export default class AmbientManager {
     static async computeEvents() {
@@ -20,15 +21,18 @@ export default class AmbientManager {
     }
 
     async getAmbientForDate(date) {
-        const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
+        const { ambientStatus, ambientHemisphere } = await StorageSync.get({
+            ambientStatus: {},
+            ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
+        });
 
-        // By priority
+        // By priority. Seasons last: there is always one, it would hide the others
         const candidates = [
             await this.getComputedEventForDate(date),
             this.getEventAmbientForDate(date),
             this.getYearlyAmbientForDate(date),
             await this.getWeatherAmbientForDate(date),
-            this.getSeasonAmbientForDate(date),
+            this.getSeasonAmbientForDate(date, ambientHemisphere),
         ];
         return candidates.find((ambient) => ambient && this.isEnable(ambientStatus, ambient)) ?? false;
     }
@@ -75,8 +79,9 @@ export default class AmbientManager {
         return ambients.yearly.ambients.find((a) => a.day === dd && a.month === mm);
     }
 
-    getSeasonAmbientForDate(_date) {
-        return undefined;
+    getSeasonAmbientForDate(date, hemisphere) {
+        const month = date.getMonth() + 1; // Months start at 0!
+        return ambients.season.ambients.find((a) => a.months[hemisphere]?.includes(month));
     }
 
     async getWeatherAmbientForDate(_date) {
@@ -97,6 +102,6 @@ export default class AmbientManager {
     }
 
     isEnable(ambientStatus, ambient) {
-        return ambientStatus[ambient.id] ?? true;
+        return ambientStatus[ambient.id] ?? ambient.defaultEnabled ?? true;
     }
 }
