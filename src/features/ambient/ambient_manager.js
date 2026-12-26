@@ -20,17 +20,17 @@ export default class AmbientManager {
     }
 
     async getAmbientForDate(date) {
-        let ambient;
         const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
 
-        if (!ambient) ambient = await this.getComputedEventForDate(date);
-        if (!ambient) ambient = this.getEventAmbientForDate(date);
-        if (!ambient) ambient = this.getYearlyAmbientForDate(date);
-        if (!ambient) ambient = this.getSeasonAmbientForDate(date);
-        if (!ambient) ambient = await this.getWeatherAmbientForDate(date);
-
-        if (ambient && this.isEnable(ambientStatus, ambient.id)) return ambient;
-        return false;
+        // By priority
+        const candidates = [
+            await this.getComputedEventForDate(date),
+            this.getEventAmbientForDate(date),
+            this.getYearlyAmbientForDate(date),
+            await this.getWeatherAmbientForDate(date),
+            this.getSeasonAmbientForDate(date),
+        ];
+        return candidates.find((ambient) => ambient && this.isEnable(ambientStatus, ambient)) ?? false;
     }
 
     getEventForDate(date, events) {
@@ -96,8 +96,7 @@ export default class AmbientManager {
         );
     }
 
-    isEnable(ambientStatus, ambientName) {
-        if (Object.keys(ambientStatus).includes(ambientName)) return ambientStatus[ambientName];
-        return true;
+    isEnable(ambientStatus, ambient) {
+        return ambientStatus[ambient.id] ?? true;
     }
 }
