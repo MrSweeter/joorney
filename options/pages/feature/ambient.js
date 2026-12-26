@@ -93,7 +93,7 @@ async function loadAmbientList() {
     container.innerHTML = '';
 
     const ambient_dates = await getAmbientDates();
-    todayID = (await ambientManager.getAmbientForDate(new Date()))?.id;
+    todayID = await getTodayID();
     const locale = getLocaleTag();
     const formatDate = (date) => toLocaleDateStringFormatted(date, locale);
     const formatDateTime = (date) => toLocaleDateTimeStringFormatted(date, locale);
@@ -123,14 +123,13 @@ async function loadAmbientList() {
                 description = `${formatDateTime(from)} - ${formatDateTime(to)}`;
             }
             description ||= t('optionsAmbient_noDate');
-            if (v.id === todayID) description = `${description}. ${t('optionsAmbient_activeToday')}`;
 
             rows.push(`
-                <div class="joorney-opt" data-ambient-id="${escapeHTML(v.id)}" data-ambient-name="${escapeHTML(name)}" title='${createTitleFromJSON(v)}'>
+                <div class="joorney-opt" data-ambient-id="${escapeHTML(v.id)}" data-ambient-name="${escapeHTML(name)}" data-ambient-date="${escapeHTML(description)}" title='${createTitleFromJSON(v)}'>
                     ${iconHTML(AMBIENT_ICONS[v.id] ?? CATEGORY_ICONS[id] ?? 'celebration')}
                     <div>
                         <span class="joorney-opt-label">${escapeHTML(name)}</span>
-                        <p class="joorney-opt-help">${escapeHTML(description)}</p>
+                        <p class="joorney-opt-help"></p>
                     </div>
                     <div class="joorney-amb-side">
                         <button type="button" class="joorney-link-btn joorney-play-ambient" aria-label="${escapeHTML(t('optionsAmbient_play', name))}">${escapeHTML(t('optionsAmbient_preview'))}</button>
@@ -178,6 +177,26 @@ async function loadAmbientList() {
 
     const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
     updateAmbientState(ambientStatus);
+    showToday();
+}
+
+async function getTodayID() {
+    return (await ambientManager.getAmbientForDate(new Date())).id;
+}
+
+// The effect of today changes with the switches: the first enabled one plays
+async function refreshToday() {
+    todayID = await getTodayID();
+    showToday();
+}
+
+function showToday() {
+    for (const item of document.querySelectorAll('#joorney-ambient-list [data-ambient-id]')) {
+        const { ambientId, ambientDate } = item.dataset;
+        item.querySelector('.joorney-opt-help').textContent =
+            ambientId === todayID ? `${ambientDate}. ${t('optionsAmbient_activeToday')}` : ambientDate;
+    }
+    updateCounts();
 }
 
 function toggleFold(event) {
@@ -193,7 +212,10 @@ function updateAmbientState(ambientStatus) {
     if (!container) return;
     for (const item of container.querySelectorAll('[data-ambient-id]')) {
         const toggle = item.querySelector('[role="switch"]');
-        toggle.setAttribute('aria-checked', (ambientStatus[item.dataset.ambientId] ?? true) ? 'true' : 'false');
+        toggle.setAttribute(
+            'aria-checked',
+            ambientManager.isEnable(ambientStatus, ambientsData[item.dataset.ambientId]) ? 'true' : 'false'
+        );
         toggle.onclick = onSwitch;
     }
     updateCounts();
@@ -227,6 +249,7 @@ async function onSwitchCategory(event, enable) {
         }
         await StorageSync.set({ ambientStatus });
         updateAmbientState(ambientStatus);
+        await refreshToday();
     });
 }
 
@@ -241,6 +264,7 @@ async function onSwitch(event) {
         const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
         ambientStatus[ambientID] = next;
         await StorageSync.set({ ambientStatus });
+        await refreshToday();
     });
 }
 
