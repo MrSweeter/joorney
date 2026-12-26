@@ -240,7 +240,7 @@
         "message": "Ajoute des effets de particules (neige, citrouilles, feux d'artifice) pour rendre Odoo plus vivant."
     },
     "feature_ambient_details": {
-        "message": "Donnez vie au menu principal d'Odoo avec des effets de particules pour les événements et jours spéciaux : neige en hiver, citrouilles volantes pour Halloween, feux d'artifice pour le Nouvel An. Les effets peuvent avoir un impact sur les performances, chaque événement ou effet peut donc être désactivé dans les options."
+        "message": "Donnez vie au menu principal d'Odoo avec des effets de particules pour les événements et jours spéciaux : neige en hiver, citrouilles volantes pour Halloween, feux d'artifice pour le Nouvel An. Les effets peuvent avoir un impact sur les performances, chaque événement ou effet peut donc être désactivé dans les options. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options."
     },
     "feature_starringPriorityEffect_description": {
         "message": "Déclenche un effet de particules en étoiles lorsque vous priorisez un enregistrement."
@@ -2364,6 +2364,21 @@
     "ambient_category_yearly": {
         "message": "Chaque année, un jour"
     },
+    "ambient_category_seasons": {
+        "message": "Saisons"
+    },
+    "ambient_winter": {
+        "message": "Hiver"
+    },
+    "ambient_spring": {
+        "message": "Printemps"
+    },
+    "ambient_summer": {
+        "message": "Été"
+    },
+    "ambient_fall": {
+        "message": "Automne"
+    },
     "ambient_futureOdooExperience": {
         "message": "Prochaine Odoo Experience"
     },
@@ -2396,6 +2411,15 @@
     },
     "optionsAmbient_none": {
         "message": "Aucun"
+    },
+    "optionsAmbient_hemisphere": {
+        "message": "Hémisphère"
+    },
+    "optionsAmbient_hemisphereNorth": {
+        "message": "Hémisphère nord"
+    },
+    "optionsAmbient_hemisphereSouth": {
+        "message": "Hémisphère sud"
     },
     "optionsAmbient_preview": {
         "message": "Aperçu"

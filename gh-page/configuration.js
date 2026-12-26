@@ -291,6 +291,7 @@ export const features = [
             <ul>
                 <li class="pb-3"><strong>Customizable Effects:</strong> Choose from a variety of particle effects such as snowflakes, pumpkins, fireworks, and more.</li>
                 <li class="pb-3"><strong>Automatic Activation:</strong> Based on specific dates for automatic activation of effects, making it easy to prepare for holidays and events in advance.</li>
+                <li class="pb-3"><strong>Seasons:</strong> Snow, petals, fireflies or leaves drift behind your app icons all season long, in the northern or southern hemisphere. Off by default.</li>
                 <li class="pb-3"><strong>Enhanced User Engagement:</strong> By adding subtle animations, the overall user experience becomes more immersive and enjoyable.</li>
             </ul>
         </div>`,

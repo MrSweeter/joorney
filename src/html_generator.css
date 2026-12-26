@@ -139,3 +139,19 @@
         background-color: rgba(252, 163, 17, 0);
     }
 }
+
+/* Canvas of the ambients playing behind the app icons and in front of the app names, see AmbientContentFeature */
+#joorney_ambient_layer {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+.o_home_menu :has(> #joorney_ambient_layer) {
+    isolation: isolate;
+}
+.o_home_menu:has(#joorney_ambient_layer) :is(.o_app_icon, .database_expiration_panel) {
+    position: relative;
+    z-index: 1;
+}

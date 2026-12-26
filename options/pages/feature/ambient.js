@@ -2,6 +2,7 @@ import { getAmbientDates } from '../../../src/api/local.js';
 import { ambients, estimateAmbientDuration } from '../../../src/features/ambient/ambient.js';
 import AmbientLoader from '../../../src/features/ambient/ambient_loader.js';
 import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
+import configuration from '../../../src/features/ambient/configuration.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { createTitleFromJSON, StorageSync } from '../../../src/utils/browser.js';
 import Confetti from '../../../src/utils/confetti.js';
@@ -55,7 +56,7 @@ export async function loadAmbientSettings() {
 
     const canva = document.getElementById('previewAmbient');
     ambientConfetti = new Confetti(canva);
-    ambientManager = new AmbientManager(ambientConfetti);
+    ambientManager = new AmbientManager();
     ambientLoader = new AmbientLoader(ambientConfetti);
 
     document.getElementById('joorney-ambient-all').onclick = () => setAll(true);
@@ -84,23 +85,45 @@ const AMBIENT_ICONS = {
     'aprilfool-yly': 'theater_comedy',
     'halloween-yly': 'skull',
     'new-year-eve-yly': 'auto_awesome',
+    'winter-ssn': 'ac_unit',
+    'spring-ssn': 'local_florist',
+    'summer-ssn': 'light_mode',
+    'fall-ssn': 'eco',
 };
-const CATEGORY_ICONS = { compute: 'event', event: 'event', yearly: 'celebration' };
+const CATEGORY_ICONS = { compute: 'event', event: 'event', yearly: 'celebration', season: 'eco' };
+
+const HEMISPHERES = [
+    { id: 'north', labelKey: 'optionsAmbient_hemisphereNorth' },
+    { id: 'south', labelKey: 'optionsAmbient_hemisphereSouth' },
+];
 
 // Ambients/categories of src/features/ambient/ambient.js: translated name, except event names (no nameKey)
 function ambientName(ambient) {
     return ambient.nameKey ? t(ambient.nameKey) : ambient.name;
 }
 
+function hemisphereHTML(current) {
+    const buttons = HEMISPHERES.map(
+        ({ id, labelKey }) =>
+            `<button type="button" class="joorney-feature-opt${id === current ? ' is-selected' : ''}" data-hemisphere="${id}" aria-pressed="${id === current}"><b>${escapeHTML(t(labelKey))}</b></button>`
+    );
+    return `<div class="joorney-feature-opts joorney-amb-hemispheres" role="group" aria-label="${escapeHTML(t('optionsAmbient_hemisphere'))}">${buttons.join('')}</div>`;
+}
+
 async function loadAmbientList() {
     const container = document.getElementById('joorney-ambient-list');
-    container.innerHTML = '';
-
     const ambient_dates = await getAmbientDates();
     const todayAmbient = await ambientManager.getAmbientForDate(new Date());
+    const { ambientHemisphere, ambientStatus } = await StorageSync.get({
+        ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
+        ambientStatus: {},
+    });
     const locale = getLocaleTag();
     const formatDate = (date) => toLocaleDateStringFormatted(date, locale);
     const formatDateTime = (date) => toLocaleDateTimeStringFormatted(date, locale);
+    const formatMonth = (month) => new Date(2000, month - 1, 1).toLocaleDateString(locale, { month: 'long' });
+
+    container.innerHTML = '';
 
     for (const [id, category] of Object.entries(ambients)) {
         const tiles = [];
@@ -120,6 +143,9 @@ async function loadAmbientList() {
                 d.setMonth(v.month - 1);
                 d.setDate(v.day);
                 description = formatDate(d);
+            } else if (v.months) {
+                const months = v.months[ambientHemisphere] ?? v.months.north;
+                description = `${formatMonth(months.at(0))} - ${formatMonth(months.at(-1))}`;
             } else if (ambient_dates[v.id]) {
                 const from = new Date(ambient_dates[v.id].date_from);
                 const to = new Date(ambient_dates[v.id].date_to);
@@ -155,6 +181,7 @@ async function loadAmbientList() {
                         <button type="button" class="joorney-link-btn ambient-category-none-toggle">${escapeHTML(t('optionsAmbient_none'))}</button>
                     </span>
                 </div>
+                ${id === 'season' ? hemisphereHTML(ambientHemisphere) : ''}
                 <div class="joorney-amb-grid">${tiles.join('')}</div>
             </section>
             `)
@@ -170,8 +197,10 @@ async function loadAmbientList() {
     for (const el of container.getElementsByClassName('ambient-category-none-toggle')) {
         el.onclick = (e) => onSwitchCategory(e, false);
     }
+    for (const el of container.querySelectorAll('[data-hemisphere]')) {
+        el.onclick = () => onSwitchHemisphere(el.dataset.hemisphere);
+    }
 
-    const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
     updateAmbientState(ambientStatus);
 }
 
@@ -201,6 +230,15 @@ async function onSwitchCategory(event, enable) {
         await StorageSync.set({ ambientStatus });
         updateAmbientState(ambientStatus);
     });
+}
+
+// The months of the seasons and the active one change with it: the whole list is rendered again
+async function onSwitchHemisphere(ambientHemisphere) {
+    await enqueue(async () => {
+        await StorageSync.set({ ambientHemisphere });
+        await loadAmbientList();
+    });
+    document.querySelector(`[data-hemisphere="${ambientHemisphere}"]`)?.focus();
 }
 
 async function setAll(enable) {
@@ -321,6 +359,7 @@ function playAmbient(event) {
         `${estimatedDuration}`
     );
 
+    document.getElementById('joorney-ambient-stage').classList.toggle('is-behind', Boolean(ambient.behindIcons));
     openStage(button);
     ambientLoader?.load(ambient);
     playTimeout = setCancellableTimeout(() => {
