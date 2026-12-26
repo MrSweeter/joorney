@@ -180,7 +180,10 @@ function updateAmbientState(ambientStatus) {
     if (!container) return;
     for (const item of container.querySelectorAll('[data-ambient-id]')) {
         const toggle = item.querySelector('[role="switch"]');
-        toggle.setAttribute('aria-checked', (ambientStatus[item.dataset.ambientId] ?? true) ? 'true' : 'false');
+        toggle.setAttribute(
+            'aria-checked',
+            ambientManager.isEnable(ambientStatus, ambientsData[item.dataset.ambientId]) ? 'true' : 'false'
+        );
         toggle.onclick = onSwitch;
     }
 }
