@@ -53,7 +53,7 @@ const shapesLoader = ({
     colors = ['#ffffff'],
     flat = true,
 }) => {
-    const scalarComputed = size.dynamic ? () => Math.round(randomInRange(size.min, size.max)) : size.max;
+    const scalarComputed = size.dynamic ? () => randomInRange(size.min, size.max) : size.max;
     const gravityComputed = gravity.dynamic ? () => randomInRange(gravity.min, gravity.max) : gravity.max;
     const driftComputed = drift.dynamic ? () => randomInRange(drift.min, drift.max) : drift.max;
 
