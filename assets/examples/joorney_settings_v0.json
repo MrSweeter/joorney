@@ -142,6 +142,7 @@
     "themeSwitchEnabled": true,
     "themeSwitchLocationLatitude": "50.798",
     "themeSwitchLocationLongitude": "4.358",
+    "themeSwitchLocationName": "",
     "themeSwitchMode": "dynamicTime",
     "toastMode": "ui",
     "toastType": "{\"info\":false,\"warning\":true,\"danger\":true,\"success\":false}",

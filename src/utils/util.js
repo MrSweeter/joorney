@@ -84,3 +84,8 @@ export function hasUnknownKey(sourceObj, targetObj) {
     }
     return false;
 }
+
+export function roundCoordinate(value, decimals) {
+    const factor = 10 ** decimals;
+    return Math.round(value * factor) / factor;
+}
