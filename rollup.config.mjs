@@ -11,7 +11,7 @@ import {
     getScriptOutput,
     placeholder,
 } from './scripts/rollup/common.mjs';
-import { websitePopupPage } from './scripts/rollup/website.mjs';
+import { websitePage, websitePopupPage } from './scripts/rollup/website.mjs';
 
 const defaultPlugins = getDefaultPlugins();
 // Only for configs copying options assets (watch mode)
@@ -90,13 +90,14 @@ export default () => {
         ),
         {
             input: 'gh-page/index.js',
-            output: getESMOutput(`${publicOutput}/index.js`),
+            output: getScriptOutput(`${publicOutput}/index.js`),
             plugins: [
                 ...defaultPlugins,
                 terser(),
                 copy({
                     targets: [
-                        { src: 'gh-page/public/*', dest: publicOutput },
+                        { src: ['gh-page/public/*', '!gh-page/public/*.html'], dest: publicOutput },
+                        { src: 'gh-page/public/*.html', dest: publicOutput, transform: websitePage },
                         // The extension's own look: same folders as in the bundle, so the popup page finds them too
                         { src: 'assets/icons/*.{css,woff2}', dest: `${publicOutput}/assets/icons` },
                         { src: 'options/css/ui/*.css', dest: `${publicOutput}/options/css/ui` },
@@ -116,7 +117,7 @@ export default () => {
         },
         {
             input: 'gh-page/feature.js',
-            output: getESMOutput(`${publicOutput}/feature.js`),
+            output: getScriptOutput(`${publicOutput}/feature.js`),
             plugins: [...defaultPlugins, terser()],
         },
         getPopupConfig(publicOutput, [...defaultPlugins, terser()], websitePopupPage),
