@@ -1,187 +1,97 @@
 <!doctype html>
 <html lang="en">
     <head>
-        <title>Joorney - Improve your Odoo experience</title>
-        <link rel="icon" type="image/x-icon" href="./assets/icon_128.svg">
+        <meta charset="UTF-8">
+        <title>Joorney - Features</title>
+        <link rel="icon" type="image/svg+xml" href="./images/icon_128.svg">
 
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="index, follow">
-        <meta name="language" content="en">
-        <meta name="theme-color" content="#fca311">
+        <meta name="theme-color" content="#13213c">
+        <meta name="description" content="Joorney is a free Chrome extension that adds the buttons, shortcuts and small pleasures Odoo is missing. You choose what runs, and on which Odoo.">
+        <meta name="author" content="Vanden Bergh Gaëtan">
         <link rel="canonical" href="https://mrsweeter.github.io/joorney/feature.html">
         <link rel="alternate" href="https://github.com/MrSweeter/joorney" title="Joorney repository">
 
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Joorney is a Chrome extension that makes your Odoo experience more enjoyable and productive by adding some cool features and effects.">
-        <meta name="keywords" content="Joorney, Journey, Chrome Extension, Odoo, Productivity, features, effects, Quality of life">
-        <meta name="author" content="Vanden Bergh Gaëtan">
-
-        <link rel="preconnect" href="https://cdnjs.cloudflare.com">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-        <link href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600&display=swap" rel="stylesheet" media="screen">
-        <link href="https://fonts.googleapis.com/css?family=Caveat:700&display=swap" rel="stylesheet" media="screen">
-        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" media="screen">
+        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
         <link href="./assets/icons/icons.css" rel="stylesheet">
-        <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/7.3.1/mdb.min.css" rel="stylesheet" media="screen">
-        <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.2/mdb.min.js" media="screen"></script>
-
+        <!-- The extension's own styles, copied by rollup.config.mjs -->
+        <link href="./options/css/ui/tokens.css" rel="stylesheet">
+        <link href="./options/css/ui/base.css" rel="stylesheet">
+        <link href="./options/css/ui/navbar.css" rel="stylesheet">
+        <link href="./options/css/ui/feature_card.css" rel="stylesheet">
+        <link href="./options/css/feature/index.css" rel="stylesheet">
         <link href="./index.css" rel="stylesheet">
-        <script src="./feature.js"></script>
+        <script src="./feature.js" defer></script>
     </head>
-    <body>
-        <nav class="navbar navbar-expand-lg bg-light fixed-top">
-            <div class="container-fluid">
-                <button
-                    class="navbar-toggler ms-auto"
-                    type="button"
-                    data-mdb-toggle="collapse"
-                    data-mdb-target="#navbarTogglerJoorney"
-                    aria-controls="navbarTogglerJoorney"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation"
-                >
-                    <i class="joorney-icon" data-icon="menu" aria-hidden="true"></i>
-                </button>
-                <a class="d-lg-flex d-none position-absolute" href="./index.html">
-                    <span class="small text-muted opacity-50 caveat"><i class="joorney-icon" data-icon="arrow_back" aria-hidden="true"></i> Home</span>
-                    <!-- <img src="./assets/icon_128.svg" height="20" alt="Joorney logo" /> -->
-                </a>
-
-                <div class="navbar-collapse justify-content-center text-center collapse" id="navbarTogglerJoorney">
-                    <ul class="px-0 navbar-nav container w-100 justify-content-around">
-                        <li class="nav-item col-lg-2">
-                            <span id="feature-navbar-np2" class="nav-link opacity-50" href="#">?</span>
-                        </li>
-                        <li class="d-lg-flex d-none">
-                            <span class="nav-link disabled"
-                                ><i class="joorney-icon joorney-icon-filled joorney-icon-xs joorney-landing-extension-state" data-icon="circle" aria-hidden="true"></i></span
-                            >
-                        </li>
-                        <li class="nav-item col-lg-2">
-                            <span id="feature-navbar-np1" class="nav-link opacity-75" href="#">?</span>
-                        </li>
-                        <li class="d-lg-flex d-none">
-                            <span class="nav-link disabled"
-                                ><i class="joorney-icon joorney-icon-filled joorney-icon-xs joorney-landing-extension-state" data-icon="circle" aria-hidden="true"></i></span
-                            >
-                        </li>
-                        <li class="nav-item col-lg-2">
-                            <span id="feature-navbar-active" class="nav-link active" href="#">?</span>
-                        </li>
-                        <li class="d-lg-flex d-none">
-                            <span class="nav-link disabled"
-                                ><i class="joorney-icon joorney-icon-filled joorney-icon-xs joorney-landing-extension-state" data-icon="circle" aria-hidden="true"></i></span
-                            >
-                        </li>
-                        <li class="nav-item col-lg-2">
-                            <span id="feature-navbar-nn1" class="nav-link opacity-75" href="#">?</span>
-                        </li>
-                        <li class="d-lg-flex d-none">
-                            <span class="nav-link disabled"
-                                ><i class="joorney-icon joorney-icon-filled joorney-icon-xs joorney-landing-extension-state" data-icon="circle" aria-hidden="true"></i></span
-                            >
-                        </li>
-                        <li class="nav-item col-lg-2">
-                            <span id="feature-navbar-nn2" class="nav-link opacity-50" href="#">?</span>
-                        </li>
-                    </ul>
-                </div>
+    <body class="site">
+        <nav class="joorney-nav site-nav" aria-label="Main menu" data-i18n-aria-label="site_nav_main">
+    <a class="joorney-nav-brand" href="./#top">
+        <span class="joorney-nav-logo"><img src="./images/icon_128.svg" alt=""></span>
+        <span>Joorney</span>
+    </a>
+    <ul class="joorney-nav-links">
+        <li class="joorney-nav-item"><a class="joorney-nav-link" href="./#features" data-i18n="site_nav_features">Features</a></li>
+        <li class="joorney-nav-item"><a class="joorney-nav-link" href="./#popup" data-i18n="site_nav_popup">Popup</a></li>
+        <li class="joorney-nav-item"><a class="joorney-nav-link" href="./#options" data-i18n="site_nav_options">Options</a></li>
+        <li class="joorney-nav-item"><a class="joorney-nav-link" href="./#versions" data-i18n="site_nav_versions">Versions</a></li>
+    </ul>
+    <span class="joorney-nav-spacer"></span>
+    <a class="joorney-nav-link site-nav-github" href="https://github.com/MrSweeter/joorney">GitHub <i class="joorney-icon" data-icon="open_in_new" aria-hidden="true"></i></a>
+    <fieldset class="site-lang" aria-label="Language" data-i18n-aria-label="site_language">
+        <button type="button" data-lang="en" lang="en" title="English">EN</button>
+        <button type="button" data-lang="fr" lang="fr" title="Français">FR</button>
+    </fieldset>
+    <a class="joorney-btn site-install" href="https://chromewebstore.google.com/detail/joorney/mjbkdgpgjmmkmjbebpdhpcpoicbpjglb" data-i18n="site_install">Install</a>
+    <span class="site-installed"><i class="joorney-icon joorney-icon-filled" data-icon="check_circle" aria-hidden="true"></i><span data-i18n="site_installed">Installed</span></span>
+</nav>
+        <main class="site-feature">
+            <nav class="site-wrap joorney-feature-crumbs" aria-label="Breadcrumb" data-i18n-aria-label="optionsFeature_breadcrumb">
+                <a href="./#features"><i class="joorney-icon" data-icon="arrow_back" aria-hidden="true"></i><span data-i18n="site_nav_features">Features</span></a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" id="site-feature-crumb"></span>
+            </nav>
+            <div class="site-feature-orbit">
+                <svg viewBox="0 0 1440 250" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="site-orbit joorney-landing-extension-state" d="M0 268A900 420 0 0 1 1440 268" />
+                </svg>
+                <div id="site-feature-around"></div>
             </div>
-        </nav>
-
-        <div class="position-fixed row m-0 vw-100 justify-content-between opacity-25" style="pointer-events: none;">
-            <div id="joorney-previous-feature" class="vh-100 d-flex pb-lg-5 pb-4 align-items-end justify-content-center switch-feature" style="width: 8rem; pointer-events: all;">
-                <i class="joorney-icon joorney-icon-2xl d-none d-lg-inline-block" data-icon="chevron_left" aria-hidden="true"></i>
-                <i class="joorney-icon joorney-icon-2xl d-inline-block d-lg-none" data-icon="swipe_left" aria-hidden="true"></i>
-            </div>
-            <div id="joorney-next-feature" class="vh-100 align-left d-flex pb-lg-5 pb-4 align-items-end justify-content-center switch-feature" style="width: 8rem; pointer-events: all;">
-                <i class="joorney-icon joorney-icon-2xl d-none d-lg-inline-block" data-icon="chevron_right" aria-hidden="true"></i>
-                <i class="joorney-icon joorney-icon-2xl d-inline-block d-lg-none" data-icon="swipe_right" aria-hidden="true"></i>
+            <div id="site-feature"></div>
+        </main>
+        <footer class="site-footer">
+    <div class="site-wrap site-footer-main">
+        <div class="site-footer-pitch">
+            <p class="site-hand"><span class="site-underline">IMPROVE</span> YOUR <span class="site-odoo">Odoo</span> JOURNEY</p>
+            <div class="site-cta">
+                <a class="joorney-btn site-btn is-orange" href="https://chromewebstore.google.com/detail/joorney/mjbkdgpgjmmkmjbebpdhpcpoicbpjglb" data-i18n="site_addToChrome">Add to Chrome</a>
+                <a class="joorney-btn site-btn is-outline" href="https://github.com/MrSweeter/joorney/issues" data-i18n="site_footer_report">Report a bug or an idea</a>
             </div>
         </div>
-
-        <section class="vh-100 geometric-background">
-            <div class="container h-100 d-flex align-items-center">
-                <div class="row m-0 align-items-center w-100">
-                    <div class="col-lg-6 col-12 d-flex justify-content-center align-items-center">
-                        <img class="w-75 h-75 d-lg-none position-absolute background-amico feature-amico" src="./assets/storyset-amico/starting_a_business_project-amico.svg" alt="">
-                        <div style="z-index: 1;">
-                            <div class="feature-group-box active p-2 bg-light">
-                                <i id="feature-icon" class="dynamic"></i>
-                            </div>
-                            <h1 id="feature-title">IMPROVE YOUR <span class="odoo">Odoo</span> JOURNEY</h1>
-                            <p id="feature-description">
-                                <span class="fw-bold">Joorney</span>
-                                is a chrome extension that makes your Odoo experience more enjoyable and productive by adding some cool features and effects.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-6 d-lg-flex d-none justify-content-center align-items-center">
-                        <img class="w-75 feature-amico" src="./assets/storyset-amico/starting_a_business_project-amico.svg" alt="">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="joorney-additional-feature-info" class="vw-100 bg-light overflow-hidden">
-            <div class="container py-5">
-                <div class="row">
-                    <div class="d-none d-lg-flex col-6 d-flex justify-content-center align-items-center p-5">
-                        <video autoplay loop muted width="100%" class="rounded bg-light" poster="./assets/background.png">
-                            <source id="feature-video-source" src="">
-                        </video>
-                        <div class="position-absolute">
-                            <h1 class="text-joorney caveat">
-                                <img src="./assets/icon_128.svg" class="opacity-25" alt="Joorney Logo, SOON placeholder">
-                                <!-- <span>SOON</span> -->
-                            </h1>
-                        </div>
-                    </div>
-                    <div class="d-flex justify-content-start align-items-center col-12 col-lg-6">
-                        <div id="feature-additional-description"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <footer class="bg-light pt-5 geometric-background">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-6 col-md-12 mb-4 mb-md-0">
-                        <ul class="list-unstyled mb-0">
-                            <li>
-                                <p class="m-0 m-lg-auto mb-lg-3">Sunrise/Sunset time is provided by <a href="https://sunrisesunset.io/">SunriseSunset.io</a></p>
-                            </li>
-                            <li>
-                                <p class="m-0 m-lg-auto mb-lg-3">Icons are provided by <a href="https://fonts.google.com/icons">Material Symbols</a></p>
-                            </li>
-                            <li>
-                                <p class="m-0 m-lg-auto mb-lg-3">Illustrations are provided by <a href="https://storyset.com/business">Storyset</a></p>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="col-lg-6 col-md-12 mb-4 mb-md-0">
-                        <h5 class="caveat"><span class="text-paint text-paint-red">IMPROVE</span> YOUR <span class="odoo">Odoo</span> JOURNEY</h5>
-                        <p>
-                            <span class="fw-bold">Joorney</span>
-                            is a Chrome extension that makes your Odoo experience more enjoyable and productive by adding some cool features and effects.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="text-center p-3">
-                    &copy; <span id="copyright-year">1997</span>
-                    All rights reserved :
-                    <a id="copyright-link" href="https://github.com/MrSweeter/joorney">
-                        Vanden Bergh Gaëtan
-                        <span style="opacity: .5;">(aka MrSweeter)</span>
-                    </a>
-                </div>
-            </div>
-        </footer>
+        <nav class="site-footer-links" aria-label="Joorney">
+            <strong>Joorney</strong>
+            <a href="https://github.com/MrSweeter/joorney">GitHub</a>
+            <a href="https://github.com/MrSweeter/joorney/blob/master/RELEASE_NOTES.md" data-i18n="site_footer_notes">Release notes</a>
+            <a class="site-footer-contribute" href="https://github.com/MrSweeter/joorney/blob/master/CONTRIBUTING.md" data-i18n="site_footer_contribute">Contribute</a>
+            <a href="https://github.com/MrSweeter/joorney/blob/master/PRIVACY.md" data-i18n="site_footer_privacy">Privacy</a>
+        </nav>
+        <div class="site-footer-links site-footer-thanks">
+            <strong data-i18n="site_footer_thanks">Thanks to</strong>
+            <a href="https://sunrisesunset.io" data-i18n="site_footer_sun">SunriseSunset.io, sun times</a>
+            <a href="https://fonts.google.com/icons" data-i18n="site_footer_icons">Material Symbols, icons</a>
+        </div>
+    </div>
+    <div class="site-wrap site-legal">
+        <span data-i18n-year="site_footer_license">MIT License, Gaëtan Vanden Bergh (MrSweeter)</span>
+        <span data-i18n="site_footer_trademark">Odoo is a trademark of Odoo S.A.</span>
+    </div>
+    <div class="site-legal-phone">
+        <p data-i18n="site_footer_thanksPhone">Thanks to SunriseSunset.io and Material Symbols</p>
+        <p><span data-i18n="site_footer_licensePhone">MIT License</span>. <span data-i18n="site_footer_trademark">Odoo is a trademark of Odoo S.A.</span></p>
+    </div>
+</footer>
     </body>
 </html>
