@@ -28,6 +28,11 @@ export function getESMOutput(file) {
     return { file: file, format: 'esm', inlineDynamicImports: true };
 }
 
+// iife: classic scripts of the website, their top-level names must not reach the page nor each other
+export function getScriptOutput(file) {
+    return { file: file, format: 'iife', inlineDynamicImports: true };
+}
+
 export function getOptionPages(bundleOutput, pages, plugins) {
     return pages.map((page) => {
         return {
@@ -99,10 +104,14 @@ export function getContentConfig(output, plugins) {
  * Popup bundle and assets.
  * @param {string} output bundle folder
  * @param {object[]} plugins
+ * @param {(contents: Buffer) => string} [transformPage] changes made to popup/index.html (website)
  */
-export function getPopupConfig(output, plugins) {
+export function getPopupConfig(output, plugins, transformPage = undefined) {
     // The popup also links the options UI kit (options/css/ui), copied by the options config
-    const targets = [{ src: ['popup/index.html', 'popup/index.css'], dest: `${output}/popup` }];
+    const targets = [
+        { src: 'popup/index.html', dest: `${output}/popup`, transform: transformPage },
+        { src: 'popup/index.css', dest: `${output}/popup` },
+    ];
     return {
         input: 'popup/index.js',
         output: getESMOutput(`${output}/popup/index.js`),

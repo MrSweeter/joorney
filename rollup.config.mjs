@@ -8,8 +8,10 @@ import {
     getESMOutput,
     getOptionPages,
     getPopupConfig,
+    getScriptOutput,
     placeholder,
 } from './scripts/rollup/common.mjs';
+import { websitePopupPage } from './scripts/rollup/website.mjs';
 
 const defaultPlugins = getDefaultPlugins();
 // Only for configs copying options assets (watch mode)
@@ -94,11 +96,19 @@ export default () => {
                 terser(),
                 copy({
                     targets: [
-                        {
-                            src: ['gh-page/public/*'],
-                            dest: `${publicOutput}`,
-                        },
+                        { src: 'gh-page/public/*', dest: publicOutput },
+                        // The extension's own look: same folders as in the bundle, so the popup page finds them too
                         { src: 'assets/icons/*.{css,woff2}', dest: `${publicOutput}/assets/icons` },
+                        { src: 'options/css/ui/*.css', dest: `${publicOutput}/options/css/ui` },
+                        ...['home', 'features', 'feature', 'version'].map((page) => ({
+                            src: `options/css/${page}/*.css`,
+                            dest: `${publicOutput}/options/css/${page}`,
+                        })),
+                        {
+                            src: ['images/icon_128*', 'images/odoo_homepage_light.webp'],
+                            dest: `${publicOutput}/images`,
+                        },
+                        { src: 'images/loading', dest: `${publicOutput}/images` },
                     ],
                 }),
                 watchAssets({ assets: ['gh-page/**/*.css', 'gh-page/**/*.html'] }),
@@ -107,6 +117,12 @@ export default () => {
         {
             input: 'gh-page/feature.js',
             output: getESMOutput(`${publicOutput}/feature.js`),
+            plugins: [...defaultPlugins, terser()],
+        },
+        getPopupConfig(publicOutput, [...defaultPlugins, terser()], websitePopupPage),
+        {
+            input: 'gh-page/demo.js',
+            output: getScriptOutput(`${publicOutput}/popup/demo.js`),
             plugins: [...defaultPlugins, terser()],
         },
     ]);
