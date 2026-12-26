@@ -80,6 +80,10 @@ class ConfettiCannon {
 
         this.loadCanvas(prop(options, 'zIndex', Number));
 
+        // Not in canvas-confetti, which adds a resize listener per call: only the one of the call that starts the
+        // animation is used, and removed when it ends
+        if (this.animationObj) return this.fireLocal(options);
+
         const size = {
             width: this.canvas.width,
             height: this.canvas.height,
