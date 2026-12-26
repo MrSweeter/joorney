@@ -160,6 +160,9 @@ class ConfettiCannon {
                     scalar: scalar,
                     flat: flat,
                     alpha: alpha,
+                    sway: options.sway,
+                    spin: options.spin,
+                    wind: options.wind,
                 })
             );
         }
@@ -307,7 +310,8 @@ class Fetti {
             0.6,
             scalar,
             opts.flat,
-            opts.alpha
+            opts.alpha,
+            { sway: opts.sway, spin: opts.spin, wind: opts.wind }
         );
     }
 
@@ -334,7 +338,8 @@ class Fetti {
         ovalScalar,
         scalar,
         flat,
-        alpha
+        alpha,
+        motion
     ) {
         this.x = x;
         this.y = y;
@@ -359,6 +364,25 @@ class Fetti {
         this.scalar = scalar;
         this.flat = flat;
         this.alpha = alpha;
+
+        // Not in canvas-confetti. Without these options the particle moves as in the original library
+        // sway: { amplitude (px), period (frames), tilt (radians) }, spin: radians per frame, wind: () => px per frame
+        this.sway = motion.sway;
+        this.spin = motion.spin ?? 0;
+        this.wind = motion.wind;
+        this.swayPhase = Math.random() * 2 * Math.PI;
+        this.rotation = this.spin ? Math.random() * 2 * Math.PI : 0;
+        this.swing = 0;
+    }
+
+    updateMotion() {
+        if (this.wind) this.x += this.wind();
+        this.rotation += this.spin;
+        if (!this.sway) return;
+        const step = (2 * Math.PI) / this.sway.period;
+        this.swayPhase += step;
+        this.x += Math.cos(this.swayPhase) * this.sway.amplitude * step;
+        this.swing = Math.cos(this.swayPhase) * (this.sway.tilt ?? 0);
     }
 
     ellipse(context, x, y, radiusX, radiusY, rotation, startAngle, endAngle, antiClockwise) {
@@ -371,7 +395,7 @@ class Fetti {
     }
 
     updateFettiBitmap(context, x1, x2, y1, y2, alpha) {
-        const rotation = (Math.PI / 10) * this.wobble;
+        const rotation = (Math.PI / 10) * this.wobble + this.rotation + this.swing;
         const scaleX = Math.abs(x2 - x1) * 0.1;
         const scaleY = Math.abs(y2 - y1) * 0.1;
         const width = this.shape.bitmap.width * this.scalar;
@@ -447,6 +471,7 @@ class Fetti {
         this.x += Math.cos(this.angle2D) * this.velocity + this.drift;
         this.y += Math.sin(this.angle2D) * this.velocity + this.gravity;
         this.velocity *= this.decay;
+        this.updateMotion();
 
         if (this.flat) {
             this.wobble = 0;
@@ -479,7 +504,11 @@ class Fetti {
             alpha = progress;
         } else if (this.alpha.double) {
             alpha = progress < 0.5 ? progress / 0.5 : progress > 0.5 ? 1 - (progress / 0.5 - 1) : 1;
+        } else if (this.alpha.fade) {
+            // Part of the life spent fading in, and as much fading out
+            alpha = Math.min(1, progress / this.alpha.fade, (1 - progress) / this.alpha.fade);
         }
+        if (this.alpha.pulse) alpha *= 0.35 + 0.65 * Math.sin((this.tick / this.alpha.pulse) * Math.PI) ** 2;
         if (this.alpha.max) {
             alpha *= this.alpha.max;
         }
@@ -681,6 +710,37 @@ export function shapeFromText(textData, flips = { vertical: false, horizontal: f
     };
 }
 
+/**
+ * Shape of several colours, drawn once: a 'path' shape has a single colour and is parsed again on every frame.
+ * @param {{path: string, fill: string, alpha?: number, rotate?: number}[]} layers - bottom first, rotate in degrees
+ * around the center
+ * @param {number} box - side of the square the paths are drawn in, their size in pixels at scalar 1
+ */
+export function shapeFromPaths(layers, box) {
+    // Also keeps the corners of a rotated shape: updateFettiBitmap paints a square of the bitmap's size, not rotated
+    const resolution = 2;
+    const canvas = new OffscreenCanvas(box * resolution, box * resolution);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(resolution, resolution);
+
+    for (const { path, fill, alpha = 1, rotate = 0 } of layers) {
+        ctx.save();
+        ctx.translate(box / 2, box / 2);
+        ctx.rotate((rotate * Math.PI) / 180);
+        ctx.translate(-box / 2, -box / 2);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        ctx.fill(new Path2D(path));
+        ctx.restore();
+    }
+
+    return {
+        type: 'bitmap',
+        bitmap: canvas.transferToImageBitmap(),
+        matrix: [1 / resolution, 0, 0, 1 / resolution, -box / 2, -box / 2],
+    };
+}
+
 // note: you CAN only use a path for confetti.shapeFrompath(), but for
 // performance reasons it is best to use it once in development and save
 // the result to avoid the performance penalty at runtime
@@ -740,6 +800,6 @@ export function shapeFromPath(pathData) {
 
 //#endregion
 
-function randomInRange(min, max) {
+export function randomInRange(min, max) {
     return Math.random() * (max - min) + min;
 }
