@@ -1,3 +1,24 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PARTIALS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'gh-page', 'partials');
+const HOME_PAGE = 'index.html';
+
+/**
+ * A page of the website (gh-page/public): '<!-- include: nav -->' takes gh-page/partials/nav.html.
+ * '%HOME%' is what a link to a section of the home page starts with: nothing on the home page itself, so its query
+ * (?style=odoo of the published links) does not make the browser load it again.
+ */
+export function websitePage(contents, filename) {
+    return contents
+        .toString()
+        .replaceAll(/<!-- include: (\w+) -->/g, (_match, name) =>
+            fs.readFileSync(path.join(PARTIALS_DIR, `${name}.html`), 'utf8').trim()
+        )
+        .replaceAll('%HOME%', filename === HOME_PAGE ? '' : './');
+}
+
 const POPUP_CHANGES = [
     // The site is not at the root of its domain
     ['"/images/', '"../images/'],
