@@ -1,9 +1,10 @@
 import ContentFeature from '../../generic/content.js';
-import { isStillSamePage } from '../../utils/authorize.js';
 import Confetti from '../../utils/confetti.js';
 import configuration from './configuration.js';
 
 let starsConfetti;
+const hoveredPriorities = new WeakMap();
+
 export default class StarringPriorityEffectContentFeature extends ContentFeature {
     constructor() {
         super(configuration);
@@ -17,73 +18,53 @@ export default class StarringPriorityEffectContentFeature extends ContentFeature
             shapes: ['star'],
             colors: ['FFE400', 'FFBD00', 'E89400', 'FFCA6C', 'FDFFB8'],
         };
-        this.generateStars = this.generateStars.bind(this);
-        this.addStarsGenerator = this.addStarsGenerator.bind(this);
+        this.onMouseOver = this.onMouseOver.bind(this);
+        this.onClick = this.onClick.bind(this);
+
+        document.addEventListener('mouseover', this.onMouseOver, true);
     }
 
-    async loadFeature(url) {
-        this.preloadFeature();
-        if (!(await isStillSamePage(2500, url))) return;
-
-        for (const el of document.querySelectorAll('.o_priority')) {
-            this.updateWidgetFeature(el, 0, true);
-        }
-    }
-
-    updateWidgetFeature(widgetElement, newPriority, initialization = false) {
-        const stars = widgetElement.querySelectorAll('.o_priority_star');
-        if (stars.length === 0) return;
-
-        let priority = 0;
-        let checked = false;
-        for (const [i, el] of stars.entries()) {
-            const starPriority = Number.parseInt(el.dataset.joorneyPriorityValue ?? 10, 10);
-            checked = starPriority <= newPriority;
-
-            if (initialization) {
-                el.dataset.joorneyPriorityValue = i + 1;
-                checked = el.classList.contains('fa-star');
-            }
-            if (checked) priority = i + 1;
-
-            el.dataset.joorneyChecked = checked;
-
-            el.removeEventListener('click', this.addStarsGenerator);
-            el.removeEventListener('click', this.generateStars);
-
-            if (checked) el.addEventListener('click', this.addStarsGenerator);
-            else el.addEventListener('click', this.generateStars);
-        }
-
-        widgetElement.dataset.joorneyPriorityValue = priority;
-    }
-
-    preloadFeature() {
-        const exist = Array.from(document.querySelectorAll('.o_priority .o_priority_star'));
-        for (const el of exist) {
-            el.removeEventListener('click', this.addStarsGenerator);
-            el.removeEventListener('click', this.generateStars);
-        }
+    async loadFeature(_url) {
+        document.addEventListener('click', this.onClick, true);
     }
 
     unload() {
         super.unload();
-        // Listeners are bound per instance: the next instance can't remove them
-        this.preloadFeature();
+        document.removeEventListener('mouseover', this.onMouseOver, true);
+        document.removeEventListener('click', this.onClick, true);
     }
 
-    addStarsGenerator(event) {
+    // Odoo fills the stars up to the hovered one: the priority of the record is only readable before that
+    onMouseOver(event) {
         if (this.unloadIfOrphaned()) return;
-        const element = event.target;
-        const parent = element.closest('.o_priority');
-        const currentPriority = Number.parseInt(parent.dataset.joorneyPriorityValue ?? 0, 10);
-        const priority = Number.parseInt(element.dataset.joorneyPriorityValue ?? 0, 10);
-        this.updateWidgetFeature(parent, priority === currentPriority ? 0 : priority);
+        const widget = event.target.closest?.('.o_priority');
+        if (!widget || widget.contains(event.relatedTarget)) return;
+        hoveredPriorities.set(widget, this.readPriority(widget));
     }
 
-    generateStars(event) {
+    readPriority(widget) {
+        // [ODOO] 20.0+ oi-filled instead of fa-star
+        return widget.querySelectorAll('.o_priority_star:is(.fa-star, .oi-filled)').length;
+    }
+
+    onClick(event) {
         if (this.unloadIfOrphaned()) return;
-        const element = event.target;
+        // Read-only stars are <span>
+        const star = event.target.closest?.('.o_priority_star:not(span)');
+        const widget = star?.closest('.o_priority');
+        if (!widget) return;
+
+        const clicked = Array.from(widget.querySelectorAll('.o_priority_star')).indexOf(star) + 1;
+        // Not hovered with a keyboard click
+        const isHovered = widget.matches(':hover');
+        const current = isHovered ? hoveredPriorities.get(widget) : this.readPriority(widget);
+        // As Odoo does: a click on the current priority removes it
+        hoveredPriorities.set(widget, clicked === current ? 0 : clicked);
+
+        if (clicked > current) this.generateStars(star);
+    }
+
+    generateStars(element) {
         const rect = element.getBoundingClientRect();
         const sizeX = rect.right - rect.left;
         const sizeY = rect.bottom - rect.top;
@@ -94,11 +75,6 @@ export default class StarringPriorityEffectContentFeature extends ContentFeature
         setTimeout(() => this.shoot(x, y), 0);
         setTimeout(() => this.shoot(x, y), 100);
         setTimeout(() => this.shoot(x, y), 200);
-
-        this.updateWidgetFeature(
-            element.closest('.o_priority'),
-            Number.parseInt(element.dataset.joorneyPriorityValue, 10)
-        );
     }
 
     async shoot(x, y) {
