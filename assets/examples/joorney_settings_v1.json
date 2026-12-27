@@ -2,6 +2,7 @@
     "adminDebugLoginRunbotEnabled": true,
     "ambientEnabled": true,
     "ambientHemisphere": "north",
+    "ambientSnow": "globe",
     "ambientStatus": {
         "aprilfool-yly": false
     },

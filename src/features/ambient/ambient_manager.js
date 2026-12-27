@@ -84,6 +84,13 @@ export default class AmbientManager {
         return ambients.season.ambients.find((a) => a.months[hemisphere]?.includes(month));
     }
 
+    async isWinter(date) {
+        const { ambientHemisphere } = await StorageSync.get({
+            ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
+        });
+        return this.getSeasonAmbientForDate(date, ambientHemisphere)?.id === 'winter-ssn';
+    }
+
     async getWeatherAmbientForDate(_date) {
         return undefined;
     }

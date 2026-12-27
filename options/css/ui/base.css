@@ -470,7 +470,8 @@
     color: var(--joorney-text-soft);
 }
 
-/* Drawings to choose from: <button role="radio"><svg><b>name</b><small>help</small></button> */
+/* Drawings to choose from: <button role="radio"><svg><b>name</b><small>help</small></button>, with a
+   .joorney-tiles-art in place of the svg for a drawing in HTML */
 .joorney-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -489,7 +490,7 @@
     border: 0;
 }
 
-.joorney-tiles [role="radio"] svg {
+.joorney-tiles [role="radio"] > :is(svg, .joorney-tiles-art) {
     display: block;
     width: 100%;
     margin-bottom: 8px;
@@ -497,7 +498,7 @@
     border-radius: 4px;
 }
 
-.joorney-tiles [aria-checked="true"] svg {
+.joorney-tiles [aria-checked="true"] > :is(svg, .joorney-tiles-art) {
     outline: 2px solid var(--joorney-navy);
     outline-offset: 2px;
 }
@@ -507,7 +508,7 @@
     outline: none;
 }
 
-.joorney-tiles [role="radio"]:focus-visible svg {
+.joorney-tiles [role="radio"]:focus-visible > :is(svg, .joorney-tiles-art) {
     outline: 2px solid var(--joorney-focus);
     outline-offset: 2px;
 }

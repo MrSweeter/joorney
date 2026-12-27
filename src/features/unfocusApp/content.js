@@ -19,6 +19,8 @@ const UNFOCUS_STATE = Object.freeze({
 const FOCUS_OPACITY = 1;
 const UNFOCUS_OPACITY = 0.1;
 const STAR_ELEMENT_CLASS = 'joorney-focus-app';
+// Also used by src/features/ambient/tile_snow.js
+const UNFOCUS_CLASS = 'joorney-unfocused-app';
 // [ODOO] 20.0+ dropped Font Awesome: <i class="oi [oi-filled]" data-icon="star"/> instead of fa-star|fa-star-o
 const FOCUS_ICON = 'fa-star';
 const UNFOCUS_ICON = 'fa-star-o';
@@ -214,6 +216,7 @@ export default class UnfocusApp extends ContentFeature {
         const isUnfocus = state === UNFOCUS_STATE.UNFOCUS;
         if (starElement) setStarIcon(starElement, isUnfocus);
         element.style.opacity = isUnfocus ? UNFOCUS_OPACITY : FOCUS_OPACITY;
+        element.classList.toggle(UNFOCUS_CLASS, isUnfocus);
 
         const isSuperfocus = state === UNFOCUS_STATE.SUPER;
         const parent = element.parentElement.classList.contains('o_draggable') ? element.parentElement : element;
@@ -231,6 +234,7 @@ export default class UnfocusApp extends ContentFeature {
             if (exist)
                 for (const e of exist) {
                     e.parentElement.parentElement.style.opacity = FOCUS_OPACITY;
+                    e.parentElement.parentElement.classList.remove(UNFOCUS_CLASS);
                     e.parentElement.parentElement.parentElement.style.backgroundImage = null;
                     e.remove();
                 }

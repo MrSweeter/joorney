@@ -65,6 +65,41 @@
     font-size: 13px;
 }
 
+.joorney-fpage-set #joorney-ambient-snow-title {
+    margin-top: 0;
+}
+
+#joorney-ambient-list {
+    margin-top: 32px;
+}
+
+/* The home menu of Odoo, a bit smaller */
+.joorney-amb-apps {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    padding: 28px 0 20px;
+    overflow: hidden;
+    background: #f8f9fa;
+    border-radius: 3px;
+    zoom: 0.8;
+}
+
+.joorney-amb-apps .o_app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.joorney-amb-apps img {
+    width: 70px;
+    height: 70px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
 /* Full viewport while an ambient plays, like on Odoo; same layer as the info modal (above the navbar) */
 .joorney-amb-stage {
     position: fixed;
