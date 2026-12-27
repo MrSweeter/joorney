@@ -19,6 +19,7 @@ export default {
         ambientWhitelistMode: false,
         ambientStatus: {},
         ambientHemisphere: 'north', // 'north', 'south': months of the seasons
+        ambientSnow: 'globe', // 'globe', 'cap', 'frost'
     },
     supported_version: ['17+'],
 };

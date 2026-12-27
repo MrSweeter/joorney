@@ -613,6 +613,23 @@ export const ACTIONS = [
             await expect(() => !yearly.hidden, 'the group opened before stays open');
         },
     },
+    {
+        name: 'feature-ambient-snow',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, press, expect, expectStored }) => {
+            const isChosen = (design) =>
+                document.querySelector(`#joorney-ambient-snow [data-value="${design}"]`).ariaChecked === 'true';
+            await expect(() => isChosen('globe'), 'the snow globe is the default');
+            await click('#joorney-ambient-snow [data-value="cap"]');
+            await expectStored('ambientSnow', 'cap');
+            await press('#joorney-ambient-snow [data-value="cap"]', 'ArrowRight');
+            await expectStored('ambientSnow', 'frost');
+            await click('[data-ambient-category-id="season"] .ambient-category-none-toggle');
+            await expectStored('ambientStatus', (status) => status?.['winter-ssn'] === false);
+            await expect(() => isChosen('frost'), 'the snow does not follow the switches of the seasons');
+        },
+    },
     // Versions
     {
         name: 'version-switch-off-and-on',

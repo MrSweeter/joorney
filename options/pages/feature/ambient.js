@@ -3,6 +3,7 @@ import { ambients, estimateAmbientDuration } from '../../../src/features/ambient
 import AmbientLoader from '../../../src/features/ambient/ambient_loader.js';
 import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import configuration from '../../../src/features/ambient/configuration.js';
+import { tileSnowCSS } from '../../../src/features/ambient/tile_snow.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { createTitleFromJSON, StorageSync } from '../../../src/utils/browser.js';
 import Confetti from '../../../src/utils/confetti.js';
@@ -10,6 +11,7 @@ import { getLocaleTag, t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
 import { setCancellableTimeout } from '../../../src/utils/timeout.js';
 import { toLocaleDateStringFormatted, toLocaleDateTimeStringFormatted } from '../../../src/utils/util.js';
+import { bindChoices, setChoice } from '../../src/ui/choices.js';
 import { enqueue } from '../../src/ui/state.js';
 
 let ambientConfetti;
@@ -20,6 +22,7 @@ const ambientsData = {};
 
 export function ambientSettingsHTML() {
     return `
+        ${tileSnowHTML()}
         <div id="joorney-ambient-list"></div>
         <!-- Ambients play full page on Odoo: the preview covers the viewport while one plays -->
         <div class="joorney-amb-stage" id="joorney-ambient-stage" role="dialog" aria-modal="true" aria-labelledby="joorney-playing-ambient-info" hidden>
@@ -56,6 +59,7 @@ export async function loadAmbientSettings() {
     document.getElementById('joorney-ambient-stop').onclick = () => playTimeout?.trigger();
 
     await loadAmbientList();
+    await loadTileSnow();
 }
 
 export function unloadAmbientSettings() {
@@ -115,6 +119,38 @@ function hemisphereHTML(current) {
             <select class="joorney-input" id="joorney-ambient-hemisphere" aria-describedby="joorney-ambient-hemisphere-help">${options.join('')}</select>
         </div>
     `;
+}
+
+const TILE_SNOWS = [
+    { id: 'globe', labelKey: 'optionsAmbient_snowGlobe' },
+    { id: 'cap', labelKey: 'optionsAmbient_snowCap' },
+    { id: 'frost', labelKey: 'optionsAmbient_snowFrost' },
+];
+
+// The app icons have the structure of the Odoo home menu: the snow on them is the real one
+function tileSnowHTML() {
+    const app = '<span class="o_draggable"><span class="o_app"><img src="/images/icon_128.png" alt=""></span></span>';
+    const tiles = TILE_SNOWS.map(
+        ({ id, labelKey }) => `
+            <button type="button" role="radio" data-value="${id}" aria-checked="false" tabindex="-1">
+                <span class="joorney-tiles-art" aria-hidden="true"><span class="joorney-amb-apps">${app.repeat(3)}</span></span>
+                <b>${escapeHTML(t(labelKey))}</b>
+            </button>`
+    );
+    const style = TILE_SNOWS.map(({ id }) => tileSnowCSS(id, `#joorney-ambient-snow [data-value="${id}"]`)).join('\n');
+    return `
+        <style>${style}</style>
+        <h3 class="joorney-panel-subtitle" id="joorney-ambient-snow-title">${escapeHTML(t('optionsAmbient_snow'))}</h3>
+        <p class="joorney-help">${escapeHTML(t('optionsAmbient_snowHelp'))}</p>
+        <div class="joorney-tiles" id="joorney-ambient-snow" role="radiogroup" aria-labelledby="joorney-ambient-snow-title">${tiles.join('')}</div>
+    `;
+}
+
+async function loadTileSnow() {
+    const group = document.getElementById('joorney-ambient-snow');
+    const { ambientSnow } = await StorageSync.get({ ambientSnow: configuration.defaultSettings.ambientSnow });
+    setChoice(group, ambientSnow);
+    bindChoices(group, (value) => enqueue(() => StorageSync.set({ ambientSnow: value })));
 }
 
 // A long group starts folded: its line still says how many of its effects are on

@@ -1,19 +1,24 @@
 import ContentFeature from '../../generic/content.js';
 import { ensureJoorneyStyle } from '../../html_generator.js';
 import { isStillSameWebsite } from '../../utils/authorize.js';
+import { StorageSync } from '../../utils/browser.js';
 import Confetti from '../../utils/confetti.js';
 import AmbientLoader from './ambient_loader.js';
 import AmbientManager from './ambient_manager.js';
 import configuration from './configuration.js';
+import { tileSnowCSS } from './tile_snow.js';
 
 export default class AmbientContentFeature extends ContentFeature {
     constructor() {
         super(configuration);
         this.manager = new AmbientManager();
         this.layer = undefined;
+        this.snowStyle = undefined;
     }
 
     async loadFeature(url) {
+        await this.addTileSnow();
+
         if (!(await isStillSameWebsite(2000, url))) return;
         if (!this.isOdooHome()) return;
 
@@ -23,6 +28,23 @@ export default class AmbientContentFeature extends ContentFeature {
         if (ambientData.behindIcons) this.createLayer();
         const loader = new AmbientLoader(new Confetti(this.layer));
         loader.load(ambientData);
+    }
+
+    // On any page: the home menu may be opened later, without a page load
+    async addTileSnow() {
+        if (!(await this.manager.isWinter(new Date()))) return;
+        const { ambientSnow } = await StorageSync.get({ ambientSnow: this.defaultSettings.ambientSnow });
+        if (this._unloaded) return;
+
+        const version = Number.parseFloat(this.versionInfo.version);
+        this.snowStyle = document.createElement('style');
+        this.snowStyle.textContent = tileSnowCSS(ambientSnow, '.o_home_menu:not(.o_ios_app)', {
+            // [ODOO] 20.0+
+            radius: version >= 20 ? 8 : 6,
+            // [ODOO] < 19.0 no CSS variable for it
+            liftOnHover: version < 19,
+        });
+        document.head.appendChild(this.snowStyle);
     }
 
     isOdooHome() {
@@ -55,5 +77,7 @@ export default class AmbientContentFeature extends ContentFeature {
         super.unload();
         this.layer?.remove();
         this.layer = undefined;
+        this.snowStyle?.remove();
+        this.snowStyle = undefined;
     }
 }
