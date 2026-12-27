@@ -240,7 +240,7 @@
         "message": "Ajoute des effets de particules (neige, citrouilles, feux d'artifice) pour rendre Odoo plus vivant."
     },
     "feature_ambient_details": {
-        "message": "Donnez vie au menu principal d'Odoo avec des effets de particules pour les événements et jours spéciaux : neige en hiver, citrouilles volantes pour Halloween, feux d'artifice pour le Nouvel An. Les effets peuvent avoir un impact sur les performances, chaque événement ou effet peut donc être désactivé dans les options. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options."
+        "message": "Donnez vie au menu principal d'Odoo avec des effets de particules pour les événements et jours spéciaux : neige en hiver, citrouilles volantes pour Halloween, feux d'artifice pour le Nouvel An. Les effets peuvent avoir un impact sur les performances, chaque événement ou effet peut donc être désactivé dans les options. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options. En hiver, la neige recouvre les icônes des applications : choisissez son style dans les options."
     },
     "feature_starringPriorityEffect_description": {
         "message": "Déclenche un effet de particules en étoiles lorsque vous priorisez un enregistrement."
@@ -2420,6 +2420,21 @@
     },
     "optionsAmbient_hemisphereSouth": {
         "message": "Hémisphère sud"
+    },
+    "optionsAmbient_snow": {
+        "message": "Neige sur les icônes des applications"
+    },
+    "optionsAmbient_snowHelp": {
+        "message": "Elle apparaît sur le menu principal d'Odoo pendant tout l'hiver, même si l'effet Hiver est désactivé."
+    },
+    "optionsAmbient_snowGlobe": {
+        "message": "Boule à neige"
+    },
+    "optionsAmbient_snowCap": {
+        "message": "Couche de neige"
+    },
+    "optionsAmbient_snowFrost": {
+        "message": "Givre"
     },
     "optionsAmbient_preview": {
         "message": "Aperçu"

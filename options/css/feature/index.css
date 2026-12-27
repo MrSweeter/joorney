@@ -1023,6 +1023,44 @@ src/features/unfocusApp/content.js does it (contain, center top) */
     padding: 5px 13px;
 }
 
+.joorney-amb-snowtitle {
+    margin: 20px 0 2px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.joorney-amb-snowhelp {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-amb-snows .joorney-feature-opt {
+    flex: 0 1 auto;
+    gap: 8px;
+}
+
+.joorney-amb-snowtiles {
+    display: flex;
+    gap: 18px;
+    padding: 16px 6px 4px;
+}
+
+.joorney-amb-snowtiles .o_app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.joorney-amb-snowtiles img {
+    width: 70px;
+    height: 70px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
 .joorney-amb-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

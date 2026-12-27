@@ -3,6 +3,7 @@ import { ambients, estimateAmbientDuration } from '../../../src/features/ambient
 import AmbientLoader from '../../../src/features/ambient/ambient_loader.js';
 import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import configuration from '../../../src/features/ambient/configuration.js';
+import { tileSnowCSS } from '../../../src/features/ambient/tile_snow.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { createTitleFromJSON, StorageSync } from '../../../src/utils/browser.js';
 import Confetti from '../../../src/utils/confetti.js';
@@ -110,12 +111,36 @@ function hemisphereHTML(current) {
     return `<div class="joorney-feature-opts joorney-amb-hemispheres" role="group" aria-label="${escapeHTML(t('optionsAmbient_hemisphere'))}">${buttons.join('')}</div>`;
 }
 
+const TILE_SNOWS = [
+    { id: 'globe', labelKey: 'optionsAmbient_snowGlobe' },
+    { id: 'cap', labelKey: 'optionsAmbient_snowCap' },
+    { id: 'frost', labelKey: 'optionsAmbient_snowFrost' },
+];
+
+function tileSnowHTML(current) {
+    const tile = '<span class="o_draggable"><span class="o_app"><img src="/images/icon_128.png" alt=""></span></span>';
+    const buttons = TILE_SNOWS.map(
+        ({ id, labelKey }) => `
+            <button type="button" class="joorney-feature-opt${id === current ? ' is-selected' : ''}" data-snow="${id}" aria-pressed="${id === current}">
+                <span class="joorney-amb-snowtiles" aria-hidden="true">${tile.repeat(3)}</span>
+                <b>${escapeHTML(t(labelKey))}</b>
+            </button>`
+    );
+    const style = TILE_SNOWS.map(({ id }) => tileSnowCSS(id, `[data-snow="${id}"]`)).join('\n');
+    return `
+        <style>${style}</style>
+        <h4 class="joorney-amb-snowtitle" id="joorney-ambient-snow-title">${escapeHTML(t('optionsAmbient_snow'))}</h4>
+        <p class="joorney-amb-snowhelp">${escapeHTML(t('optionsAmbient_snowHelp'))}</p>
+        <div class="joorney-feature-opts joorney-amb-snows" role="group" aria-labelledby="joorney-ambient-snow-title">${buttons.join('')}</div>`;
+}
+
 async function loadAmbientList() {
     const container = document.getElementById('joorney-ambient-list');
     const ambient_dates = await getAmbientDates();
     const todayAmbient = await ambientManager.getAmbientForDate(new Date());
-    const { ambientHemisphere, ambientStatus } = await StorageSync.get({
+    const { ambientHemisphere, ambientSnow, ambientStatus } = await StorageSync.get({
         ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
+        ambientSnow: configuration.defaultSettings.ambientSnow,
         ambientStatus: {},
     });
     const locale = getLocaleTag();
@@ -183,6 +208,7 @@ async function loadAmbientList() {
                 </div>
                 ${id === 'season' ? hemisphereHTML(ambientHemisphere) : ''}
                 <div class="joorney-amb-grid">${tiles.join('')}</div>
+                ${id === 'season' ? tileSnowHTML(ambientSnow) : ''}
             </section>
             `)
         );
@@ -199,6 +225,9 @@ async function loadAmbientList() {
     }
     for (const el of container.querySelectorAll('[data-hemisphere]')) {
         el.onclick = () => onSwitchHemisphere(el.dataset.hemisphere);
+    }
+    for (const el of container.querySelectorAll('[data-snow]')) {
+        el.onclick = () => onSwitchSnow(el.dataset.snow);
     }
 
     updateAmbientState(ambientStatus);
@@ -239,6 +268,17 @@ async function onSwitchHemisphere(ambientHemisphere) {
         await loadAmbientList();
     });
     document.querySelector(`[data-hemisphere="${ambientHemisphere}"]`)?.focus();
+}
+
+async function onSwitchSnow(ambientSnow) {
+    await enqueue(async () => {
+        await StorageSync.set({ ambientSnow });
+        for (const el of document.querySelectorAll('#joorney-ambient-list [data-snow]')) {
+            const selected = el.dataset.snow === ambientSnow;
+            el.classList.toggle('is-selected', selected);
+            el.setAttribute('aria-pressed', selected);
+        }
+    });
 }
 
 async function setAll(enable) {

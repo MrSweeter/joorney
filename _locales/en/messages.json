@@ -308,7 +308,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_ambient_details": {
-        "message": "Bring your Odoo main menu to life with particle effects for special events and days: falling snow in winter, flying pumpkins for Halloween, fireworks on New Year's Eve. Effects can have an impact on performance, so each event or effect can be turned off in the options. Seasons play behind the app icons and are off until you turn them on there.",
+        "message": "Bring your Odoo main menu to life with particle effects for special events and days: falling snow in winter, flying pumpkins for Halloween, fireworks on New Year's Eve. Effects can have an impact on performance, so each event or effect can be turned off in the options. Seasons play behind the app icons and are off until you turn them on there. In winter, snow covers the app icons: choose its design in the options.",
         "description": "Feature details, a few sentences (options)"
     },
     "feature_starringPriorityEffect_description": {
@@ -3040,6 +3040,26 @@
     "optionsAmbient_hemisphereSouth": {
         "message": "Southern hemisphere",
         "description": "Ambient options page: button of the hemisphere choice"
+    },
+    "optionsAmbient_snow": {
+        "message": "Snow on the app icons",
+        "description": "Ambient options page, Seasons: title of the choice between the designs of the snow on the app icons"
+    },
+    "optionsAmbient_snowHelp": {
+        "message": "It shows on your Odoo home menu during the whole winter, even when the Winter effect is off.",
+        "description": "Ambient options page, Seasons: help under the title 'Snow on the app icons'. Winter is the name of an effect (ambient_winter)"
+    },
+    "optionsAmbient_snowGlobe": {
+        "message": "Snow globe",
+        "description": "Ambient options page: design of the snow on the app icons, snow falling inside the icon"
+    },
+    "optionsAmbient_snowCap": {
+        "message": "Snow cap",
+        "description": "Ambient options page: design of the snow on the app icons, snow lying on top of the icon"
+    },
+    "optionsAmbient_snowFrost": {
+        "message": "Frost",
+        "description": "Ambient options page: design of the snow on the app icons, ice in the corners"
     },
     "optionsAmbient_preview": {
         "message": "Preview",
