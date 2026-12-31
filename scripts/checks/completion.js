@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import configuration from '../../src/features/advancedCodeEditor/configuration.js';
 import { CONTEXT, getCompletionContext } from '../../src/features/advancedCodeEditor/page/context.js';
 import { getVariables } from '../../src/features/advancedCodeEditor/page/odoo_names.js';
+import { getPythonSnippets, getXMLSnippets, toPreview } from '../../src/features/advancedCodeEditor/page/snippets.js';
 import { getXMLContext } from '../../src/features/advancedCodeEditor/page/xml_context.js';
 import {
     getAllViewAttributes,
@@ -486,6 +487,44 @@ for (const [version, hasBinaryBytes, hasDialogSize] of VERSIONS) {
 }
 assert.ok(getViewValues('form', 'dialog_size').includes('md'), 'values of dialog_size');
 
+// Line before the cursor: snippets offered (+) and not offered (-)
+const PYTHON_SNIPPETS = {
+    '': '+err +search',
+    '    no': '+notif +ref',
+    'partners = se': '+search -notif -err',
+    'if ref': '+ref -forrec',
+};
+for (const [line, expected] of Object.entries(PYTHON_SNIPPETS)) checkSnippets(getPythonSnippets(line), expected, line);
+checkSnippets(getPythonSnippets('', true), '+search -err -notif', 'expression');
+
+const XML_SNIPPETS = {
+    '<|': '+xpath-after +field-invisible',
+    '<data><|': '+xpath-after',
+    '<form><|': '+group-2 +button-object +field-list -page -filter -xpath-after',
+    '<form><notebook><|': '+page',
+    '<list><|': '+field-invisible +button-object -group-2 -field-list',
+    '<search><|': '+filter +filter-group -button-object',
+    // An inherited view does not say what is around
+    '<xpath expr="//notebook" position="inside"><|': '+page +filter +group-2 -xpath-after',
+    '<field name="a" position="after"><|': '+field-invisible +button-stat -xpath-after',
+    '<xpath expr="//sheet" position="inside"><group><|': '+group-2 +field-invisible -page',
+};
+for (const [marked, expected] of Object.entries(XML_SNIPPETS)) {
+    const offset = marked.indexOf('|');
+    const { parents } = getXMLContext(marked.replace('|', ''), offset);
+    checkSnippets(getXMLSnippets(parents), expected, marked);
+}
+
+function checkSnippets(snippets, expected, label) {
+    const names = snippets.map(({ name }) => name);
+    for (const [, sign, name] of expected.matchAll(/([+-])(\S+)/g)) {
+        assert.equal(names.includes(name), sign === '+', `snippet ${name} after '${label}'`);
+    }
+    for (const { name, content } of snippets) {
+        assert.doesNotMatch(toPreview(content), /\$|undefined/, `preview of ${name}`);
+    }
+}
+
 const { web_accessible_resources: resources } = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 for (const { id, setting, files } of TOOLS) {
     assert.equal(configuration.defaultSettings[setting], true, `default setting of ${id}`);
@@ -504,6 +543,8 @@ const count = [
     Object.keys(XML_SCOPES),
     SUB_VIEW_TAGS,
     VERSIONS,
+    Object.keys(PYTHON_SNIPPETS),
+    Object.keys(XML_SNIPPETS),
     TOOLS,
 ].flat().length;
 console.info(`${count} completion cases checked`);

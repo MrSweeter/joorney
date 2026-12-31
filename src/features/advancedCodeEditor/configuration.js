@@ -21,6 +21,7 @@ export default {
         advancedCodeEditorAutoStart: false,
         // One per tool, see tools.js
         advancedCodeEditorSuggestions: true,
+        advancedCodeEditorSnippets: true,
         advancedCodeEditorTheme: 'odoo',
         // 0: the size of Odoo
         advancedCodeEditorFontSize: 0,

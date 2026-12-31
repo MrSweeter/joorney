@@ -532,7 +532,7 @@
         "message": "Mode Joorney. Ctrl+Espace pour les suggestions"
     },
     "advancedCodeEditor_lineTitle": {
-        "message": "Suggestions de code pendant la saisie, ou avec Ctrl+Espace. Cliquez à nouveau pour revenir à l'éditeur standard."
+        "message": "Suggestions et extraits de code, selon les options de Joorney. Cliquez à nouveau pour revenir à l'éditeur standard."
     },
     "advancedCodeEditor_loadError": {
         "message": "Impossible de charger $file$ dans la page",
@@ -3354,6 +3354,12 @@
     "optionsAdvancedCodeEditor_suggestionsHelp": {
         "message": "Champs, méthodes, balises et widgets pendant la saisie, ou avec Ctrl+Espace."
     },
+    "optionsAdvancedCodeEditor_snippets": {
+        "message": "Extraits de code Odoo"
+    },
+    "optionsAdvancedCodeEditor_snippetsHelp": {
+        "message": "Des mots courts qui deviennent un bloc de code à compléter : « notif » dans une action de serveur, « xpath-after » dans une vue. Tab passe au champ suivant."
+    },
     "optionsAdvancedCodeEditor_displayTitle": {
         "message": "Affichage"
     },
@@ -3382,9 +3388,9 @@
         "message": "L'as du code"
     },
     "feature_advancedCodeEditor_description": {
-        "message": "Suggestions pendant la saisie dans les éditeurs de code."
+        "message": "Suggestions et extraits dans les éditeurs de code."
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }

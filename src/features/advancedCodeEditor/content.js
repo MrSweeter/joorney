@@ -54,8 +54,8 @@ function loadPageScript(file) {
 
 function getModeLabel(state) {
     if (!state) return t('advancedCodeEditor_lineOff');
-    const hasSuggestions = state.tools.includes(TOOL.SUGGESTIONS);
-    return hasSuggestions ? t('advancedCodeEditor_lineOnSuggestions') : t('advancedCodeEditor_lineOn');
+    const hasPopup = state.tools.includes(TOOL.SUGGESTIONS) || state.tools.includes(TOOL.SNIPPETS);
+    return hasPopup ? t('advancedCodeEditor_lineOnSuggestions') : t('advancedCodeEditor_lineOn');
 }
 
 const getToggle = (line) => line.querySelector('.joorney-status-toggle');

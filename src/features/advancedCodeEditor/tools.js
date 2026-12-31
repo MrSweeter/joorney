@@ -4,6 +4,7 @@ const LANGUAGE_TOOLS = 'lib/ace/ext-language_tools.js';
 
 export const TOOL = {
     SUGGESTIONS: 'suggestions',
+    SNIPPETS: 'snippets',
 };
 
 /**
@@ -17,6 +18,14 @@ export const TOOLS = [
         icon: 'auto_awesome',
         labelKey: 'optionsAdvancedCodeEditor_suggestions',
         helpKey: 'optionsAdvancedCodeEditor_suggestionsHelp',
+    },
+    {
+        id: TOOL.SNIPPETS,
+        setting: 'advancedCodeEditorSnippets',
+        files: [LANGUAGE_TOOLS],
+        icon: 'code_blocks',
+        labelKey: 'optionsAdvancedCodeEditor_snippets',
+        helpKey: 'optionsAdvancedCodeEditor_snippetsHelp',
     },
 ];
 

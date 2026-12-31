@@ -14,7 +14,8 @@ export const getContextAt = (session, position) =>
 const getCodeField = (editor) =>
     editor.container.closest('.o_field_widget[name="code"], .o_field_widget[name="value"]');
 
-const isValueExpression = (editor) => getCodeField(editor)?.getAttribute('name') === 'value';
+// The expression of a server action updating a record: no statement there
+export const isValueExpression = (editor) => getCodeField(editor)?.getAttribute('name') === 'value';
 
 // The code of a server action, or the expression of one updating a record: "value" is a common name, the form tells it
 // apart. The Python code of another field (computed field, salary rule...) is run with other variables

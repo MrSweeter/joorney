@@ -1,4 +1,5 @@
 import { DATA } from '../events.js';
+import { TOOL } from '../tools.js';
 import { getExtension } from './ace_extensions.js';
 import { toCompletions, toFieldCompletions, toMethodCompletions } from './completions.js';
 import { CONTEXT } from './context.js';
@@ -6,6 +7,7 @@ import { COMMAND_MEMBERS, ENV_MEMBERS, getVariables, LOGGER_MEMBERS, MODEL_MEMBE
 import { requestData } from './page_data.js';
 import { getContextAt, isInText, isPython, isServerActionCode } from './python_editor.js';
 import { getPythonMembers } from './python_members.js';
+import { createSnippetCompleter } from './snippet_completer.js';
 import { createXMLCompleter, isXML } from './xml_completer.js';
 
 const getLanguageTools = () => getExtension('ace/ext/language_tools');
@@ -125,18 +127,21 @@ function closePopupOnTrigger({ command, args, editor }) {
 }
 
 /**
- * @param {{version: string}} settings
+ * @param {{version: string, tools: Set<string>}} settings
  * @returns {() => void} back to an editor without any popup
  */
-export function enableCompletion(editor, { version }) {
+export function enableCompletion(editor, { version, tools }) {
+    const suggestions = tools.has(TOOL.SUGGESTIONS)
+        ? [
+              createOdooCompleter(editor, version),
+              methodCompleter,
+              createXMLCompleter(editor, version),
+              keywordCompleter,
+              createWordCompleter(version),
+          ]
+        : [];
     // Before the options: they would give the editor the list shared by the whole page
-    editor.completers = [
-        createOdooCompleter(editor, version),
-        methodCompleter,
-        createXMLCompleter(editor, version),
-        keywordCompleter,
-        createWordCompleter(version),
-    ];
+    editor.completers = tools.has(TOOL.SNIPPETS) ? [...suggestions, createSnippetCompleter(editor)] : suggestions;
     // Same for the listener: Ace adds its own with the option, ours has to run first
     editor.commands.on('afterExec', closePopupOnTrigger);
     editor.setOptions({ enableBasicAutocompletion: true, enableLiveAutocompletion: true });

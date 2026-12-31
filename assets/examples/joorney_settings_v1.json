@@ -3,6 +3,7 @@
     "advancedCodeEditorAutoStart": false,
     "advancedCodeEditorEnabled": false,
     "advancedCodeEditorFontSize": 0,
+    "advancedCodeEditorSnippets": true,
     "advancedCodeEditorSuggestions": true,
     "advancedCodeEditorTheme": "odoo",
     "advancedCodeEditorWhitelistMode": false,

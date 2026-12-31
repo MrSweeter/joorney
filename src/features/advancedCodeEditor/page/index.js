@@ -23,7 +23,11 @@ const PARTS = [
         enable: (editor, { display }) => applyFontSize(editor, display.fontSize),
     },
     { read: ({ display }) => display.wrap, enable: applyWrap },
-    { read: ({ tools }) => tools.has(TOOL.SUGGESTIONS), enable: enableCompletion },
+    {
+        // One popup for both
+        read: ({ tools }) => [TOOL.SUGGESTIONS, TOOL.SNIPPETS].filter((id) => tools.has(id)).join(),
+        enable: enableCompletion,
+    },
 ];
 
 // Editor -> running parts, each with the settings it started with and how to undo it

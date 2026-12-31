@@ -20,6 +20,8 @@ export const isStudioView = (element) =>
 // A template (website page, report) is a view without a model
 export const isViewForm = (element) => Boolean(readModelLabel(element.closest('.o_form_renderer')));
 
+export const isViewEditor = (element) => isStudioView(element) || isViewForm(element);
+
 // Ace only says so on its input
 export const isReadOnly = (element) => Boolean(element.querySelector(':scope > .ace_text-input[readonly]'));
 
@@ -30,5 +32,5 @@ export const isReadOnly = (element) => Boolean(element.querySelector(':scope > .
 export function isSupportedEditor(element) {
     const { mode } = element.dataset;
     if (!mode) return false;
-    return !XML_MODES.includes(mode) || isStudioView(element) || isViewForm(element);
+    return !XML_MODES.includes(mode) || isViewEditor(element);
 }
