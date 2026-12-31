@@ -40,9 +40,13 @@
             "resources": [
                 "assets/icons/icons.css",
                 "assets/icons/joorney_icons.woff2",
+                "images/icon_128.svg",
+                "images/icon_128_grey.svg",
                 "images/loading/joorney.svg",
                 "images/superfocus/dark.svg",
-                "images/superfocus/light.svg"
+                "images/superfocus/light.svg",
+                "lib/ace/ext-language_tools.js",
+                "page/advanced_code_editor.js"
             ],
             "matches": ["http://*/*", "https://*/*"]
         }

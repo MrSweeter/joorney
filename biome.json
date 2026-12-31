@@ -48,6 +48,7 @@
             "!!**/bundle",
             "!**/node_modules",
             "!!**/docs",
+            "!lib/ace",
             "!**/*.md",
             "!**/*.yaml",
             "!**/*.svg",

@@ -1,5 +1,7 @@
 {
     "adminDebugLoginRunbotEnabled": true,
+    "advancedCodeEditorEnabled": false,
+    "advancedCodeEditorWhitelistMode": false,
     "ambientEnabled": true,
     "ambientHemisphere": "north",
     "ambientSnow": "globe",

@@ -669,6 +669,28 @@
             }
         }
     },
+    "advancedCodeEditor_lineOff": {
+        "message": "Standard editor. Switch to Joorney mode",
+        "description": "Line above Odoo's code editors in the standard mode, a click turns the tools of Joorney on"
+    },
+    "advancedCodeEditor_lineOnSuggestions": {
+        "message": "Joorney mode. Ctrl+Space for suggestions",
+        "description": "Same line in Joorney mode, a click goes back to the standard editor"
+    },
+    "advancedCodeEditor_lineTitle": {
+        "message": "Code suggestions while you type, or with Ctrl+Space. Click again to go back to the standard editor.",
+        "description": "Tooltip of the line above Odoo's code editors"
+    },
+    "advancedCodeEditor_loadError": {
+        "message": "Unable to load $file$ in the page",
+        "description": "Notification when a file of Joorney can't be added to the Odoo page. $file$ is its path",
+        "placeholders": {
+            "file": {
+                "content": "$1",
+                "example": "lib/ace/ext-language_tools.js"
+            }
+        }
+    },
     "followUnfollow_follow": {
         "message": "Follow",
         "description": "Chatter button imitating Odoo: use the Odoo wording"
@@ -4006,5 +4028,17 @@
     "optionsPinMessage_defaultShownHelp": {
         "message": "Records open with the pinned messages already shown in the chatter.",
         "description": "Options feature page (Pin Message): help of the 'Open the pinned section on load' switch"
+    },
+    "feature_advancedCodeEditor_name": {
+        "message": "Ace of Code",
+        "description": "Feature name (popup, options, right-click menu)"
+    },
+    "feature_advancedCodeEditor_description": {
+        "message": "Suggestions while you type in Odoo's code editors.",
+        "description": "Feature one-line description (options)"
+    },
+    "feature_advancedCodeEditor_details": {
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. HTML pages, reports and templates are not covered.",
+        "description": "Feature details, a few sentences (options)"
     }
 }

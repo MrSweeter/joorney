@@ -124,6 +124,99 @@
     padding: 4px 8px;
 }
 
+/*
+ * Dashed border towards the component when off, solid orange when on.
+ * Positioned: in the form of a view, the hidden arch_db field overflows by 50px and would take the clicks
+ */
+.joorney-status-line {
+    --joorney-orange: #fca311;
+    --joorney-line-hover: #eceef2;
+    --joorney-line-background: #f9fafc;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    width: 100%;
+    height: 20px;
+    border: 1px solid #e3e5ea;
+    border-bottom: 1px dashed #8a93a6;
+    background-color: var(--joorney-line-background);
+    color: #5b6474;
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    line-height: 18px;
+}
+.joorney-status-line > button {
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.joorney-status-line > .joorney-status-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.joorney-status-toggle > img {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+}
+.joorney-status-toggle > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.joorney-status-line > button:hover {
+    background-color: var(--joorney-line-hover);
+}
+.joorney-status-line > button:focus-visible {
+    outline: 2px solid var(--joorney-orange);
+    outline-offset: -2px;
+}
+.joorney-status-on {
+    border-bottom: 1px solid var(--joorney-orange);
+    color: #13213c;
+}
+
+/* Same background as the editor below: its theme does not always follow Odoo's */
+.joorney-editor-mode:has(+ .ace_dark) {
+    --joorney-line-hover: #33352d;
+    --joorney-line-background: #1f201b;
+    border-color: #111;
+    border-bottom-color: #8a93a6;
+    color: #c9cbc4;
+}
+.joorney-editor-mode.joorney-status-on:has(+ .ace_dark) {
+    border-bottom-color: var(--joorney-orange);
+}
+/* Nothing to complete in a read-only editor: Ace only says so on its input */
+.joorney-editor-mode:has(+ .ace_editor > .ace_text-input[readonly]) {
+    display: none;
+}
+/* The website editor is as high as its panel: leave room for the line */
+.joorney-editor-mode + .ace_editor.h-100 {
+    height: calc(100% - 20px) !important;
+}
+/* Ace's 300px cut the model shown next to a relation. The extra 'div' wins over Ace's own rule */
+div.ace_editor.ace_autocomplete {
+    width: 480px;
+    max-width: 90vw;
+}
+/* Model of a relation, after its type. Darker than the Joorney orange, unreadable as text on a light background */
+.ace_autocomplete .ace_completion-message {
+    margin-left: 1ch;
+    color: #a35c00;
+}
+.ace_autocomplete.ace_dark .ace_completion-message {
+    color: #fca311;
+}
+
 .joorney-flash {
     animation: joorney-flash 1s ease-out;
 }

@@ -4,6 +4,7 @@ import { OdooAPIException } from '../utils/error.js';
 import { isNumeric, sanitizeURL, toOdooBackendDateGMT0 } from '../utils/util.js';
 import { sanitizeVersion } from '../utils/version.js';
 import { cache } from './cache.js';
+import { getUserLanguage } from './session.js';
 
 //#region Window Action
 export async function getActionWindowModelFallback(actionPath) {
@@ -207,6 +208,60 @@ export async function getDatasetWithIDs(model, ids, fields = null) {
     if (data.result.length === 0) return [];
 
     return data.result;
+}
+
+async function fetchModelFields(model, kwargs) {
+    const response = await fetch(
+        new Request(`/web/dataset/call_kw/${model}/fields_get`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                    args: [],
+                    kwargs: kwargs,
+                    model: model,
+                    method: 'fields_get',
+                },
+            }),
+        })
+    );
+    return await response.json();
+}
+
+export async function getModelFields(model) {
+    const lang = getUserLanguage();
+    const { fromCache, data } = await cache(
+        10,
+        () => fetchModelFields(model, { attributes: ['string', 'type', 'relation', 'help'], context: { lang } }),
+        'getModelFields',
+        model,
+        lang
+    );
+
+    if (data.error) throw new OdooAPIException(data.error, fromCache);
+    return data.result;
+}
+
+// What the API documentation answers without its group, and for an unknown model
+const REFUSALS = [403, 404];
+
+// [ODOO] 19.0+ api_doc, for the users with its group. A refusal is cached too: it won't change while typing
+export async function getModelMethods(model) {
+    const { data } = await cache(
+        10,
+        async () => {
+            const response = await fetch(`/doc/${model}.json`);
+            if (REFUSALS.includes(response.status)) return {};
+            if (!response.ok) throw new Error(`${response.url}: ${response.status}`);
+            const { methods = {} } = await response.json();
+            return Object.fromEntries(Object.entries(methods).map(([name, { signature }]) => [name, signature]));
+        },
+        'getModelMethods',
+        model
+    );
+    return data;
 }
 
 export async function getMetadata(model, resId) {

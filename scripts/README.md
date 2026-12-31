@@ -20,6 +20,7 @@ Each one ends with the exit code 1 on error, and its first lines say what it che
 | [i18n.js](./checks/i18n.js): translations, keys, announcements | `npm run i18n-check` | | Yes |
 | [examples.js](./checks/examples.js): example settings and migrations | `npm run examples-check` | | Yes |
 | [cache.js](./checks/cache.js): the cache of the calls to Odoo, and the calls sent once | `npm run cache-check` | | Yes |
+| [completion.js](./checks/completion.js): what Ace of Code suggests at the cursor | `npm run completion-check` | | Yes |
 | [options/](./checks/options): options page and popup, with a simulated extension | `npm run options-check` | Google Chrome | No |
 
 A new check goes in `checks/`, with its command in `package.json` and a line in this table.
