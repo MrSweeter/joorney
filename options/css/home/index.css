@@ -48,11 +48,25 @@
 }
 
 .joorney-home-panelhead {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
     margin: 0;
     padding: 14px 16px;
     font-size: 15px;
     font-weight: 700;
     border-bottom: 1px solid var(--joorney-border);
+}
+
+.joorney-home-panelhead h1 {
+    margin: 0;
+    font: inherit;
+}
+
+/* Its padding must not make the card head taller */
+.joorney-home-panelhead .joorney-link-btn {
+    margin-block: -4px;
 }
 
 /*#region Host list */
