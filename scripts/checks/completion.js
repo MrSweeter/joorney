@@ -1,9 +1,10 @@
-// Check what Advanced Code Editor suggests at the cursor (src/features/advancedCodeEditor/page).
+// Check what Advanced Code Editor suggests at the cursor and which name it reads there (src/features/advancedCodeEditor).
 // Exit code 1 on error.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import configuration from '../../src/features/advancedCodeEditor/configuration.js';
 import { CONTEXT, getCompletionContext } from '../../src/features/advancedCodeEditor/page/context.js';
+import { readPythonName, readXMLName } from '../../src/features/advancedCodeEditor/page/name_reader.js';
 import { getVariables } from '../../src/features/advancedCodeEditor/page/odoo_names.js';
 import { getPythonSnippets, getXMLSnippets, toPreview } from '../../src/features/advancedCodeEditor/page/snippets.js';
 import { getXMLContext } from '../../src/features/advancedCodeEditor/page/xml_context.js';
@@ -525,6 +526,107 @@ function checkSnippets(snippets, expected, label) {
     }
 }
 
+// The mouse is on "|". Expected: kind, name, model (none for the one of the action or view), fields crossed from it, then
+// the other values after "/"
+const PYTHON_NAMES = {
+    'record.part|ner_id.name': 'field_or_method partner_id',
+    'record.|partner_id': 'field_or_method partner_id',
+    'record.partner_id|': 'field_or_method partner_id',
+    'record.partner_id.na|me': 'field_or_method name partner_id',
+    "env['res.partner'].sea|rch([])": 'field_or_method search res.partner',
+    'records\\\n    .partner_id\\\n    .na|me': 'field_or_method name partner_id',
+    'rec|ord.name': 'variable record',
+    'env.us|er.name': 'variable user res.users',
+    'a = record.partner_id\nb = |a': 'variable a partner_id',
+    'for rec in rec|ords:': 'variable records',
+    'for rec in records:\n    re|c.name': 'variable rec',
+    'records.filtered(lambda r: |r.name)': 'variable r',
+    "env['res.par|tner'].search([])": 'model res.partner',
+    'env["|res.partner"]': 'model res.partner',
+    "env.ref('base.gro|up_user')": 'xml_id base.group_user',
+    // Nothing of Odoo there
+    '|': 'none',
+    'record |= other': 'none',
+    'i|f record:': 'none',
+    'foo.ba|r': 'none',
+    'record.name + 1|2': 'none',
+    '# record.na|me': 'none',
+    '# record.name|': 'none',
+    "x = 'record.na|me'": 'none',
+    '"""\nrecord.na|me\n"""': 'none',
+    "foo['res.par|tner']": 'none',
+    "env.ref('gro|up_user')": 'none',
+    'e|nv.user': 'none',
+    // It held something else before
+    'rec|ord = foo()': 'none',
+    'foo(us|er=1)': 'none',
+    'for us|er in records:': 'none',
+    'records.filtered(lambda us|er: True)': 'none',
+    'def f(a, rec|ord):\n    pass': 'none',
+    'def f(a, **rec|ord):\n    pass': 'none',
+    'def rec|ord():\n    pass': 'none',
+    'with foo() as rec|ord:': 'none',
+    'import us|er': 'none',
+    'def f(record):\n    return rec|ord.name': 'none',
+    'def f(record):\n    return record.na|me': 'none',
+    'def f(a=rec|ord):\n    pass': 'variable record',
+    'def f(a=(1, 2), rec|ord=None):\n    pass': 'none',
+    'class us|er:\n    pass': 'none',
+    'a, us|er = foo()': 'none',
+    'us|er, a = foo()': 'none',
+    '(a, us|er) = foo()': 'none',
+    'us|er = x = foo()': 'none',
+    'for i, (rec|ord, x) in foo():': 'none',
+    'with foo() as (a, rec|ord):': 'none',
+    // It only looks so
+    'vals[rec|ord] = foo()': 'variable record',
+    'foo(\n    rec|ord, a=1)': 'variable record',
+    'for a in rec|ord, user:': 'variable record',
+    "x = '''(\n'''\na, us|er = foo()": 'none',
+    // The loop of a comprehension comes after its names
+    "[record.na|me for record in env['res.partner'].search([])]": 'field_or_method name res.partner',
+    '[us|er for user in record.line_ids]': 'variable user line_ids',
+    '[user for us|er in record.line_ids]': 'none',
+    // It depends on the "if"
+    'if x:\n    a = record\nelse:\n    a = user\na.na|me': 'field_or_method name res.users / ',
+    'if x:\n    a = record\nelse:\n    a = foo()\na.na|me': 'none',
+};
+const XML_NAMES = {
+    '<form><field name="part|ner_id"/></form>': 'field partner_id',
+    '<field name="line_ids"><list><field name="pri|ce"/></list></field>': 'field price line_ids',
+    '<field name="a" invisible="partner_id.na|me == 1 and b"/>': 'field name partner_id',
+    '<field name="a" invisible="partner_id.name == 1 and |b"/>': 'field b',
+    '<field name="partner_id" domain="[(\'country|_id\', \'=\', 1)]"/>': 'field country_id partner_id',
+    '<list default_order="na|me desc"/>': 'field name',
+    '<field name="a" groups="base.group_user,!base.gro|up_system"/>': 'xml_id base.group_system',
+    '<button name="action_con|firm" type="object"/>': 'method action_confirm',
+    '<button type="action" name="12|3"/>': 'action 123',
+    '<button name="%(sale.act|ion_orders)d" type="action"/>': 'xml_id sale.action_orders',
+    // Nothing of Odoo there
+    '<fie|ld name="a"/>': 'none',
+    '<field na|me="a"/>': 'none',
+    '<field name="a" string="partner|_id"/>': 'none',
+    '<field name="a" invisible="state == \'dra|ft\'"/>': 'none',
+    '<!-- <field name="part|ner_id"/> -->': 'none',
+    '<form>partner|_id</form>': 'none',
+};
+const describeName = ({ kind, name, model, path = [], others = [] } = { kind: 'none' }) =>
+    [
+        [kind, name, model, ...path].filter(Boolean).join(' '),
+        ...others.map((other) => [other.model, ...other.path].filter(Boolean).join(' ')),
+    ].join(' / ');
+for (const [names, read] of [
+    [PYTHON_NAMES, readPythonName],
+    [XML_NAMES, readXMLName],
+]) {
+    for (const [marked, expected] of Object.entries(names)) {
+        const code = marked.replace('|', '');
+        const name = read(code, marked.indexOf('|'));
+        assert.equal(describeName(name), expected, `name in '${marked}'`);
+        if (name) assert.equal(code.slice(name.start, name.end), name.name, `place of the name in '${marked}'`);
+    }
+}
+
 const search = TOOLS.find(({ id }) => id === TOOL.SEARCH);
 for (const [version, isNeeded] of Object.entries({ '18.0': true, 19.3: true, 19.4: false, '20.0': false })) {
     assert.equal(isToolNeeded(search, version), isNeeded, `search of Joorney in ${version}`);
@@ -551,6 +653,8 @@ const count = [
     VERSIONS,
     Object.keys(PYTHON_SNIPPETS),
     Object.keys(XML_SNIPPETS),
+    Object.keys(PYTHON_NAMES),
+    Object.keys(XML_NAMES),
     TOOLS,
 ].flat().length;
 console.info(`${count} completion cases checked`);

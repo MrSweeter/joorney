@@ -9,6 +9,7 @@
     "advancedCodeEditorEnabled": false,
     "advancedCodeEditorFontSize": 0,
     "advancedCodeEditorFullScreen": true,
+    "advancedCodeEditorLinks": true,
     "advancedCodeEditorPalette": true,
     "advancedCodeEditorSearch": true,
     "advancedCodeEditorSnippets": true,

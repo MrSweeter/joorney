@@ -8,6 +8,7 @@ export const TOOL = {
     SEARCH: 'search',
     PALETTE: 'palette',
     STATUS_BAR: 'statusBar',
+    LINKS: 'links',
     FULL_SCREEN: 'fullScreen',
 };
 
@@ -57,6 +58,14 @@ export const TOOLS = [
         icon: 'info',
         labelKey: 'optionsAdvancedCodeEditor_statusBar',
         helpKey: 'optionsAdvancedCodeEditor_statusBarHelp',
+    },
+    {
+        id: TOOL.LINKS,
+        setting: 'advancedCodeEditorLinks',
+        files: ['lib/ace/ext-linking.js'],
+        icon: 'open_in_new',
+        labelKey: 'optionsAdvancedCodeEditor_links',
+        helpKey: 'optionsAdvancedCodeEditor_linksHelp',
     },
     {
         id: TOOL.FULL_SCREEN,

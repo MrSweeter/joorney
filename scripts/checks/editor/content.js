@@ -3,7 +3,7 @@
 import { chromeStub } from '../../../gh-page/src/chrome_stub.js';
 import { loadSessionInfo } from '../../../src/api/session.js';
 import AdvancedCodeEditorContentFeature from '../../../src/features/advancedCodeEditor/content.js';
-import { DATA, dispatch, EVENT } from '../../../src/features/advancedCodeEditor/events.js';
+import { DATA, dispatch, EVENT, NAME } from '../../../src/features/advancedCodeEditor/events.js';
 import { isToolNeeded, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
 
 const { version } = document.querySelector('script[data-version]').dataset;
@@ -120,6 +120,65 @@ async function checkMenu(editor) {
     await until(() => !find(editor, '.joorney-status-info').textContent, 'cursor position gone');
     check(leaked === 0, `${leaked} events of the menu reached Odoo`);
     for (const name of ['change', 'input', 'click']) document.removeEventListener(name, onEvent);
+}
+
+// What Odoo answers, by model
+const RECORDS = {
+    'ir.model.fields': { id: 12 },
+    'ir.model': { id: 34 },
+    'ir.model.data': { id: 1, model: 'res.groups', res_id: 56 },
+    'ir.actions.actions': { id: 78, type: 'ir.actions.act_window' },
+};
+const LINKS = [
+    [{ kind: NAME.FIELD, name: 'country_id', model: 'res.partner' }, 'ir.model.fields/12'],
+    [{ kind: NAME.MODEL, name: 'res.partner' }, 'ir.model/34'],
+    [{ kind: NAME.VARIABLE, name: 'record', model: 'res.partner' }, 'ir.model/34'],
+    [{ kind: NAME.XML_ID, name: 'base.group_user' }, 'res.groups/56'],
+    [{ kind: NAME.ACTION, name: '78' }, 'ir.actions.act_window/78'],
+];
+
+async function checkLinks(editor) {
+    const { fetch, open } = window;
+    let opened;
+    window.open = (url) => {
+        opened = url;
+        return window;
+    };
+    window.fetch = async ({ url }) => {
+        const model = url.match(/call_kw\/([\w.]+)\/search_read/)[1];
+        return new Response(JSON.stringify({ result: [RECORDS[model]] }));
+    };
+    for (const [name, record] of LINKS) {
+        opened = undefined;
+        dispatch(editor.container, EVENT.OPEN, name);
+        await until(() => opened, `link of ${JSON.stringify(name)}`);
+        check(opened === `${location.origin}/odoo/${record}`, `link of ${JSON.stringify(name)}: ${opened}`);
+    }
+    opened = undefined;
+    window.fetch = async () => new Response(JSON.stringify({ result: [] }));
+    dispatch(editor.container, EVENT.OPEN, { kind: NAME.MODEL, name: 'unknown.model' });
+    await wait(100);
+    check(!opened, `link of an unknown model: ${opened}`);
+    Object.assign(window, { fetch, open });
+}
+
+async function checkDefinition(editor) {
+    const { fetch } = window;
+    const answers = [];
+    const onResponse = (event) => answers.push(JSON.parse(event.detail).exists);
+    editor.container.addEventListener(EVENT.DATA_RESPONSE, onResponse);
+    for (const [name, result] of [
+        ['some.model', [{ id: 1 }]],
+        ['other.model', []],
+    ]) {
+        window.fetch = async () => new Response(JSON.stringify({ result }));
+        const definition = { kind: NAME.MODEL, name };
+        dispatch(editor.container, EVENT.DATA_REQUEST, { id: 1, kind: DATA.DEFINITION, definition });
+        await until(() => answers.length === (result.length ? 1 : 2), `definition of ${name}`);
+    }
+    check(answers.join() === 'true,false', `definitions: ${answers}`);
+    editor.container.removeEventListener(EVENT.DATA_RESPONSE, onResponse);
+    window.fetch = fetch;
 }
 
 // What a name may hold after an "if": only known when it is the same model, whatever the path
@@ -303,6 +362,8 @@ async function runChecks() {
         const editor = createEditor();
         const feature = await startFeature();
         await checkMenu(editor);
+        await checkLinks(editor);
+        await checkDefinition(editor);
         await checkOtherValues(editor);
         await checkScope(editor);
         await checkAnswers(editor);

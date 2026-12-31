@@ -3,11 +3,12 @@ import { generateStatusLine } from '../../html_generator.js';
 import { ToastManager } from '../../toast/index.js';
 import { Console, Runtime, StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
+import { createRecordFormURL } from '../../utils/url_manager.js';
 import { sanitizeVersion } from '../../utils/version.js';
 import configuration from './configuration.js';
 import { isReadOnly, isSupportedEditor } from './editors.js';
 import { DATA, dispatch, EVENT } from './events.js';
-import { getEditedModel, getGroups, getMethods, isInScope, resolvePaths } from './model.js';
+import { getDefinition, getEditedModel, getGroups, getMethods, isInScope, resolvePaths } from './model.js';
 import { isToolNeeded, TOOL, TOOLS } from './tools.js';
 import { createToolsMenu } from './tools_menu.js';
 
@@ -115,6 +116,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         super(configuration);
         this.onDataRequest = this.onDataRequest.bind(this);
         this.onEditorState = this.onEditorState.bind(this);
+        this.onOpen = this.onOpen.bind(this);
         // Live collection: cheap to read at each DOM change
         this._editorElements = document.getElementsByClassName('ace_editor');
         this._lines = new Map();
@@ -130,6 +132,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
     async loadFeature(_url) {
         document.addEventListener(EVENT.DATA_REQUEST, this.onDataRequest);
         document.addEventListener(EVENT.STATE, this.onEditorState);
+        document.addEventListener(EVENT.OPEN, this.onOpen);
         this._modeObserver = new MutationObserver(() => {
             if (!this.unloadIfOrphaned()) this.updateLines();
         });
@@ -150,6 +153,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         this._modeObserver?.disconnect();
         document.removeEventListener(EVENT.DATA_REQUEST, this.onDataRequest);
         document.removeEventListener(EVENT.STATE, this.onEditorState);
+        document.removeEventListener(EVENT.OPEN, this.onOpen);
         for (const line of this._lines.values()) line.remove();
         this._lines.clear();
     }
@@ -299,6 +303,23 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         if (line) showState(line, state);
     }
 
+    async onOpen(event) {
+        if (this.unloadIfOrphaned()) return;
+        const name = JSON.parse(event.detail);
+        await this.tryCatch(async () => {
+            const record = await getDefinition(name);
+            if (!record) {
+                ToastManager.warn(this.configuration.id, name.name, t('advancedCodeEditor_linkNotFound'));
+                return;
+            }
+            // Another tab: the code may not be saved
+            const url = createRecordFormURL(new URL('/odoo', window.location.origin), record.model, record.id);
+            if (window.open(url)) return;
+            // Too long after the click for the browser. The answer is now in the cache: the next one is fast enough
+            ToastManager.warn(this.configuration.id, name.name, t('advancedCodeEditor_linkBlocked'));
+        });
+    }
+
     async onDataRequest(event) {
         if (this.unloadIfOrphaned()) return;
         const element = event.target;
@@ -307,9 +328,10 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
     }
 
     // Suggestions are a bonus while typing: no toast when Odoo refuses to answer
-    async getData(element, { kind, model, path, others = [], scope, viewType }) {
+    async getData(element, { kind, model, path, others = [], scope, viewType, definition }) {
         try {
             if (kind === DATA.GROUPS) return { names: await getGroups() };
+            if (kind === DATA.DEFINITION) return { exists: Boolean(await getDefinition(definition)) };
             const paths = [{ model, path }, ...others];
             if (paths.some((value) => !value.model)) {
                 const editedModel = await getEditedModel(element, window.location.href);

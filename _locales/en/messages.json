@@ -745,6 +745,14 @@
         "message": "Leave full screen",
         "description": "Same palette, only while the editor is in full screen"
     },
+    "advancedCodeEditor_linkNotFound": {
+        "message": "Its definition was not found in Odoo.",
+        "description": "Toast after Ctrl+click on a name of the code, which is the title of the toast"
+    },
+    "advancedCodeEditor_linkBlocked": {
+        "message": "The browser blocked the new tab. Try again, or allow pop-ups for this site.",
+        "description": "Same toast, when the browser took the new tab for a pop-up"
+    },
     "followUnfollow_follow": {
         "message": "Follow",
         "description": "Chatter button imitating Odoo: use the Odoo wording"
@@ -4139,6 +4147,14 @@
         "message": "Line, column and size of the selection, above the code.",
         "description": "Help of the Cursor position switch"
     },
+    "optionsAdvancedCodeEditor_links": {
+        "message": "Links",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_linksHelp": {
+        "message": "Ctrl+click on a field, a model, a group or an action opens its definition in a new tab. Adding a cursor becomes Ctrl+Alt+click.",
+        "description": "Help of the Links switch. Without this tool, Ctrl+click adds a cursor"
+    },
     "optionsAdvancedCodeEditor_fullScreen": {
         "message": "Full screen",
         "description": "Options feature page (Ace of Code): switch"
@@ -4188,7 +4204,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }

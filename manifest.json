@@ -46,6 +46,7 @@
                 "images/superfocus/dark.svg",
                 "images/superfocus/light.svg",
                 "lib/ace/ext-language_tools.js",
+                "lib/ace/ext-linking.js",
                 "lib/ace/ext-prompt.js",
                 "lib/ace/ext-searchbox.js",
                 "page/advanced_code_editor.js"

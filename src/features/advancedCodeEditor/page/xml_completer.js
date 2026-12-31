@@ -41,7 +41,7 @@ export const isXML = (session) => /^ace\/mode\/(xml|qweb)$/.test(session.getMode
  * @returns {{model?: string, viewType?: string}|undefined} undefined when the document isn't a view. Without them, the
  *      content script finds them from the form
  */
-function getEditedView(element) {
+export function getEditedView(element) {
     if (isStudioView(element)) return getStudioView();
     return isViewForm(element) ? {} : undefined;
 }

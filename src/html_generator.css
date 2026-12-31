@@ -309,6 +309,16 @@ div.ace_editor.ace_autocomplete {
     color: #fca311;
 }
 
+/* Name opened by Ctrl+click: a marker of Ace, drawn under the code */
+.joorney-link {
+    position: absolute;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--joorney-orange, #fca311);
+}
+.joorney-link-hover .ace_content {
+    cursor: pointer;
+}
+
 .joorney-flash {
     animation: joorney-flash 1s ease-out;
 }

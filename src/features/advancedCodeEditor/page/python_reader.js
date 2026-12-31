@@ -19,6 +19,20 @@ export function cleanCode(text) {
     });
 }
 
+/**
+ * The comment or the text around an offset.
+ * @returns {{text: string, start: number, end: number}|undefined} undefined in the code itself
+ */
+export function getTextAt(code, offset) {
+    for (const { 0: text, index: start } of code.matchAll(NOT_CODE)) {
+        if (start >= offset) return undefined;
+        const end = start + text.length;
+        // A comment has no closing mark: its end is still in it
+        if (offset < end || (offset === end && text.startsWith('#'))) return { text, start, end };
+    }
+    return undefined;
+}
+
 //#region Expression, read backwards
 function getStringStart(text, end) {
     let index = end;
@@ -341,6 +355,28 @@ export function findDefinitions(text, name) {
             : { definitions: [definitions.at(-1)], isSure: true };
     }
     return { definitions: [], isSure: false };
+}
+
+/**
+ * Whether the name at an offset gets its value there: what it held before would be wrong.
+ */
+export function isTarget(text, offset) {
+    // The offset is in the code: only what is above can be mistaken for it
+    const above = cleanCode(text.slice(0, offset));
+    const code = above + text.slice(offset);
+    let depth = 0;
+    for (const { 0: token, index, groups } of code.matchAll(TOKENS)) {
+        if (index > above.length) return false;
+        const { bracket, block, assigned, loop, alias } = groups;
+        const end = index + token.length;
+        if (bracket) depth += OPENINGS[bracket] ? -1 : 1;
+        else if (block) {
+            if (readHeader(code, end)?.params.some(({ start }) => start === above.length)) return true;
+        } else if (above.length < end && (loop || alias || (assigned && depth === 0))) {
+            return /\w/.test(hideMembers(token)[above.length - index]);
+        }
+    }
+    return false;
 }
 //#endregion
 

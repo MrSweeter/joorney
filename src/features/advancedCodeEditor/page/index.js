@@ -5,6 +5,7 @@ import { enablePalette, enableSearch } from './commands.js';
 import { enableCompletion } from './completion.js';
 import { applyFontSize, applyTheme, applyWrap } from './display.js';
 import { enableFullScreen } from './full_screen.js';
+import { enableLinks } from './links.js';
 import { enableStatusBar } from './status_bar.js';
 
 /**
@@ -37,6 +38,7 @@ const PARTS = [
     { read: hasTool(TOOL.SEARCH), enable: enableSearch },
     { read: hasTool(TOOL.PALETTE), enable: enablePalette },
     { read: hasTool(TOOL.STATUS_BAR), enable: enableStatusBar },
+    { read: hasTool(TOOL.LINKS), enable: enableLinks },
     { read: hasTool(TOOL.FULL_SCREEN), enable: enableFullScreen },
 ];
 
@@ -47,8 +49,12 @@ const runningParts = new WeakMap();
  * @param {{version: string, tools: Set<string>, display: object, labels: object}} [settings] none for the standard editor
  */
 function updateEditor(editor, settings) {
-    const running = runningParts.get(editor) ?? new Map();
-    runningParts.set(editor, running);
+    if (!runningParts.has(editor)) {
+        runningParts.set(editor, new Map());
+        // By Odoo, once the record is closed: some parts are on the page, not in the editor
+        editor.on('destroy', () => updateEditor(editor));
+    }
+    const running = runningParts.get(editor);
     for (const part of PARTS) {
         const value = settings && part.read(settings);
         const current = running.get(part);

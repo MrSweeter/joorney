@@ -2,6 +2,7 @@ import { getDataset, getModelFields, getModelMethods } from '../../api/odoo.js';
 import { getUserLanguage } from '../../api/session.js';
 import { getModelAndID_fromURL } from '../../utils/url_manager.js';
 import { readModelLabel } from './editors.js';
+import { NAME } from './events.js';
 
 // Models whose form shows (or opens in a dialog) code about another model: model_id, and the field with its technical name
 const CODE_MODELS = {
@@ -113,4 +114,46 @@ export async function getGroups() {
     const domain = [['model', '=', 'res.groups']];
     const records = await getDataset('ir.model.data', domain, ['module', 'name'], MAX_GROUPS, 10);
     return records.map(({ module, name }) => `${module}.${name}`);
+}
+
+/**
+ * Record of Odoo where a name of the code is defined.
+ * @param {{kind: string, name: string, model?: string}} name `model` is the one of a field or of the records of a variable
+ * @returns {Promise<{model: string, id: number}|undefined>} undefined when there is none
+ */
+export async function getDefinition({ kind, name, model }) {
+    switch (kind) {
+        case NAME.FIELD: {
+            const domain = [
+                ['model', '=', model],
+                ['name', '=', name],
+            ];
+            return await getRecord('ir.model.fields', domain);
+        }
+        case NAME.MODEL:
+            return await getRecord('ir.model', [['model', '=', name]]);
+        case NAME.VARIABLE:
+            return await getRecord('ir.model', [['model', '=', model]]);
+        case NAME.XML_ID: {
+            const [module, id] = name.split('.');
+            const domain = [
+                ['module', '=', module],
+                ['name', '=', id],
+            ];
+            const data = await getDataset('ir.model.data', domain, ['model', 'res_id'], 1, 10);
+            return data && { model: data.model, id: data.res_id };
+        }
+        case NAME.ACTION: {
+            // The id is shared by every type of action, each one has its own form
+            const action = await getDataset('ir.actions.actions', [['id', '=', Number(name)]], ['type'], 1, 10);
+            return action && { model: action.type, id: action.id };
+        }
+        default:
+            return undefined;
+    }
+}
+
+async function getRecord(model, domain) {
+    const record = await getDataset(model, domain, ['id'], 1, 10);
+    return record && { model, id: record.id };
 }

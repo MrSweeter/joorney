@@ -25,6 +25,7 @@ export default {
         advancedCodeEditorSearch: true,
         advancedCodeEditorPalette: true,
         advancedCodeEditorStatusBar: true,
+        advancedCodeEditorLinks: true,
         advancedCodeEditorFullScreen: true,
         advancedCodeEditorTheme: 'odoo',
         // 0: the size of Odoo

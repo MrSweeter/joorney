@@ -1,6 +1,6 @@
 // Run in the page by index.js. Plays the content script: loads the files of the tools, turns the mode on, answers the
 // requests.
-import { dispatch, EVENT } from '../../../src/features/advancedCodeEditor/events.js';
+import { DATA, dispatch, EVENT } from '../../../src/features/advancedCodeEditor/events.js';
 import { isToolNeeded, TOOL, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
 
 const { tools: requested, version } = document.querySelector('script[data-tools]').dataset;
@@ -317,6 +317,150 @@ async function checkXML() {
     check(getSnapshot(editor) === before, `XML not back to standard:\n${before}\n${getSnapshot(editor)}`);
 }
 
+//#region Names: links
+const NAMES_CODE = "record.country_id\nrecord.action_go()\nfoo\nenv['res.partner']\nenv['foo.bar']\n";
+const COUNTRY = { string: 'Country', type: 'many2one', relation: 'res.country', help: 'Where <b>it</b> is' };
+
+const ANSWERS = {
+    [DATA.METHODS]: { methods: { action_go: '(self, force=False)' } },
+    [DATA.FIELDS]: { model: 'res.partner', fields: { country_id: COUNTRY } },
+};
+
+function answerNames(editor) {
+    editor.container.addEventListener(EVENT.DATA_REQUEST, (event) => {
+        const { id, kind, definition } = JSON.parse(event.detail);
+        const answer = kind === DATA.DEFINITION ? { exists: definition.name === 'res.partner' } : ANSWERS[kind];
+        dispatch(editor.container, EVENT.DATA_RESPONSE, { id, ...answer });
+    });
+}
+
+function sendMouse(editor, names, [row, column], modifiers = {}) {
+    const { renderer } = editor;
+    const { pageX, pageY } = renderer.textToScreenCoordinates(row, column);
+    const place = { clientX: pageX - scrollX + 1, clientY: pageY - scrollY + renderer.lineHeight / 2 };
+    for (const name of names) {
+        renderer
+            .getMouseEventTarget()
+            .dispatchEvent(
+                new MouseEvent(name, { bubbles: true, cancelable: true, detail: 1, ...place, ...modifiers })
+            );
+    }
+}
+const move = (editor, place, modifiers) => sendMouse(editor, ['mousemove'], place, modifiers);
+async function click(editor, place, modifiers) {
+    // Ace takes two close clicks for a double one
+    await wait(500);
+    sendMouse(editor, ['mousedown', 'mouseup', 'click'], place, modifiers);
+    await wait(50);
+}
+const getCursorCount = (editor) => editor.selection.rangeCount || 1;
+
+async function checkLinks() {
+    const ctrlKey = true;
+    const editor = createEditor('python', NAMES_CODE, 'code');
+    answerNames(editor);
+    const opened = [];
+    editor.container.addEventListener(EVENT.OPEN, (event) => opened.push(JSON.parse(event.detail)));
+    const before = getSnapshot(editor);
+    toggle(editor, true);
+    await wait(100);
+    const isMarked = () => editor.container.classList.contains('joorney-link-hover');
+
+    move(editor, [0, 10]);
+    await wait(50);
+    check(!isMarked(), 'link without Ctrl');
+    move(editor, [0, 10], { ctrlKey });
+    await until(() => isMarked() && editor.container.querySelector('.joorney-link'), 'link under the mouse');
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control' }));
+    check(!isMarked(), 'link left once Ctrl is released');
+    move(editor, [0, 11], { ctrlKey });
+    await until(isMarked, 'link again');
+    move(editor, [1, 10], { ctrlKey });
+    await wait(50);
+    check(!isMarked(), 'link on a method');
+    move(editor, [3, 8], { ctrlKey });
+    await until(isMarked, 'link on a model');
+    move(editor, [4, 8], { ctrlKey });
+    await wait(50);
+    check(!isMarked(), 'link on a model that Odoo does not have');
+
+    await click(editor, [0, 10], { ctrlKey });
+    const expected = JSON.stringify([{ kind: 'field', name: 'country_id', model: 'res.partner' }]);
+    check(JSON.stringify(opened) === expected, `opened: ${JSON.stringify(opened)}`);
+    check(getCursorCount(editor) === 1, 'Ctrl+click added a cursor');
+    await click(editor, [1, 10], { ctrlKey });
+    await click(editor, [2, 1], { ctrlKey });
+    await click(editor, [0, 10]);
+    check(opened.length === 1, `opened without a link: ${JSON.stringify(opened)}`);
+    await click(editor, [0, 3], { ctrlKey, altKey: true });
+    check(getCursorCount(editor) === 2, 'Ctrl+Alt+click adds a cursor');
+    check(opened.length === 1, 'Ctrl+Alt+click opened a link');
+    editor.exitMultiSelectMode();
+
+    move(editor, [0, 10], { ctrlKey });
+    await until(isMarked, 'link before the end');
+    toggle(editor, false);
+    check(getSnapshot(editor) === before, `links, not back to standard:\n${before}\n${getSnapshot(editor)}`);
+    await click(editor, [1, 1]);
+    await click(editor, [0, 10], { ctrlKey });
+    check(opened.length === 1 && getCursorCount(editor) === 2, 'Ctrl+click of a standard editor');
+}
+//#endregion
+
+// Odoo is too slow to answer the first time
+async function checkSlowAnswer() {
+    const editor = createEditor('python', NAMES_CODE, 'code');
+    let requests = 0;
+    const count = () => requests++;
+    editor.container.addEventListener(EVENT.DATA_REQUEST, count);
+    toggle(editor, true);
+    await wait(100);
+    const ctrlKey = true;
+    const isMarked = () => editor.container.classList.contains('joorney-link-hover');
+    move(editor, [3, 8], { ctrlKey });
+    // The request gives up after 3 s, and the name is asked again 3 s later
+    await wait(3200);
+    check(requests === 1 && !isMarked(), `${requests} requests without an answer`);
+    answerNames(editor);
+    move(editor, [3, 9], { ctrlKey });
+    await wait(50);
+    check(requests === 1, 'asked again at once');
+    await wait(3000);
+    move(editor, [3, 8], { ctrlKey });
+    await until(isMarked, 'link after a slow answer');
+    toggle(editor, false);
+}
+
+// Odoo destroys the editor of a closed record, still in Joorney mode
+async function checkDestroy() {
+    const { addEventListener, removeEventListener } = window;
+    const listeners = new Set();
+    window.addEventListener = (...args) => {
+        listeners.add(args[1]);
+        addEventListener.apply(window, args);
+    };
+    window.removeEventListener = (...args) => {
+        listeners.delete(args[1]);
+        removeEventListener.apply(window, args);
+    };
+    const warnings = [];
+    const { warn } = console;
+    console.warn = (...args) => warnings.push(args.join(' '));
+    const editor = createEditor('python', CODE, 'code');
+    // Those of Ace itself
+    listeners.clear();
+    toggle(editor, true);
+    await wait(50);
+    check(listeners.size > 0, 'listeners of the page not counted');
+    editor.destroy();
+    editor.container.remove();
+    await wait(50);
+    check(!listeners.size, `${listeners.size} listeners left by a closed editor`);
+    check(!warnings.length, `closed editor: ${warnings}`);
+    console.warn = warn;
+    Object.assign(window, { addEventListener, removeEventListener });
+}
+
 // Ace shares its extensions with the whole page: an editor never switched to Joorney mode must not get them
 async function checkStandard() {
     const editor = createEditor('python', CODE, 'code');
@@ -336,7 +480,12 @@ try {
     await checkPython();
     await checkXML();
     await checkStandard();
-    if (requested === 'all') await checkChanges();
+    if (has(TOOL.LINKS)) await checkLinks();
+    if (requested === TOOL.LINKS) await checkSlowAnswer();
+    if (requested === 'all') {
+        await checkDestroy();
+        await checkChanges();
+    }
 } catch (error) {
     errors.push(error.stack);
 }
