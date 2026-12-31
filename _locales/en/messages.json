@@ -673,9 +673,13 @@
         "message": "Standard editor. Switch to Joorney mode",
         "description": "Line above Odoo's code editors in the standard mode, a click turns the tools of Joorney on"
     },
+    "advancedCodeEditor_lineOn": {
+        "message": "Joorney mode",
+        "description": "Same line in Joorney mode without suggestions, a click goes back to the standard editor"
+    },
     "advancedCodeEditor_lineOnSuggestions": {
         "message": "Joorney mode. Ctrl+Space for suggestions",
-        "description": "Same line in Joorney mode, a click goes back to the standard editor"
+        "description": "Same line in Joorney mode with suggestions, a click goes back to the standard editor"
     },
     "advancedCodeEditor_lineTitle": {
         "message": "Code suggestions while you type, or with Ctrl+Space. Click again to go back to the standard editor.",
@@ -4029,6 +4033,62 @@
         "message": "Records open with the pinned messages already shown in the chatter.",
         "description": "Options feature page (Pin Message): help of the 'Open the pinned section on load' switch"
     },
+    "optionsAdvancedCodeEditor_autoStart": {
+        "message": "Open editors in Joorney mode",
+        "description": "Options feature page (Ace of Code): switch, off by default"
+    },
+    "optionsAdvancedCodeEditor_autoStartHelp": {
+        "message": "No click needed. The line above the code still goes back to the standard editor. Odoo tabs pick up a change on their next page load.",
+        "description": "Help of the 'Open editors in Joorney mode' switch"
+    },
+    "optionsAdvancedCodeEditor_toolsTitle": {
+        "message": "Tools",
+        "description": "Options feature page (Ace of Code): sub-heading of the switches, one per tool"
+    },
+    "optionsAdvancedCodeEditor_toolsHelp": {
+        "message": "A change made here applies the next time an editor switches to Joorney mode. The Tools menu above the code changes the open editor at once. A tool that is off leaves Odoo's editor as it is.",
+        "description": "Options feature page (Ace of Code): help under the Tools sub-heading"
+    },
+    "optionsAdvancedCodeEditor_suggestions": {
+        "message": "Suggestions",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_suggestionsHelp": {
+        "message": "Fields, methods, tags and widgets while you type, or with Ctrl+Space.",
+        "description": "Help of the Suggestions switch"
+    },
+    "optionsAdvancedCodeEditor_displayTitle": {
+        "message": "Display",
+        "description": "Options feature page (Ace of Code): sub-heading of the theme, font size and line wrap"
+    },
+    "optionsAdvancedCodeEditor_displayHelp": {
+        "message": "Only while an editor is in Joorney mode.",
+        "description": "Options feature page (Ace of Code): help under the Display sub-heading"
+    },
+    "optionsAdvancedCodeEditor_wrap": {
+        "message": "Wrap long lines",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_wrapHelp": {
+        "message": "Long lines continue below instead of going out of the editor.",
+        "description": "Help of the Wrap long lines switch"
+    },
+    "optionsAdvancedCodeEditor_theme": {
+        "message": "Theme",
+        "description": "Options feature page (Ace of Code): list, colors of the code"
+    },
+    "optionsAdvancedCodeEditor_themeDark": {
+        "message": "Dark (Monokai)",
+        "description": "Choice of the Theme list. Monokai is the name of the theme"
+    },
+    "optionsAdvancedCodeEditor_fontSize": {
+        "message": "Font size",
+        "description": "Options feature page (Ace of Code): list"
+    },
+    "optionsAdvancedCodeEditor_sameAsOdoo": {
+        "message": "Same as Odoo",
+        "description": "First choice of the Theme and Font size lists: Joorney changes nothing"
+    },
     "feature_advancedCodeEditor_name": {
         "message": "Ace of Code",
         "description": "Feature name (popup, options, right-click menu)"
@@ -4038,7 +4098,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }

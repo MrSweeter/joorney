@@ -20,6 +20,9 @@ export const isStudioView = (element) =>
 // A template (website page, report) is a view without a model
 export const isViewForm = (element) => Boolean(readModelLabel(element.closest('.o_form_renderer')));
 
+// Ace only says so on its input
+export const isReadOnly = (element) => Boolean(element.querySelector(':scope > .ace_text-input[readonly]'));
+
 /**
  * XML is only worth completing in views: Joorney knows nothing about a website page that would really help.
  * @param {HTMLElement} element the .ace_editor element. Odoo writes its mode once Ace is ready

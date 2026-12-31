@@ -1,0 +1,136 @@
+import { escapeHTML, stringToHTML } from '../../html_generator.js';
+import { StorageSync } from '../../utils/browser.js';
+import { t } from '../../utils/i18n.js';
+import configuration from './configuration.js';
+import { FONT_SIZES, THEME } from './tools.js';
+
+const MARGIN = 4;
+
+const switchHTML = ({ setting, labelKey, helpKey }) => `
+    <label title="${escapeHTML(t(helpKey))}">
+        <span>${escapeHTML(t(labelKey))}</span>
+        <input type="checkbox" role="switch" data-setting="${escapeHTML(setting)}" />
+    </label>`;
+
+const selectHTML = ({ setting, labelKey, options }) => `
+    <label>
+        <span>${escapeHTML(t(labelKey))}</span>
+        <select data-setting="${escapeHTML(setting)}">
+            ${options.map(([value, label]) => `<option value="${value}">${escapeHTML(label)}</option>`).join('')}
+        </select>
+    </label>`;
+
+const menuHTML = (tools) => `
+    <div class="joorney-status-menu" popover="auto" tabindex="-1" role="dialog" aria-label="${escapeHTML(t('optionsAdvancedCodeEditor_toolsTitle'))}">
+        ${tools.map(switchHTML).join('')}
+        <hr />
+        ${switchHTML({
+            setting: 'advancedCodeEditorWrap',
+            labelKey: 'optionsAdvancedCodeEditor_wrap',
+            helpKey: 'optionsAdvancedCodeEditor_wrapHelp',
+        })}
+        ${selectHTML({
+            setting: 'advancedCodeEditorTheme',
+            labelKey: 'optionsAdvancedCodeEditor_theme',
+            options: [
+                [THEME.ODOO, t('optionsAdvancedCodeEditor_sameAsOdoo')],
+                [THEME.MONOKAI, t('optionsAdvancedCodeEditor_themeDark')],
+            ],
+        })}
+        ${selectHTML({
+            setting: 'advancedCodeEditorFontSize',
+            labelKey: 'optionsAdvancedCodeEditor_fontSize',
+            options: [
+                [0, t('optionsAdvancedCodeEditor_sameAsOdoo')],
+                ...FONT_SIZES.map((size) => [size, `${size} px`]),
+            ],
+        })}
+    </div>`;
+
+function readControl(control) {
+    if (control.type === 'checkbox') return control.checked;
+    return typeof configuration.defaultSettings[control.dataset.setting] === 'number'
+        ? Number(control.value)
+        : control.value;
+}
+
+/**
+ * Menu of the line above an editor: the switches of the options page, one click away from the code.
+ * @param {HTMLButtonElement} button opens and closes it
+ * @param {object} options
+ * @param {object[]} options.tools the ones to show
+ * @param {(setting: object) => Promise<void>} options.onChange saves and applies {key: value}
+ * @param {() => void} options.onEscape
+ */
+export function createToolsMenu(button, { tools, onChange, onEscape }) {
+    const menu = stringToHTML(menuHTML(tools));
+    const controls = [...menu.querySelectorAll('[data-setting]')];
+    let opened;
+    // The browser handles the click outside, and the second click on the button
+    button.popoverTargetElement = menu;
+
+    const fill = async () => {
+        const settings = await StorageSync.get(configuration.defaultSettings);
+        for (const control of controls) {
+            const value = settings[control.dataset.setting];
+            if (control.type === 'checkbox') control.checked = value;
+            else control.value = String(value);
+        }
+    };
+
+    // Removed with its editor (record closed, dialog left), an open menu says nothing: Esc must go back to Odoo
+    const isOpen = () => {
+        if (menu.matches(':popover-open')) return true;
+        opened?.abort();
+        return false;
+    };
+
+    const place = () => {
+        if (!isOpen()) return;
+        const { top, bottom, right } = button.getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        const below = clientHeight - bottom;
+        const isBelow = below >= menu.scrollHeight + MARGIN || below >= top;
+        Object.assign(menu.style, {
+            right: `${Math.max(MARGIN, Math.min(clientWidth - right, clientWidth - menu.offsetWidth - MARGIN))}px`,
+            top: isBelow ? `${bottom}px` : 'auto',
+            bottom: isBelow ? 'auto' : `${clientHeight - top}px`,
+            maxHeight: `${(isBelow ? below : top) - MARGIN}px`,
+        });
+    };
+
+    const onKeydown = (event) => {
+        if (event.key !== 'Escape' || !isOpen()) return;
+        // Odoo would close the dialog around the editor
+        event.preventDefault();
+        event.stopPropagation();
+        menu.hidePopover();
+        onEscape();
+    };
+
+    menu.addEventListener('toggle', ({ newState }) => {
+        opened?.abort();
+        if (newState !== 'open') return;
+        opened = new AbortController();
+        const { signal } = opened;
+        // On the window: the focus may be back in the editor
+        window.addEventListener('keydown', onKeydown, { capture: true, signal });
+        window.addEventListener('scroll', place, { capture: true, passive: true, signal });
+        window.addEventListener('resize', place, { signal });
+        place();
+        menu.focus({ preventScroll: true });
+        fill();
+    });
+
+    // The line keeps the focus in the editor on a mouse press, which would block the lists
+    for (const name of ['mousedown', 'click', 'input']) menu.addEventListener(name, (event) => event.stopPropagation());
+    menu.addEventListener('change', async (event) => {
+        event.stopPropagation();
+        const control = event.target;
+        await onChange({ [control.dataset.setting]: readControl(control) });
+        if (!isOpen()) return;
+        // What is really saved, after an error
+        await fill();
+    });
+    return menu;
+}

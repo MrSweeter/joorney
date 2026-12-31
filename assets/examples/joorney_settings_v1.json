@@ -1,7 +1,12 @@
 {
     "adminDebugLoginRunbotEnabled": true,
+    "advancedCodeEditorAutoStart": false,
     "advancedCodeEditorEnabled": false,
+    "advancedCodeEditorFontSize": 0,
+    "advancedCodeEditorSuggestions": true,
+    "advancedCodeEditorTheme": "odoo",
     "advancedCodeEditorWhitelistMode": false,
+    "advancedCodeEditorWrap": false,
     "ambientEnabled": true,
     "ambientHemisphere": "north",
     "ambientSnow": "globe",

@@ -525,6 +525,9 @@
     "advancedCodeEditor_lineOff": {
         "message": "Éditeur standard. Passer en mode Joorney"
     },
+    "advancedCodeEditor_lineOn": {
+        "message": "Mode Joorney"
+    },
     "advancedCodeEditor_lineOnSuggestions": {
         "message": "Mode Joorney. Ctrl+Espace pour les suggestions"
     },
@@ -3333,6 +3336,48 @@
     "optionsPinMessage_defaultShownHelp": {
         "message": "Les enregistrements s'ouvrent avec les messages épinglés déjà affichés dans le chatter."
     },
+    "optionsAdvancedCodeEditor_autoStart": {
+        "message": "Ouvrir les éditeurs en mode Joorney"
+    },
+    "optionsAdvancedCodeEditor_autoStartHelp": {
+        "message": "Sans clic. La ligne au-dessus du code permet toujours de revenir à l'éditeur standard. Les onglets Odoo prennent un changement en compte au prochain chargement de la page."
+    },
+    "optionsAdvancedCodeEditor_toolsTitle": {
+        "message": "Outils"
+    },
+    "optionsAdvancedCodeEditor_toolsHelp": {
+        "message": "Un changement fait ici s'applique la prochaine fois qu'un éditeur passe en mode Joorney. Le menu Outils au-dessus du code change tout de suite l'éditeur ouvert. Un outil désactivé laisse l'éditeur d'Odoo tel quel."
+    },
+    "optionsAdvancedCodeEditor_suggestions": {
+        "message": "Suggestions"
+    },
+    "optionsAdvancedCodeEditor_suggestionsHelp": {
+        "message": "Champs, méthodes, balises et widgets pendant la saisie, ou avec Ctrl+Espace."
+    },
+    "optionsAdvancedCodeEditor_displayTitle": {
+        "message": "Affichage"
+    },
+    "optionsAdvancedCodeEditor_displayHelp": {
+        "message": "Uniquement quand un éditeur est en mode Joorney."
+    },
+    "optionsAdvancedCodeEditor_wrap": {
+        "message": "Retour à la ligne automatique"
+    },
+    "optionsAdvancedCodeEditor_wrapHelp": {
+        "message": "Les longues lignes continuent en dessous au lieu de sortir de l'éditeur."
+    },
+    "optionsAdvancedCodeEditor_theme": {
+        "message": "Thème"
+    },
+    "optionsAdvancedCodeEditor_themeDark": {
+        "message": "Sombre (Monokai)"
+    },
+    "optionsAdvancedCodeEditor_fontSize": {
+        "message": "Taille du texte"
+    },
+    "optionsAdvancedCodeEditor_sameAsOdoo": {
+        "message": "Comme Odoo"
+    },
     "feature_advancedCodeEditor_name": {
         "message": "L'as du code"
     },
@@ -3340,6 +3385,6 @@
         "message": "Suggestions pendant la saisie dans les éditeurs de code."
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }

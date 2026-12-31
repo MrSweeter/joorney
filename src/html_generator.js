@@ -254,7 +254,8 @@ export function generateActionButton({ name, label, title, icon }) {
 }
 
 /**
- * Line above an Odoo component, as wide as it: a button with the logo and the current state, both filled by the caller.
+ * Line above an Odoo component, as wide as it: a button with the logo and the current state, and a button for a menu. Both
+ * filled by the caller.
  */
 export function generateStatusLine({ name, title }) {
     ensureJoorneyStyle();
@@ -264,6 +265,7 @@ export function generateStatusLine({ name, title }) {
 				<img alt="" />
 				<span></span>
 			</button>
+			<button type="button" class="joorney-status-menu-toggle" title="${escapeHTML(injectedTitle())}" hidden></button>
 		</div>
 	`);
 }

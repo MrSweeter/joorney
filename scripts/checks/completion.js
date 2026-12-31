@@ -1,6 +1,8 @@
 // Check what Advanced Code Editor suggests at the cursor (src/features/advancedCodeEditor/page).
 // Exit code 1 on error.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import configuration from '../../src/features/advancedCodeEditor/configuration.js';
 import { CONTEXT, getCompletionContext } from '../../src/features/advancedCodeEditor/page/context.js';
 import { getVariables } from '../../src/features/advancedCodeEditor/page/odoo_names.js';
 import { getXMLContext } from '../../src/features/advancedCodeEditor/page/xml_context.js';
@@ -15,6 +17,7 @@ import {
     getSubViewPath,
     getViewScope,
 } from '../../src/features/advancedCodeEditor/page/xml_scope.js';
+import { TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
 
 const CASES = {
     [CONTEXT.NAME]: ['', 'rec', 'if record', 'x = env[rec', 'record.name + rec', 'log(', 'myrecord'],
@@ -483,6 +486,15 @@ for (const [version, hasBinaryBytes, hasDialogSize] of VERSIONS) {
 }
 assert.ok(getViewValues('form', 'dialog_size').includes('md'), 'values of dialog_size');
 
+const { web_accessible_resources: resources } = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+for (const { id, setting, files } of TOOLS) {
+    assert.equal(configuration.defaultSettings[setting], true, `default setting of ${id}`);
+    for (const file of files) {
+        assert.ok(fs.existsSync(file), `${file} of ${id}`);
+        assert.ok(resources[0].resources.includes(file), `${file} in the manifest`);
+    }
+}
+
 const count = [
     Object.values(CASES).flat(),
     Object.keys(RECORD_PATHS),
@@ -492,5 +504,6 @@ const count = [
     Object.keys(XML_SCOPES),
     SUB_VIEW_TAGS,
     VERSIONS,
+    TOOLS,
 ].flat().length;
 console.info(`${count} completion cases checked`);

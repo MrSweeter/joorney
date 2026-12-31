@@ -1,3 +1,4 @@
+import { FONT_SIZES, THEME, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
 import { escapeHTML } from '../../../src/html_generator.js';
 import { t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
@@ -279,7 +280,53 @@ const pinMessage = () => `
     ${popupHelpHTML(t('optionsFeature_behaviourHelp'))}
 `;
 
-const BLOCKS = { awesomeLoading, awesomeStyle, unfocusApp, themeSwitch, contextOdooMenus, pinMessage };
+const advancedCodeEditor = () => `
+    ${optHTML({
+        setting: 'advancedCodeEditorAutoStart',
+        icon: 'power_settings_new',
+        labelKey: 'optionsAdvancedCodeEditor_autoStart',
+        helpKey: 'optionsAdvancedCodeEditor_autoStartHelp',
+    })}
+    ${subtitleHTML(t('optionsAdvancedCodeEditor_toolsTitle'), t('optionsAdvancedCodeEditor_toolsHelp'))}
+    ${TOOLS.map(optHTML).join('')}
+    ${subtitleHTML(t('optionsAdvancedCodeEditor_displayTitle'), t('optionsAdvancedCodeEditor_displayHelp'))}
+    ${[
+        {
+            setting: 'advancedCodeEditorWrap',
+            icon: 'swap_horiz',
+            labelKey: 'optionsAdvancedCodeEditor_wrap',
+            helpKey: 'optionsAdvancedCodeEditor_wrapHelp',
+        },
+    ]
+        .map(optHTML)
+        .join('')}
+    <div class="joorney-ts-fields">
+        <div>
+            <label class="joorney-label" for="joorney_advanced_code_editor_theme" data-i18n="optionsAdvancedCodeEditor_theme">Theme</label>
+            <select id="joorney_advanced_code_editor_theme" class="joorney-input">
+                <option value="${THEME.ODOO}" data-i18n="optionsAdvancedCodeEditor_sameAsOdoo">Same as Odoo</option>
+                <option value="${THEME.MONOKAI}" data-i18n="optionsAdvancedCodeEditor_themeDark">Dark (Monokai)</option>
+            </select>
+        </div>
+        <div>
+            <label class="joorney-label" for="joorney_advanced_code_editor_font_size" data-i18n="optionsAdvancedCodeEditor_fontSize">Font size</label>
+            <select id="joorney_advanced_code_editor_font_size" class="joorney-input">
+                <option value="0" data-i18n="optionsAdvancedCodeEditor_sameAsOdoo">Same as Odoo</option>
+                ${FONT_SIZES.map((size) => `<option value="${size}">${size} px</option>`).join('')}
+            </select>
+        </div>
+    </div>
+`;
+
+const BLOCKS = {
+    advancedCodeEditor,
+    awesomeLoading,
+    awesomeStyle,
+    unfocusApp,
+    themeSwitch,
+    contextOdooMenus,
+    pinMessage,
+};
 
 export function settingsBlockHTML(featureID) {
     const block = SHARED_BLOCK[featureID] ?? featureID;

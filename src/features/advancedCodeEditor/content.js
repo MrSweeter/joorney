@@ -1,14 +1,15 @@
 import ContentFeature from '../../generic/content.js';
 import { generateStatusLine } from '../../html_generator.js';
 import { ToastManager } from '../../toast/index.js';
-import { Console, Runtime } from '../../utils/browser.js';
+import { Console, Runtime, StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import { sanitizeVersion } from '../../utils/version.js';
 import configuration from './configuration.js';
-import { isSupportedEditor } from './editors.js';
+import { isReadOnly, isSupportedEditor } from './editors.js';
 import { DATA, dispatch, EVENT } from './events.js';
 import { getEditedModel, getGroups, getMethods, isInScope, resolvePaths } from './model.js';
-import { TOOLS } from './tools.js';
+import { TOOL, TOOLS } from './tools.js';
+import { createToolsMenu } from './tools_menu.js';
 
 const LINE_NAME = 'joorney_advanced_code_editor_line';
 const PAGE_SCRIPT = 'page/advanced_code_editor.js';
@@ -16,6 +17,8 @@ const PAGE_SCRIPT = 'page/advanced_code_editor.js';
 // State of the editors in Joorney mode. Kept between two navigations: the feature is created again (e.g. once a new
 // record is saved), the editor stays
 const joorneyEditors = new WeakMap();
+// Started by themselves once: an editor switched back to standard stays so
+const autoStartedEditors = new WeakSet();
 const loadedFiles = new Map();
 
 // Ace lives in the page, out of reach of a content script. Nothing is added to the page before the user asks for it
@@ -49,7 +52,14 @@ function loadPageScript(file) {
     });
 }
 
+function getModeLabel(state) {
+    if (!state) return t('advancedCodeEditor_lineOff');
+    const hasSuggestions = state.tools.includes(TOOL.SUGGESTIONS);
+    return hasSuggestions ? t('advancedCodeEditor_lineOnSuggestions') : t('advancedCodeEditor_lineOn');
+}
+
 const getToggle = (line) => line.querySelector('.joorney-status-toggle');
+const getMenuToggle = (line) => line.querySelector('.joorney-status-menu-toggle');
 
 /**
  * @param {{tools: string[]}} [state] none for the standard editor
@@ -59,9 +69,20 @@ function showState(line, state) {
     line.classList.toggle('joorney-status-on', Boolean(state));
     toggle.setAttribute('aria-pressed', String(Boolean(state)));
     toggle.querySelector('img').src = Runtime.getURL(state ? 'images/icon_128.svg' : 'images/icon_128_grey.svg');
-    toggle.querySelector('span').textContent = state
-        ? t('advancedCodeEditor_lineOnSuggestions')
-        : t('advancedCodeEditor_lineOff');
+    toggle.querySelector('span').textContent = getModeLabel(state);
+    getMenuToggle(line).hidden = !state;
+}
+
+async function readSettings() {
+    const settings = await StorageSync.get(configuration.defaultSettings);
+    return {
+        tools: TOOLS.filter((tool) => settings[tool.setting]),
+        display: {
+            theme: settings.advancedCodeEditorTheme,
+            fontSize: settings.advancedCodeEditorFontSize,
+            wrap: settings.advancedCodeEditorWrap,
+        },
+    };
 }
 
 export default class AdvancedCodeEditorContentFeature extends ContentFeature {
@@ -73,6 +94,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         this._editorElements = document.getElementsByClassName('ace_editor');
         this._lines = new Map();
         this._modeObserver = null;
+        this._isAutoStart = false;
     }
 
     // "19.3" for "saas~19.3": the versions are compared as numbers
@@ -90,6 +112,11 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
             attributeFilter: ['data-mode'],
             subtree: true,
         });
+        this.updateLines();
+
+        const { advancedCodeEditorAutoStart } = await StorageSync.get(configuration.defaultSettings);
+        if (this._unloaded || !advancedCodeEditorAutoStart) return;
+        this._isAutoStart = true;
         this.updateLines();
     }
 
@@ -120,6 +147,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
             if (!this._lines.has(element)) this._lines.set(element, this.createLine(element));
             const line = this._lines.get(element);
             if (line.nextElementSibling !== element) element.before(line);
+            if (this._isAutoStart) this.autoStart(element, line);
         }
     }
 
@@ -133,7 +161,28 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
             event.stopPropagation();
         };
         getToggle(line).onclick = () => this.toggleJoorneyMode(element, line);
+        const menuToggle = getMenuToggle(line);
+        menuToggle.textContent = t('optionsAdvancedCodeEditor_toolsTitle');
+        line.append(
+            createToolsMenu(menuToggle, {
+                tools: TOOLS,
+                onChange: (setting) => this.changeSetting(element, setting),
+                // Not the element itself: the focus of Ace is on its input
+                onEscape: () => element.querySelector('.ace_text-input')?.focus({ preventScroll: true }),
+            })
+        );
         return line;
+    }
+
+    async autoStart(element, line) {
+        if (autoStartedEditors.has(element) || joorneyEditors.has(element) || isReadOnly(element)) return;
+        autoStartedEditors.add(element);
+        try {
+            await this.startJoorneyMode(element, line, { hasFocus: false });
+        } catch (error) {
+            // Nobody asked for this editor: it stays standard, a click says what is wrong
+            Console.warn(error);
+        }
     }
 
     async toggleJoorneyMode(element, line) {
@@ -141,29 +190,61 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         if (joorneyEditors.has(element)) {
             joorneyEditors.delete(element);
             showState(line);
-            dispatch(element, EVENT.TOGGLE, { enabled: false });
+            dispatch(element, EVENT.TOGGLE, { enabled: false, hasFocus: true });
             return;
         }
         try {
-            await this.startJoorneyMode(element, line);
+            await this.startJoorneyMode(element, line, { hasFocus: true });
         } catch (error) {
             ToastManager.error(this.configuration.id, t('common_error_title'), error.message);
         }
     }
 
-    async startJoorneyMode(element, line) {
+    /**
+     * @param {{hasFocus: boolean}} options whether the editor takes the focus
+     */
+    async startJoorneyMode(element, line, { hasFocus }) {
         const button = getToggle(line);
         button.disabled = true;
         try {
-            await loadPageScripts(TOOLS);
+            const { version } = this;
+            const { tools, display } = await readSettings();
+            await loadPageScripts(tools);
             if (!element.isConnected) return;
-            const state = { tools: TOOLS.map(({ id }) => id) };
+            const state = { tools: tools.map(({ id }) => id) };
             joorneyEditors.set(element, state);
             showState(line, state);
-            dispatch(element, EVENT.TOGGLE, { enabled: true, version: this.version, tools: state.tools });
+            dispatch(element, EVENT.TOGGLE, { enabled: true, hasFocus, version, display, tools: state.tools });
         } finally {
             button.disabled = false;
         }
+    }
+
+    /**
+     * From the Tools menu: saved for every editor, applied to this one. The others follow when they switch to Joorney mode.
+     */
+    async changeSetting(element, setting) {
+        if (this.unloadIfOrphaned()) return;
+        try {
+            await StorageSync.set(setting);
+            await this.updateJoorneyMode(element);
+        } catch (error) {
+            ToastManager.error(this.configuration.id, t('common_error_title'), error.message);
+        }
+    }
+
+    async updateJoorneyMode(element) {
+        const state = joorneyEditors.get(element);
+        if (!state) return;
+        const change = Symbol('change');
+        state.change = change;
+        const { version } = this;
+        const { tools, display } = await readSettings();
+        await loadPageScripts(tools);
+        // Back to the standard editor, or changed again, while the files were loading
+        if (joorneyEditors.get(element) !== state || state.change !== change) return;
+        state.tools = tools.map(({ id }) => id);
+        dispatch(element, EVENT.TOGGLE, { enabled: true, hasFocus: false, version, display, tools: state.tools });
     }
 
     onEditorState(event) {

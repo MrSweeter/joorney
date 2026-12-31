@@ -132,6 +132,7 @@
     --joorney-orange: #fca311;
     --joorney-line-hover: #eceef2;
     --joorney-line-background: #f9fafc;
+    --joorney-line-off: #8a93a6;
     position: relative;
     display: flex;
     align-items: stretch;
@@ -179,6 +180,74 @@
     outline: 2px solid var(--joorney-orange);
     outline-offset: -2px;
 }
+.joorney-status-menu-toggle::after {
+    content: " \25BE";
+}
+/* A popover: over Odoo's dialogs. No 'display', it would show the closed menu */
+.joorney-status-menu {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: 260px;
+    margin: 0;
+    padding: 4px 0;
+    border: 1px solid var(--joorney-line-off);
+    border-radius: 4px;
+    outline: none;
+    background-color: var(--joorney-line-background);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    color: inherit;
+    font-size: 12px;
+    line-height: 18px;
+    overflow-y: auto;
+}
+.joorney-status-menu > label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 4px 12px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.joorney-status-menu > label:hover {
+    background-color: var(--joorney-line-hover);
+}
+.joorney-status-menu > hr {
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--joorney-line-off);
+    opacity: 0.4;
+}
+.joorney-status-menu select {
+    max-width: 140px;
+    padding: 1px 4px;
+    border: 1px solid var(--joorney-line-off);
+    border-radius: 3px;
+    background-color: var(--joorney-line-background);
+    color: inherit;
+    font: inherit;
+}
+.joorney-status-menu input {
+    flex-shrink: 0;
+    appearance: none;
+    width: 26px;
+    height: 14px;
+    margin: 0;
+    border: 0;
+    border-radius: 7px;
+    background: radial-gradient(circle at 7px 7px, #fff 5px, transparent 5.5px) var(--joorney-line-off);
+    cursor: pointer;
+}
+.joorney-status-menu input:checked {
+    background: radial-gradient(circle at 19px 7px, #fff 5px, transparent 5.5px) #b86a00;
+}
+.joorney-status-menu :is(input, select):focus-visible {
+    outline: 2px solid var(--joorney-orange);
+    outline-offset: 1px;
+}
 .joorney-status-on {
     border-bottom: 1px solid var(--joorney-orange);
     color: #13213c;
@@ -191,6 +260,7 @@
     border-color: #111;
     border-bottom-color: #8a93a6;
     color: #c9cbc4;
+    color-scheme: dark;
 }
 .joorney-editor-mode.joorney-status-on:has(+ .ace_dark) {
     border-bottom-color: var(--joorney-orange);
