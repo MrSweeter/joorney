@@ -19,13 +19,14 @@ import {
     getSubViewPath,
     getViewScope,
 } from '../../src/features/advancedCodeEditor/page/xml_scope.js';
+import { SAMPLE_COMPLETIONS } from '../../src/features/advancedCodeEditor/sample_code.js';
 import {
     downloadTheme,
     isDownloadedTheme,
     readThemeStyle,
     THEMES,
 } from '../../src/features/advancedCodeEditor/themes.js';
-import { isToolNeeded, THEME, TOOL, TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
+import { isToolNeeded, THEME, TOOL, TOOL_GROUPS, TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
 
 const CASES = {
     [CONTEXT.NAME]: ['', 'rec', 'if record', 'x = env[rec', 'record.name + rec', 'log(', 'myrecord'],
@@ -673,6 +674,18 @@ for (const [version, isNeeded] of Object.entries({ '18.0': true, 19.3: true, 19.
     assert.equal(isToolNeeded(search, version), isNeeded, `search of Joorney in ${version}`);
     assert.ok(isToolNeeded({}, version), `other tools in ${version}`);
 }
+
+// The options page
+assert.deepEqual(
+    TOOL_GROUPS.flatMap(({ tools }) => tools).sort(),
+    TOOLS.map(({ id }) => id).sort(),
+    'each tool in one group'
+);
+const { typed, variables, snippets } = SAMPLE_COMPLETIONS;
+const snippetNames = getPythonSnippets(`    ${typed}`).map(({ name }) => name);
+for (const name of snippets) assert.ok(snippetNames.includes(name), `snippet ${name} of the sample`);
+for (const name of variables) assert.ok(getVariables('18.0').includes(name), `variable ${name} of the sample`);
+for (const name of [...snippets, ...variables]) assert.ok(name.startsWith(typed), `${name} for "${typed}"`);
 
 const { web_accessible_resources: resources } = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
 for (const { id, setting, files } of TOOLS) {

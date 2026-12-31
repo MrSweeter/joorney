@@ -18,6 +18,7 @@ export const TOOL = {
 /**
  * Each tool has its switch in the options page. `files` are the Ace extensions it needs, loaded only when it is on.
  * `odooVersion` is the first one shipping the tool itself: Joorney leaves it to Odoo from there.
+ * The Tools menu follows this order, the options page the one of TOOL_GROUPS.
  */
 export const TOOLS = [
     {
@@ -27,6 +28,7 @@ export const TOOLS = [
         icon: 'auto_awesome',
         labelKey: 'optionsAdvancedCodeEditor_suggestions',
         helpKey: 'optionsAdvancedCodeEditor_suggestionsHelp',
+        shortcuts: [['Ctrl', 'Space']],
     },
     {
         id: TOOL.SNIPPETS,
@@ -45,6 +47,10 @@ export const TOOLS = [
         icon: 'search',
         labelKey: 'optionsAdvancedCodeEditor_search',
         helpKey: 'optionsAdvancedCodeEditor_searchHelp',
+        shortcuts: [
+            ['Ctrl', 'F'],
+            ['Ctrl', 'H'],
+        ],
     },
     {
         id: TOOL.PALETTE,
@@ -53,6 +59,7 @@ export const TOOLS = [
         icon: 'terminal',
         labelKey: 'optionsAdvancedCodeEditor_palette',
         helpKey: 'optionsAdvancedCodeEditor_paletteHelp',
+        shortcuts: [['F1'], ['Ctrl', 'L']],
     },
     {
         id: TOOL.STATUS_BAR,
@@ -69,6 +76,7 @@ export const TOOLS = [
         icon: 'open_in_new',
         labelKey: 'optionsAdvancedCodeEditor_links',
         helpKey: 'optionsAdvancedCodeEditor_linksHelp',
+        shortcuts: [['Ctrl', 'click']],
     },
     {
         id: TOOL.HOVER,
@@ -85,6 +93,16 @@ export const TOOLS = [
         icon: 'web_asset',
         labelKey: 'optionsAdvancedCodeEditor_fullScreen',
         helpKey: 'optionsAdvancedCodeEditor_fullScreenHelp',
+        shortcuts: [['Esc']],
+    },
+];
+
+export const TOOL_GROUPS = [
+    { labelKey: 'optionsAdvancedCodeEditor_groupWrite', tools: [TOOL.SUGGESTIONS, TOOL.SNIPPETS] },
+    { labelKey: 'optionsAdvancedCodeEditor_groupUnderstand', tools: [TOOL.HOVER, TOOL.LINKS] },
+    {
+        labelKey: 'optionsAdvancedCodeEditor_groupMove',
+        tools: [TOOL.SEARCH, TOOL.PALETTE, TOOL.STATUS_BAR, TOOL.FULL_SCREEN],
     },
 ];
 

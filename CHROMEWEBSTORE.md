@@ -132,7 +132,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | raw.githubusercontent.com | none | `store/odoo.json`, `store/announce.json` |
 | www.odoo.com | none (public event search) | every background start, cached 30 days |
 | cdnjs.cloudflare.com, fonts.googleapis.com | none | popup and options CSS and fonts |
-| cdn.jsdelivr.net | none (asked by the background script, without the address of the Odoo site) | Ace of Code, when the user chose a theme other than Monokai: one CSS file of a pinned version of `ace-builds`, kept by the browser for up to a year, as jsDelivr asks, because the file of a pinned version never changes |
+| cdn.jsdelivr.net | none (asked by the background script, without the address of the Odoo site) | Ace of Code, when an editor or the settings page of the feature shows a theme that the user chose, other than Monokai: one CSS file of a pinned version of `ace-builds`, kept by the browser for up to a year, as jsDelivr asks, because the file of a pinned version never changes |
 | media.tenor.com, github.githubassets.com, static.wikia.nocookie.net | none | default images (Awesome Loading) |
 
 ## Privacy Policy

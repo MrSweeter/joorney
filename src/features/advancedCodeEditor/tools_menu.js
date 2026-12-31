@@ -2,13 +2,16 @@ import { escapeHTML, stringToHTML } from '../../html_generator.js';
 import { StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
+import { getShortcutLabels } from './shortcuts.js';
 import { themeOptionsHTML } from './theme_options.js';
 import { FONT_SIZES } from './tools.js';
 
 const MARGIN = 4;
 
-const switchHTML = ({ setting, labelKey, helpKey }) => `
-    <label title="${escapeHTML(t(helpKey))}">
+const getHelp = (tool) => [t(tool.helpKey), getShortcutLabels(tool).join(', ')].filter(Boolean).join('\n');
+
+const switchHTML = ({ setting, labelKey, helpKey, shortcuts }) => `
+    <label title="${escapeHTML(getHelp({ helpKey, shortcuts }))}">
         <span>${escapeHTML(t(labelKey))}</span>
         <input type="checkbox" role="switch" data-setting="${escapeHTML(setting)}" />
     </label>`;

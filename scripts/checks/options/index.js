@@ -169,6 +169,8 @@ async function openTab(port) {
     const answer = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
     const tab = await connect((await answer.json()).webSocketDebuggerUrl);
     for (const domain of ['Page', 'Runtime', 'Log']) await tab.send(`${domain}.enable`);
+    // Chrome doesn't draw a tab behind the others: a ResizeObserver would never answer there
+    await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     return tab;
 }
 

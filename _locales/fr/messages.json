@@ -3401,13 +3401,16 @@
         "message": "Outils"
     },
     "optionsAdvancedCodeEditor_toolsHelp": {
-        "message": "Un changement fait ici s'applique la prochaine fois qu'un éditeur passe en mode Joorney. Le menu Outils au-dessus du code change tout de suite l'éditeur ouvert. Un outil désactivé laisse l'éditeur d'Odoo tel quel."
+        "message": "Pointez un outil pour le voir dans l'exemple. Les changements s'appliquent la prochaine fois qu'un éditeur passe en mode Joorney ; pour changer un éditeur ouvert, utilisez son menu Outils."
+    },
+    "optionsAdvancedCodeEditor_extensions": {
+        "message": "Ces outils utilisent des extensions de l'éditeur Ace :"
     },
     "optionsAdvancedCodeEditor_suggestions": {
         "message": "Suggestions"
     },
     "optionsAdvancedCodeEditor_suggestionsHelp": {
-        "message": "Champs, méthodes, balises et widgets pendant la saisie, ou avec Ctrl+Espace."
+        "message": "Champs, méthodes, balises et widgets pendant la saisie."
     },
     "optionsAdvancedCodeEditor_snippets": {
         "message": "Extraits de code Odoo"
@@ -3419,13 +3422,13 @@
         "message": "Rechercher et remplacer"
     },
     "optionsAdvancedCodeEditor_searchHelp": {
-        "message": "Ctrl+F pour chercher dans tout le code, Ctrl+H pour remplacer. À partir d'Odoo 19.4, Odoo a sa propre recherche : cet interrupteur n'y change rien."
+        "message": "Dans tout le code."
     },
     "optionsAdvancedCodeEditor_palette": {
         "message": "Palette de commandes"
     },
     "optionsAdvancedCodeEditor_paletteHelp": {
-        "message": "F1 liste toutes les commandes de l'éditeur avec leur raccourci, Ctrl+L va à une ligne."
+        "message": "Toutes les commandes de l'éditeur avec leur raccourci, ou aller à une ligne."
     },
     "optionsAdvancedCodeEditor_statusBar": {
         "message": "Position du curseur"
@@ -3437,7 +3440,7 @@
         "message": "Liens"
     },
     "optionsAdvancedCodeEditor_linksHelp": {
-        "message": "Ctrl+clic sur un champ, un modèle, un groupe ou une action ouvre sa définition dans un nouvel onglet. Ajouter un curseur devient Ctrl+Alt+clic."
+        "message": "Ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action dans un nouvel onglet. Ajouter un curseur devient Ctrl+Alt+clic."
     },
     "optionsAdvancedCodeEditor_hover": {
         "message": "Aide au survol"
@@ -3449,13 +3452,7 @@
         "message": "Plein écran"
     },
     "optionsAdvancedCodeEditor_fullScreenHelp": {
-        "message": "Un bouton au-dessus du code pour utiliser toute la fenêtre, Échap pour quitter."
-    },
-    "optionsAdvancedCodeEditor_displayTitle": {
-        "message": "Affichage"
-    },
-    "optionsAdvancedCodeEditor_displayHelp": {
-        "message": "Uniquement quand un éditeur est en mode Joorney."
+        "message": "Un bouton au-dessus du code pour utiliser toute la fenêtre, une touche pour quitter."
     },
     "optionsAdvancedCodeEditor_wrap": {
         "message": "Retour à la ligne automatique"
@@ -3489,6 +3486,33 @@
     },
     "optionsAdvancedCodeEditor_sameAsOdoo": {
         "message": "Comme Odoo"
+    },
+    "optionsAdvancedCodeEditor_groupWrite": {
+        "message": "Écrire"
+    },
+    "optionsAdvancedCodeEditor_groupUnderstand": {
+        "message": "Comprendre"
+    },
+    "optionsAdvancedCodeEditor_groupMove": {
+        "message": "Se déplacer"
+    },
+    "optionsAdvancedCodeEditor_keySpace": {
+        "message": "Espace"
+    },
+    "optionsAdvancedCodeEditor_keyEscape": {
+        "message": "Échap"
+    },
+    "optionsAdvancedCodeEditor_keyClick": {
+        "message": "clic"
+    },
+    "optionsAdvancedCodeEditor_beforeVersionHelp": {
+        "message": "À partir d'Odoo $version$, Odoo a sa propre recherche : cet interrupteur n'y change rien.",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "19.4"
+            }
+        }
     },
     "feature_advancedCodeEditor_name": {
         "message": "L'as du code"

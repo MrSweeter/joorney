@@ -1,5 +1,6 @@
+import { getShortcutLabels } from '../../../src/features/advancedCodeEditor/shortcuts.js';
 import { themeOptionsHTML } from '../../../src/features/advancedCodeEditor/theme_options.js';
-import { FONT_SIZES, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
+import { ACE_VERSION, FONT_SIZES, TOOL, TOOL_GROUPS, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
 import { escapeHTML } from '../../../src/html_generator.js';
 import { t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
@@ -281,49 +282,95 @@ const pinMessage = () => `
     ${popupHelpHTML(t('optionsFeature_behaviourHelp'))}
 `;
 
+//#region Ace of Code
+const SHORT_HELP = {
+    id: TOOL.HOVER,
+    setting: 'advancedCodeEditorShortHelp',
+    icon: 'subdirectory_arrow_right',
+    labelKey: 'optionsAdvancedCodeEditor_shortHelp',
+    helpKey: 'optionsAdvancedCodeEditor_shortHelpHelp',
+    isNested: true,
+};
+
+// `data-scene`: what the sample shows while the tool is pointed at, see option_customization.js
+function toolHTML(tool) {
+    const { id: scene, setting, icon, labelKey, helpKey, odooVersion, isNested } = tool;
+    const id = `joorney_setting_${setting}`;
+    const keys = getShortcutLabels(tool).map((label) => `<kbd>${escapeHTML(label)}</kbd>`);
+    const help = [t(helpKey), odooVersion && t('optionsAdvancedCodeEditor_beforeVersionHelp', odooVersion)];
+    return `
+        <div class="joorney-opt${isNested ? ' is-nested' : ''}" data-scene="${escapeHTML(scene)}">
+            ${iconHTML(icon)}
+            <div>
+                <label class="joorney-opt-label" for="${id}">${escapeHTML(t(labelKey))}</label>${keys.join('')}
+                <p class="joorney-opt-help" id="${id}_help">${escapeHTML(help.filter(Boolean).join(' '))}</p>
+            </div>
+            ${switchHTML({ on: false, label: t(labelKey), attributes: `id="${id}" data-setting="${escapeHTML(setting)}" aria-describedby="${id}_help"` })}
+        </div>
+    `;
+}
+
+function toolGroupHTML({ labelKey, tools }) {
+    const rows = tools
+        .map((id) => TOOLS.find((tool) => tool.id === id))
+        .flatMap((tool) => (tool.id === SHORT_HELP.id ? [tool, SHORT_HELP] : [tool]));
+    return `
+        <div role="group" aria-label="${escapeHTML(t(labelKey))}">
+            <h3>${escapeHTML(t(labelKey))}</h3>
+            ${rows.map(toolHTML).join('')}
+        </div>
+    `;
+}
+
+function aceExtensionsHTML() {
+    const files = new Set(TOOLS.flatMap((tool) => tool.files));
+    const links = Array.from(files, (file) => {
+        const name = file.match(/ext-(\w+)\.js$/)[1];
+        return `<a href="https://github.com/ajaxorg/ace/blob/v${ACE_VERSION}/src/ext/${name}.js" target="_blank" rel="noopener">${name}</a>`;
+    });
+    return `<p class="joorney-help joorney-ace-credit">${escapeHTML(t('optionsAdvancedCodeEditor_extensions'))} ${links.join(', ')}</p>`;
+}
+
 const advancedCodeEditor = () => `
-    ${optHTML({
-        setting: 'advancedCodeEditorAutoStart',
-        icon: 'power_settings_new',
-        labelKey: 'optionsAdvancedCodeEditor_autoStart',
-        helpKey: 'optionsAdvancedCodeEditor_autoStartHelp',
-    })}
+    <style id="joorney_advanced_code_editor_theme_style"></style>
+    <div>
+        ${optHTML({
+            setting: 'advancedCodeEditorAutoStart',
+            icon: 'power_settings_new',
+            labelKey: 'optionsAdvancedCodeEditor_autoStart',
+            helpKey: 'optionsAdvancedCodeEditor_autoStartHelp',
+        })}
+    </div>
     ${subtitleHTML(t('optionsAdvancedCodeEditor_toolsTitle'), t('optionsAdvancedCodeEditor_toolsHelp'))}
-    ${TOOLS.map(optHTML).join('')}
-    ${subtitleHTML(t('optionsAdvancedCodeEditor_displayTitle'), t('optionsAdvancedCodeEditor_displayHelp'))}
-    ${[
-        {
-            setting: 'advancedCodeEditorWrap',
-            icon: 'swap_horiz',
-            labelKey: 'optionsAdvancedCodeEditor_wrap',
-            helpKey: 'optionsAdvancedCodeEditor_wrapHelp',
-        },
-        {
-            setting: 'advancedCodeEditorShortHelp',
-            icon: 'help',
-            labelKey: 'optionsAdvancedCodeEditor_shortHelp',
-            helpKey: 'optionsAdvancedCodeEditor_shortHelpHelp',
-        },
-    ]
-        .map(optHTML)
-        .join('')}
-    <div class="joorney-ts-fields">
+    <div id="joorney_advanced_code_editor_sample" class="joorney-ace-sample" inert></div>
+    <div class="joorney-ace-bar">
         <div>
-            <label class="joorney-label" for="joorney_advanced_code_editor_theme" data-i18n="optionsAdvancedCodeEditor_theme">Theme</label>
-            <select id="joorney_advanced_code_editor_theme" class="joorney-input" aria-describedby="joorney_advanced_code_editor_theme_help">
+            <label for="joorney_advanced_code_editor_theme">${escapeHTML(t('optionsAdvancedCodeEditor_theme'))}</label>
+            <span class="joorney-ace-info">
+                <button type="button" class="joorney-icon-btn is-small" aria-label="${escapeHTML(t('optionsAdvancedCodeEditor_themeHelp'))}">?</button>
+                <span id="joorney_advanced_code_editor_theme_help" role="tooltip">${escapeHTML(t('optionsAdvancedCodeEditor_themeHelp'))}</span>
+            </span>
+            <select id="joorney_advanced_code_editor_theme" class="joorney-input" aria-describedby="joorney_advanced_code_editor_theme_help joorney_advanced_code_editor_theme_error">
                 ${themeOptionsHTML()}
             </select>
         </div>
         <div>
-            <label class="joorney-label" for="joorney_advanced_code_editor_font_size" data-i18n="optionsAdvancedCodeEditor_fontSize">Font size</label>
+            <label for="joorney_advanced_code_editor_font_size">${escapeHTML(t('optionsAdvancedCodeEditor_fontSize'))}</label>
             <select id="joorney_advanced_code_editor_font_size" class="joorney-input">
-                <option value="0" data-i18n="optionsAdvancedCodeEditor_sameAsOdoo">Same as Odoo</option>
+                <option value="0">${escapeHTML(t('optionsAdvancedCodeEditor_sameAsOdoo'))}</option>
                 ${FONT_SIZES.map((size) => `<option value="${size}">${size} px</option>`).join('')}
             </select>
         </div>
+        <div>
+            <label for="joorney_setting_advancedCodeEditorWrap" title="${escapeHTML(t('optionsAdvancedCodeEditor_wrapHelp'))}">${escapeHTML(t('optionsAdvancedCodeEditor_wrap'))}</label>
+            ${switchHTML({ on: false, label: t('optionsAdvancedCodeEditor_wrap'), title: t('optionsAdvancedCodeEditor_wrapHelp'), attributes: 'id="joorney_setting_advancedCodeEditorWrap" data-setting="advancedCodeEditorWrap"' })}
+        </div>
     </div>
-    <p class="joorney-help is-small" id="joorney_advanced_code_editor_theme_help" data-i18n="optionsAdvancedCodeEditor_themeHelp">Except Monokai, a theme is downloaded from jsDelivr the first time it is used.</p>
+    <p class="joorney-error" id="joorney_advanced_code_editor_theme_error" role="alert" hidden>${iconHTML('error')}<span>${escapeHTML(t('advancedCodeEditor_themeError'))}</span></p>
+    <div class="joorney-ace-tools">${TOOL_GROUPS.map(toolGroupHTML).join('')}</div>
+    ${aceExtensionsHTML()}
 `;
+//#endregion
 
 const BLOCKS = {
     advancedCodeEditor,

@@ -332,6 +332,48 @@ export const ACTIONS = [
             await expectStored(MENUS, (menus) => Object.keys(menus).length === 8);
         },
     },
+    {
+        name: 'settings-ace',
+        page: 'feature',
+        feature: 'advancedCodeEditor',
+        run: async ({ click, type, find, expect, expectStored }) => {
+            (await find('.joorney-ace-info > button')).focus();
+            await find('#joorney_advanced_code_editor_theme_help');
+            await click('[data-setting="advancedCodeEditorSearch"]');
+            await expectStored('advancedCodeEditorSearch', false);
+            await click('[data-setting="advancedCodeEditorShortHelp"]');
+            await expectStored('advancedCodeEditorShortHelp', false);
+            await click('[data-setting="advancedCodeEditorHover"]');
+            await expectStored('advancedCodeEditorHover', false);
+            const shortHelp = await find('[data-setting="advancedCodeEditorShortHelp"]');
+            await expect(() => shortHelp.disabled, 'the short help needs the help on hover');
+            await click('[data-setting="advancedCodeEditorAutoStart"]');
+            await expectStored('advancedCodeEditorAutoStart', true);
+            await click('[data-setting="advancedCodeEditorWrap"]');
+            await expectStored('advancedCodeEditorWrap', true);
+            await type('#joorney_advanced_code_editor_theme', 'monokai');
+            await expectStored('advancedCodeEditorTheme', 'monokai');
+            await type('#joorney_advanced_code_editor_font_size', '16');
+            await expectStored('advancedCodeEditorFontSize', 16);
+            await find('.joorney-ace-sample .ace-monokai');
+        },
+    },
+    {
+        name: 'settings-ace-opened-on-hosts',
+        page: 'feature',
+        feature: 'advancedCodeEditor',
+        tab: 'hosts',
+        run: async ({ click, expect }) => {
+            await click('#joorney-feature-tab-settings');
+            const isUnderCursor = () => {
+                const [list, cursor] = ['.joorney-ace-completions', '.ace_cursor'].map((selector) =>
+                    document.querySelector(`.joorney-ace-sample ${selector}`).getBoundingClientRect()
+                );
+                return cursor.width + cursor.height > 0 && list.top >= cursor.bottom && list.left >= cursor.left;
+            };
+            await expect(isUnderCursor, 'the suggestions of the sample are under its cursor');
+        },
+    },
 
     // Popup
     {

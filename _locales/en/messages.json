@@ -4112,15 +4112,19 @@
         "description": "Options feature page (Ace of Code): sub-heading of the switches, one per tool"
     },
     "optionsAdvancedCodeEditor_toolsHelp": {
-        "message": "A change made here applies the next time an editor switches to Joorney mode. The Tools menu above the code changes the open editor at once. A tool that is off leaves Odoo's editor as it is.",
-        "description": "Options feature page (Ace of Code): help under the Tools sub-heading"
+        "message": "Point at a tool to see it in the sample. Changes apply the next time an editor switches to Joorney mode; to change an open editor, use its Tools menu.",
+        "description": "Options feature page (Ace of Code): under the Tools sub-heading, above the sample editor. The tools are listed below it"
+    },
+    "optionsAdvancedCodeEditor_extensions": {
+        "message": "These tools use extensions of the Ace editor:",
+        "description": "Options feature page (Ace of Code): under the tools, followed by links to the source of each extension"
     },
     "optionsAdvancedCodeEditor_suggestions": {
         "message": "Suggestions",
         "description": "Options feature page (Ace of Code): switch"
     },
     "optionsAdvancedCodeEditor_suggestionsHelp": {
-        "message": "Fields, methods, tags and widgets while you type, or with Ctrl+Space.",
+        "message": "Fields, methods, tags and widgets while you type.",
         "description": "Help of the Suggestions switch"
     },
     "optionsAdvancedCodeEditor_snippets": {
@@ -4136,7 +4140,7 @@
         "description": "Options feature page (Ace of Code): switch"
     },
     "optionsAdvancedCodeEditor_searchHelp": {
-        "message": "Ctrl+F to search in the whole code, Ctrl+H to replace. From Odoo 19.4, Odoo has its own search: this switch changes nothing there.",
+        "message": "In the whole code.",
         "description": "Help of the Search and replace switch"
     },
     "optionsAdvancedCodeEditor_palette": {
@@ -4144,7 +4148,7 @@
         "description": "Options feature page (Ace of Code): switch"
     },
     "optionsAdvancedCodeEditor_paletteHelp": {
-        "message": "F1 lists every command of the editor with its shortcut, Ctrl+L goes to a line.",
+        "message": "Every command of the editor with its shortcut, or go to a line.",
         "description": "Help of the Command palette switch"
     },
     "optionsAdvancedCodeEditor_statusBar": {
@@ -4160,7 +4164,7 @@
         "description": "Options feature page (Ace of Code): switch"
     },
     "optionsAdvancedCodeEditor_linksHelp": {
-        "message": "Ctrl+click on a field, a model, a group or an action opens its definition in a new tab. Adding a cursor becomes Ctrl+Alt+click.",
+        "message": "Opens the definition of a field, a model, a group or an action in a new tab. Adding a cursor becomes Ctrl+Alt+click.",
         "description": "Help of the Links switch. Without this tool, Ctrl+click adds a cursor"
     },
     "optionsAdvancedCodeEditor_hover": {
@@ -4176,16 +4180,8 @@
         "description": "Options feature page (Ace of Code): switch"
     },
     "optionsAdvancedCodeEditor_fullScreenHelp": {
-        "message": "A button above the code to use the whole window, Esc to leave.",
+        "message": "A button above the code to use the whole window, a key to leave.",
         "description": "Help of the Full screen switch"
-    },
-    "optionsAdvancedCodeEditor_displayTitle": {
-        "message": "Display",
-        "description": "Options feature page (Ace of Code): sub-heading of the theme, font size and line wrap"
-    },
-    "optionsAdvancedCodeEditor_displayHelp": {
-        "message": "Only while an editor is in Joorney mode.",
-        "description": "Options feature page (Ace of Code): help under the Display sub-heading"
     },
     "optionsAdvancedCodeEditor_wrap": {
         "message": "Wrap long lines",
@@ -4209,7 +4205,7 @@
     },
     "optionsAdvancedCodeEditor_themeHelp": {
         "message": "Except Monokai, a theme is downloaded from jsDelivr the first time it is used. If the download fails, the editor uses the theme of Odoo.",
-        "description": "Options feature page (Ace of Code): note about the Theme list. Monokai and jsDelivr are names"
+        "description": "Options feature page (Ace of Code): shown by the \"?\" after the Theme label, and in the Tools menu above an editor. Monokai and jsDelivr are names"
     },
     "optionsAdvancedCodeEditor_themeOdooDark": {
         "message": "Monokai (Odoo dark)",
@@ -4230,6 +4226,40 @@
     "optionsAdvancedCodeEditor_sameAsOdoo": {
         "message": "Same as Odoo",
         "description": "First choice of the Theme and Font size lists: Joorney changes nothing"
+    },
+    "optionsAdvancedCodeEditor_groupWrite": {
+        "message": "Write",
+        "description": "Options feature page (Ace of Code): group of tools (suggestions, snippets)"
+    },
+    "optionsAdvancedCodeEditor_groupUnderstand": {
+        "message": "Understand",
+        "description": "Options feature page (Ace of Code): group of tools (help on hover, links)"
+    },
+    "optionsAdvancedCodeEditor_groupMove": {
+        "message": "Move around",
+        "description": "Options feature page (Ace of Code): group of tools (search, palette, cursor position, full screen)"
+    },
+    "optionsAdvancedCodeEditor_keySpace": {
+        "message": "Space",
+        "description": "Key of a shortcut, as in Ctrl+Space"
+    },
+    "optionsAdvancedCodeEditor_keyEscape": {
+        "message": "Esc",
+        "description": "Key of a shortcut, as written on the keyboard"
+    },
+    "optionsAdvancedCodeEditor_keyClick": {
+        "message": "click",
+        "description": "Mouse click of a shortcut, as in Ctrl+click"
+    },
+    "optionsAdvancedCodeEditor_beforeVersionHelp": {
+        "message": "From Odoo $version$, Odoo has its own search: this switch changes nothing there.",
+        "description": "Tooltip of the 'before 19.4' chip, next to Search and replace",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "19.4"
+            }
+        }
     },
     "feature_advancedCodeEditor_name": {
         "message": "Ace of Code",

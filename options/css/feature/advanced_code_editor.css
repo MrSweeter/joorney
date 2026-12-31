@@ -1,0 +1,446 @@
+/* Settings of Ace of Code: options/pages/feature/settings.js and src/features/advancedCodeEditor/option_sample.js */
+
+/*#region Sample editor. The class names of Ace are only styled inside it */
+.joorney-ace-sample {
+    --joorney-ace-font: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    position: relative;
+    z-index: 1;
+}
+
+.joorney-ace-sample .ace_editor {
+    position: relative;
+    /* Room for the whole help on hover, and under the last line for the suggestions */
+    min-height: 220px;
+    padding-bottom: 6.2em;
+    overflow: hidden;
+    font: var(--joorney-ace-font-size) / 1.35 var(--joorney-ace-font);
+    border: 1px solid var(--joorney-border-strong);
+    border-top: 0;
+}
+
+.joorney-ace-sample .ace_editor.ace_dark {
+    border-color: #111;
+}
+
+.joorney-ace-line {
+    position: relative;
+    display: flex;
+    white-space: pre;
+}
+
+.joorney-ace-line > .ace_gutter {
+    flex: none;
+    width: 3.6em;
+    text-align: right;
+}
+
+.joorney-ace-number {
+    display: block;
+    height: 100%;
+    padding-right: 0.8em;
+}
+
+/* The gutter goes on under the last line */
+.joorney-ace-gutter {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3.6em;
+}
+
+.joorney-ace-text {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-left: 5px;
+}
+
+.is-wrapped .joorney-ace-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.joorney-ace-line .ace_active-line {
+    position: absolute;
+    inset: 0;
+}
+
+.joorney-ace-code {
+    position: relative;
+}
+
+.joorney-ace-line .ace_cursor {
+    display: inline-block;
+    width: 0;
+    height: 1.2em;
+    margin-right: -2px;
+    vertical-align: text-bottom;
+    border-left: 2px solid;
+}
+
+.joorney-ace-link.is-link {
+    border-bottom: 2px solid var(--joorney-orange);
+}
+
+.joorney-ace-sample .is-outlined {
+    outline: 2px solid var(--joorney-navy);
+    outline-offset: -2px;
+}
+
+/* Over the code: Ace's own colors, the same for every light and every dark theme */
+.joorney-ace-over {
+    position: absolute;
+    font: var(--joorney-ace-font-size) / 1.4 var(--joorney-ace-font);
+    color: #111;
+}
+
+.joorney-ace-over i {
+    font-style: normal;
+    opacity: 0.6;
+}
+
+.joorney-ace-over .is-selected {
+    background: #cad6fa;
+}
+
+.joorney-ace-completions {
+    width: min(300px, 60%);
+    background: #fefefe;
+    border: 1px solid lightgray;
+    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.2);
+}
+
+.joorney-ace-completions div {
+    display: flex;
+    padding: 0 4px;
+}
+
+.joorney-ace-completions b {
+    font-weight: 400;
+    color: #2d69c7;
+}
+
+.joorney-ace-completions i {
+    margin-left: auto;
+}
+
+.is-dark .joorney-ace-completions {
+    color: #c1c1c1;
+    background: #25282c;
+    border-color: #484747;
+}
+
+.is-dark .joorney-ace-completions b {
+    color: #93ca12;
+}
+
+.is-dark .joorney-ace-completions .is-selected {
+    background: #3a674e;
+}
+
+.joorney-ace-tooltip {
+    width: max-content;
+    max-width: 100%;
+    padding: 3px 6px;
+    font-family: Roboto, Arial, sans-serif;
+    background: #f5f5f5;
+    border: 1px solid gray;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.is-dark .joorney-ace-tooltip {
+    color: #fff;
+    background: #3b3d38;
+}
+
+/* As .ace_dark does in Odoo (src/html_generator.css) */
+.is-dark .joorney-ace-tooltip .joorney-hover-type {
+    color: #fca311;
+}
+
+.joorney-ace-input {
+    padding: 0 6px;
+    background: #fff;
+    border: 1px solid #cbcbcb;
+    border-radius: 2px;
+}
+
+/* 20px: the height of the Joorney line */
+.joorney-ace-search {
+    top: 20px;
+    right: 0;
+    display: flex;
+    gap: 3px;
+    max-width: 100%;
+    padding: 4px 6px;
+    font:
+        12px / 20px Roboto,
+        Arial,
+        sans-serif;
+    color: #333;
+    white-space: nowrap;
+    background: #ddd;
+    border: 1px solid #cbcbcb;
+    border-top: 0;
+    border-radius: 0 0 0 4px;
+}
+
+.joorney-ace-search > span:not(.joorney-ace-input) {
+    padding: 0 6px;
+    background: #fff;
+    border: 1px solid #cbcbcb;
+    border-radius: 2px;
+}
+
+.joorney-ace-search > .joorney-ace-input {
+    flex: 0 1 150px;
+}
+
+.joorney-ace-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.joorney-ace-palette {
+    top: 20px;
+    left: 50%;
+    width: min(420px, 86%);
+    padding: 3px;
+    font-size: 12px;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: 0 2px 8px #555;
+    transform: translateX(-50%);
+}
+
+.joorney-ace-palette > div:not(.joorney-ace-input) {
+    display: flex;
+    justify-content: space-between;
+    padding: 1px 6px;
+}
+/*#endregion */
+
+/*#region The two themes of Odoo: colors of ace-builds 1.43.3 (theme/textmate, theme/monokai) for what the sample shows */
+.joorney-ace-sample .ace-tm {
+    color: black;
+    background-color: #fff;
+}
+
+.ace-tm .ace_gutter {
+    color: #333;
+    background: #f0f0f0;
+}
+
+.ace-tm .ace_gutter-active-line {
+    background-color: #dcdcdc;
+}
+
+.ace-tm .ace_marker-layer .ace_active-line {
+    background: rgba(0, 0, 0, 0.07);
+}
+
+.ace-tm .ace_keyword {
+    color: blue;
+}
+
+.ace-tm .ace_keyword.ace_operator {
+    color: rgb(104, 118, 135);
+}
+
+.ace-tm .ace_string {
+    color: rgb(3, 106, 7);
+}
+
+.ace-tm .ace_comment {
+    color: rgb(76, 136, 107);
+}
+
+.ace-tm .ace_constant.ace_numeric {
+    color: rgb(0, 0, 205);
+}
+
+.joorney-ace-sample .ace-monokai {
+    color: #f8f8f2;
+    background-color: #272822;
+}
+
+.ace-monokai .ace_gutter {
+    color: #8f908a;
+    background: #2f3129;
+}
+
+.ace-monokai .ace_gutter-active-line {
+    background-color: #272727;
+}
+
+.ace-monokai .ace_marker-layer .ace_active-line {
+    background: #202020;
+}
+
+.ace-monokai .ace_cursor {
+    color: #f8f8f0;
+}
+
+.ace-monokai .ace_keyword {
+    color: #f92672;
+}
+
+.ace-monokai .ace_constant.ace_numeric {
+    color: #ae81ff;
+}
+
+.ace-monokai .ace_string {
+    color: #e6db74;
+}
+
+.ace-monokai .ace_comment {
+    color: #75715e;
+}
+/*#endregion */
+
+/*#region Bar attached to the sample */
+.joorney-ace-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    padding: 12px;
+    background: var(--joorney-surface-soft);
+    border: 1px solid var(--joorney-border-strong);
+    border-top: 0;
+    border-radius: 0 0 var(--joorney-radius-control) var(--joorney-radius-control);
+}
+
+.joorney-ace-bar > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 100%;
+}
+
+.joorney-ace-bar > div > .joorney-input {
+    width: auto;
+    max-width: 200px;
+}
+
+.joorney-ace-bar .joorney-switch {
+    margin-left: 4px;
+}
+
+/* The "?" after a label, as in Odoo's forms, still 24px wide to point at */
+.joorney-ace-info {
+    position: relative;
+    top: -6px;
+    display: flex;
+    margin: 0 -9px 0 -14px;
+}
+
+.joorney-ace-info > .joorney-icon-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--joorney-focus);
+    cursor: default;
+    background: none;
+    outline-offset: -2px;
+}
+
+.joorney-ace-info > [role="tooltip"] {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 0;
+    z-index: 2;
+    display: none;
+    width: max-content;
+    max-width: 240px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #fff;
+    pointer-events: none;
+    background: var(--joorney-navy);
+    border-radius: var(--joorney-radius-control);
+    box-shadow: var(--joorney-shadow-pop);
+}
+
+/* Its arrow, over the middle of the "?" */
+.joorney-ace-info > [role="tooltip"]::before {
+    position: absolute;
+    top: 100%;
+    left: 7px;
+    content: "";
+    border: 5px solid transparent;
+    border-top-color: var(--joorney-navy);
+    border-bottom: 0;
+}
+
+.joorney-ace-info:is(:hover, :focus-within) > [role="tooltip"] {
+    display: block;
+}
+/*#endregion */
+
+/*#region Tools */
+.joorney-ace-tools {
+    margin-top: 24px;
+    columns: 300px;
+    column-gap: 40px;
+}
+
+.joorney-ace-tools > div {
+    break-inside: avoid;
+}
+
+.joorney-ace-tools h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--joorney-text-soft);
+}
+
+/* A margin, not a padding: it is dropped at the top of a column */
+.joorney-ace-tools > div + div {
+    margin-top: 24px;
+}
+
+.joorney-ace-tools .joorney-opt:is(:hover, :focus-within) {
+    background: var(--joorney-hover);
+}
+
+.joorney-ace-tools .joorney-opt.is-nested {
+    padding-left: 36px;
+    border-top: 0;
+}
+
+.joorney-ace-tools .joorney-opt:has(:disabled) :is(.joorney-icon, .joorney-opt-label, .joorney-opt-help) {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ace-tools kbd {
+    display: inline-block;
+    padding: 0 4px;
+    margin-left: 8px;
+    font:
+        12px / 18px ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    color: var(--joorney-text-soft);
+    white-space: nowrap;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: 3px;
+}
+
+.joorney-help.joorney-ace-credit {
+    max-width: none;
+    margin: 24px 0 0;
+    font-size: 13px;
+}
+
+.joorney-ace-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+/*#endregion */
