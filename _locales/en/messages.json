@@ -753,6 +753,14 @@
         "message": "The browser blocked the new tab. Try again, or allow pop-ups for this site.",
         "description": "Same toast, when the browser took the new tab for a pop-up"
     },
+    "advancedCodeEditor_themeErrorTitle": {
+        "message": "Theme not available",
+        "description": "Title of the toast when a theme can't be downloaded"
+    },
+    "advancedCodeEditor_themeError": {
+        "message": "It could not be downloaded from jsDelivr. The editor keeps the theme of Odoo.",
+        "description": "Text of the same toast. jsDelivr is a name"
+    },
     "followUnfollow_follow": {
         "message": "Follow",
         "description": "Chatter button imitating Odoo: use the Odoo wording"
@@ -4199,9 +4207,21 @@
         "message": "Theme",
         "description": "Options feature page (Ace of Code): list, colors of the code"
     },
-    "optionsAdvancedCodeEditor_themeDark": {
-        "message": "Dark (Monokai)",
-        "description": "Choice of the Theme list. Monokai is the name of the theme"
+    "optionsAdvancedCodeEditor_themeHelp": {
+        "message": "Except Monokai, a theme is downloaded from jsDelivr the first time it is used. If the download fails, the editor uses the theme of Odoo.",
+        "description": "Options feature page (Ace of Code): note about the Theme list. Monokai and jsDelivr are names"
+    },
+    "optionsAdvancedCodeEditor_themeOdooDark": {
+        "message": "Monokai (Odoo dark)",
+        "description": "Choice of the Theme list: the theme Odoo uses for its own editors in dark mode. Monokai is its name"
+    },
+    "optionsAdvancedCodeEditor_themesLight": {
+        "message": "Light",
+        "description": "Group of the Theme list"
+    },
+    "optionsAdvancedCodeEditor_themesDark": {
+        "message": "Dark",
+        "description": "Group of the Theme list"
     },
     "optionsAdvancedCodeEditor_fontSize": {
         "message": "Font size",
@@ -4220,7 +4240,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action, and hovering a name shows what it is. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action, and hovering a name shows what it is. About 40 themes, downloaded from jsDelivr when you choose one. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }

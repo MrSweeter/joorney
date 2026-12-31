@@ -1,4 +1,5 @@
-import { FONT_SIZES, THEME, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
+import { themeOptionsHTML } from '../../../src/features/advancedCodeEditor/theme_options.js';
+import { FONT_SIZES, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
 import { escapeHTML } from '../../../src/html_generator.js';
 import { t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
@@ -309,9 +310,8 @@ const advancedCodeEditor = () => `
     <div class="joorney-ts-fields">
         <div>
             <label class="joorney-label" for="joorney_advanced_code_editor_theme" data-i18n="optionsAdvancedCodeEditor_theme">Theme</label>
-            <select id="joorney_advanced_code_editor_theme" class="joorney-input">
-                <option value="${THEME.ODOO}" data-i18n="optionsAdvancedCodeEditor_sameAsOdoo">Same as Odoo</option>
-                <option value="${THEME.MONOKAI}" data-i18n="optionsAdvancedCodeEditor_themeDark">Dark (Monokai)</option>
+            <select id="joorney_advanced_code_editor_theme" class="joorney-input" aria-describedby="joorney_advanced_code_editor_theme_help">
+                ${themeOptionsHTML()}
             </select>
         </div>
         <div>
@@ -322,6 +322,7 @@ const advancedCodeEditor = () => `
             </select>
         </div>
     </div>
+    <p class="joorney-help is-small" id="joorney_advanced_code_editor_theme_help" data-i18n="optionsAdvancedCodeEditor_themeHelp">Except Monokai, a theme is downloaded from jsDelivr the first time it is used.</p>
 `;
 
 const BLOCKS = {

@@ -19,7 +19,13 @@ import {
     getSubViewPath,
     getViewScope,
 } from '../../src/features/advancedCodeEditor/page/xml_scope.js';
-import { isToolNeeded, TOOL, TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
+import {
+    downloadTheme,
+    isDownloadedTheme,
+    readThemeStyle,
+    THEMES,
+} from '../../src/features/advancedCodeEditor/themes.js';
+import { isToolNeeded, THEME, TOOL, TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
 
 const CASES = {
     [CONTEXT.NAME]: ['', 'rec', 'if record', 'x = env[rec', 'record.name + rec', 'log(', 'myrecord'],
@@ -627,6 +633,41 @@ for (const [names, read] of [
     }
 }
 
+const { cssClass, cssText } = readThemeStyle(
+    '.ace-one-dark .ace_gutter {\n    color: #6a6f7a\n}\n.ace-one-dark .ace_indent-guide {\n    background: url("../one_dark-1.png") right repeat-y;\n    color: red\n}\n'
+);
+assert.equal(cssClass, 'ace-one-dark');
+assert.ok(cssText.includes('color: #6a6f7a') && cssText.includes('color: red'), 'style of the theme');
+assert.ok(!cssText.includes('url('), 'image of the theme');
+const BAD_THEMES = [
+    '',
+    '<html></html>',
+    '.ace-a { color: red } @import "https://a.com/b.css";',
+    '.ace-a { background: url(https://a.com/b.png) }',
+    '.ace-a { background: red URL("//a.com/b.png") }',
+    '.ace-a { background: u\\72l(https://a.com/b.png) }',
+    '.ace-a { color: red } @\\69mport "https://a.com/b.css";',
+];
+for (const css of BAD_THEMES) assert.throws(() => readThemeStyle(css), `theme '${css}'`);
+assert.equal(new Set(THEMES.map(({ id }) => id)).size, THEMES.length, 'two themes with the same id');
+for (const { id } of THEMES) assert.match(id, /^[a-z\d_]+$/, 'id of a theme');
+assert.ok(!isDownloadedTheme(THEME.ODOO) && !isDownloadedTheme(THEME.MONOKAI), 'themes of Odoo');
+
+const requests = [];
+let status = 200;
+globalThis.fetch = async (url, options) => {
+    requests.push({ url, ...options });
+    return new Response('.ace-dracula { color: red }', { status });
+};
+const downloaded = await downloadTheme('dracula');
+assert.deepEqual(downloaded, { cssClass: 'ace-dracula', cssText: '.ace-dracula { color: red }', isDark: true });
+assert.ok(requests[0].url.endsWith('/css/theme/dracula.css'), 'address of the theme');
+assert.ok(requests[0].signal instanceof AbortSignal, 'a download without end');
+status = 404;
+await assert.rejects(downloadTheme('dracula'), /HTTP 404/);
+for (const id of [THEME.MONOKAI, '../dracula']) await assert.rejects(downloadTheme(id), /Unknown theme/);
+assert.equal(requests.length, 2, 'unknown theme asked');
+
 const search = TOOLS.find(({ id }) => id === TOOL.SEARCH);
 for (const [version, isNeeded] of Object.entries({ '18.0': true, 19.3: true, 19.4: false, '20.0': false })) {
     assert.equal(isToolNeeded(search, version), isNeeded, `search of Joorney in ${version}`);
@@ -655,6 +696,7 @@ const count = [
     Object.keys(XML_SNIPPETS),
     Object.keys(PYTHON_NAMES),
     Object.keys(XML_NAMES),
+    BAD_THEMES,
     TOOLS,
 ].flat().length;
 console.info(`${count} completion cases checked`);

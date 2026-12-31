@@ -538,6 +538,30 @@ async function checkDestroy() {
     Object.assign(window, { addEventListener, removeEventListener });
 }
 
+async function checkTheme() {
+    const editor = createEditor('python', CODE, 'code');
+    const before = getSnapshot(editor);
+    const themeStyle = {
+        cssClass: 'ace-one-dark',
+        cssText: '.ace-one-dark { background-color: rgb(1, 2, 3) }',
+        isDark: true,
+    };
+    toggle(editor, true, true, { display: { theme: 'one_dark', themeStyle, fontSize: 0, wrap: false } });
+    check(editor.getTheme() === 'ace/theme/one_dark', `downloaded theme: ${editor.getTheme()}`);
+    check(getComputedStyle(editor.container).backgroundColor === 'rgb(1, 2, 3)', 'style of the downloaded theme');
+    check(editor.container.classList.contains('ace_dark'), 'downloaded theme not dark');
+    editor.navigateFileEnd();
+    editor.execCommand('insertstring', 'l');
+    await until(
+        () => document.querySelector('.ace_autocomplete.ace-one-dark')?.checkVisibility(),
+        'popup in the downloaded theme'
+    );
+    editor.completer?.detach();
+    editor.session.setValue(CODE);
+    toggle(editor, false);
+    check(getSnapshot(editor) === before, `theme, not back to standard:\n${before}\n${getSnapshot(editor)}`);
+}
+
 // Ace shares its extensions with the whole page: an editor never switched to Joorney mode must not get them
 async function checkStandard() {
     const editor = createEditor('python', CODE, 'code');
@@ -561,6 +585,7 @@ try {
     if (has(TOOL.HOVER)) await checkHover();
     if (requested === TOOL.LINKS) await checkSlowAnswer();
     if (requested === 'all') {
+        await checkTheme();
         await checkDestroy();
         await checkChanges();
     }

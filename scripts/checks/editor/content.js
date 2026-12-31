@@ -119,11 +119,51 @@ async function checkMenu(editor) {
     const { advancedCodeEditorFontSize } = await storage.get(['advancedCodeEditorFontSize']);
     check(advancedCodeEditorFontSize === 20, `font size saved as ${JSON.stringify(advancedCodeEditorFontSize)}`);
     select(editor, 'advancedCodeEditorTheme', 'monokai');
+    const [{ textContent: themeLabel }] = getControl(editor, 'advancedCodeEditorTheme').selectedOptions;
+    check(themeLabel === 'Monokai (Odoo dark)', `label of the theme of Odoo: ${themeLabel}`);
     await until(() => editor.getTheme() === 'ace/theme/monokai', 'theme');
+    await checkDownloadedTheme(editor);
     getControl(editor, 'advancedCodeEditorStatusBar').click();
     await until(() => !find(editor, '.joorney-status-info').textContent, 'cursor position gone');
     check(leaked === 0, `${leaked} events of the menu reached Odoo`);
     for (const name of ['change', 'input', 'click']) document.removeEventListener(name, onEvent);
+    await checkSlowTheme(editor);
+}
+
+async function checkDownloadedTheme(editor) {
+    const { sendMessage } = chromeStub.runtime;
+    const requests = [];
+    chromeStub.runtime.sendMessage = async ({ action, theme }) => {
+        requests.push([action, theme].join(' '));
+        // Offline for the other themes
+        return theme === 'dracula' ? { cssClass: 'ace-dracula', cssText: '', isDark: true } : undefined;
+    };
+    select(editor, 'advancedCodeEditorTheme', 'dracula');
+    await until(() => editor.container.classList.contains('ace-dracula'), 'downloaded theme');
+    select(editor, 'advancedCodeEditorTheme', 'one_dark');
+    await until(() => !editor.container.classList.contains('ace-dracula'), 'theme of Odoo when the download fails');
+    check(find(editor, '.joorney-status-info').textContent, 'a failed download stopped the tools');
+    check(requests.join() === 'GET_EDITOR_THEME dracula,GET_EDITOR_THEME one_dark', `themes asked: ${requests}`);
+    chromeStub.runtime.sendMessage = sendMessage;
+}
+
+// The download never ends
+async function checkSlowTheme(editor) {
+    const { sendMessage } = chromeStub.runtime;
+    chromeStub.runtime.sendMessage = () => new Promise(() => {});
+    select(editor, 'advancedCodeEditorTheme', 'nord_dark');
+    await wait(50);
+    const button = find(editor, '.joorney-status-toggle');
+    button.click();
+    check(editor.getFontSize() !== 20, 'back to the standard editor');
+    button.click();
+    await until(() => editor.getFontSize() === 20, 'tools without waiting for the theme');
+    check(!button.disabled, 'button waiting for the theme');
+    select(editor, 'advancedCodeEditorFontSize', '16');
+    await until(() => editor.getFontSize() === 16, 'change without waiting for the theme');
+    select(editor, 'advancedCodeEditorTheme', 'odoo');
+    await wait(50);
+    chromeStub.runtime.sendMessage = sendMessage;
 }
 
 // What Odoo answers, by model

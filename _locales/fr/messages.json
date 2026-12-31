@@ -592,6 +592,12 @@
     "advancedCodeEditor_linkBlocked": {
         "message": "Le navigateur a bloqué le nouvel onglet. Réessayez, ou autorisez les pop-ups pour ce site."
     },
+    "advancedCodeEditor_themeErrorTitle": {
+        "message": "Thème indisponible"
+    },
+    "advancedCodeEditor_themeError": {
+        "message": "Il n'a pas pu être téléchargé depuis jsDelivr. L'éditeur garde le thème d'Odoo."
+    },
     "followUnfollow_follow": {
         "message": "Suivre"
     },
@@ -3466,8 +3472,17 @@
     "optionsAdvancedCodeEditor_theme": {
         "message": "Thème"
     },
-    "optionsAdvancedCodeEditor_themeDark": {
-        "message": "Sombre (Monokai)"
+    "optionsAdvancedCodeEditor_themeHelp": {
+        "message": "Sauf Monokai, un thème est téléchargé depuis jsDelivr à sa première utilisation. Si le téléchargement échoue, l'éditeur utilise le thème d'Odoo."
+    },
+    "optionsAdvancedCodeEditor_themeOdooDark": {
+        "message": "Monokai (Odoo sombre)"
+    },
+    "optionsAdvancedCodeEditor_themesLight": {
+        "message": "Clairs"
+    },
+    "optionsAdvancedCodeEditor_themesDark": {
+        "message": "Sombres"
     },
     "optionsAdvancedCodeEditor_fontSize": {
         "message": "Taille du texte"
@@ -3482,6 +3497,6 @@
         "message": "Suggestions, extraits, recherche et plein écran dans les éditeurs de code."
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Ctrl+clic ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action, et le survol d'un nom montre ce qu'il est. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Ctrl+clic ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action, et le survol d'un nom montre ce qu'il est. Une quarantaine de thèmes, téléchargés depuis jsDelivr quand vous en choisissez un. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }

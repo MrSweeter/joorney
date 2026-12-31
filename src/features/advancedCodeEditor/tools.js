@@ -1,5 +1,7 @@
 // Shared by the options page, the content script and the page script
 
+// Of lib/ace, and of the themes downloaded by themes.js
+export const ACE_VERSION = '1.43.3';
 const LANGUAGE_TOOLS = 'lib/ace/ext-language_tools.js';
 
 export const TOOL = {

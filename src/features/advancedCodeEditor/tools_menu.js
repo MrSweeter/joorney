@@ -2,7 +2,8 @@ import { escapeHTML, stringToHTML } from '../../html_generator.js';
 import { StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
-import { FONT_SIZES, THEME } from './tools.js';
+import { themeOptionsHTML } from './theme_options.js';
+import { FONT_SIZES } from './tools.js';
 
 const MARGIN = 4;
 
@@ -12,11 +13,11 @@ const switchHTML = ({ setting, labelKey, helpKey }) => `
         <input type="checkbox" role="switch" data-setting="${escapeHTML(setting)}" />
     </label>`;
 
-const selectHTML = ({ setting, labelKey, options }) => `
-    <label>
+const selectHTML = ({ setting, labelKey, helpKey, optionsHTML }) => `
+    <label${helpKey ? ` title="${escapeHTML(t(helpKey))}"` : ''}>
         <span>${escapeHTML(t(labelKey))}</span>
         <select data-setting="${escapeHTML(setting)}">
-            ${options.map(([value, label]) => `<option value="${value}">${escapeHTML(label)}</option>`).join('')}
+            ${optionsHTML}
         </select>
     </label>`;
 
@@ -37,18 +38,15 @@ const menuHTML = (tools) => `
         ${selectHTML({
             setting: 'advancedCodeEditorTheme',
             labelKey: 'optionsAdvancedCodeEditor_theme',
-            options: [
-                [THEME.ODOO, t('optionsAdvancedCodeEditor_sameAsOdoo')],
-                [THEME.MONOKAI, t('optionsAdvancedCodeEditor_themeDark')],
-            ],
+            helpKey: 'optionsAdvancedCodeEditor_themeHelp',
+            optionsHTML: themeOptionsHTML(),
         })}
         ${selectHTML({
             setting: 'advancedCodeEditorFontSize',
             labelKey: 'optionsAdvancedCodeEditor_fontSize',
-            options: [
-                [0, t('optionsAdvancedCodeEditor_sameAsOdoo')],
-                ...FONT_SIZES.map((size) => [size, `${size} px`]),
-            ],
+            optionsHTML: `
+                <option value="0">${escapeHTML(t('optionsAdvancedCodeEditor_sameAsOdoo'))}</option>
+                ${FONT_SIZES.map((size) => `<option value="${size}">${size} px</option>`).join('')}`,
         })}
     </div>`;
 

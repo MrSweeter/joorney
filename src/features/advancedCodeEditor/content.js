@@ -1,8 +1,9 @@
 import ContentFeature from '../../generic/content.js';
 import { generateStatusLine } from '../../html_generator.js';
 import { ToastManager } from '../../toast/index.js';
-import { Console, Runtime, StorageSync } from '../../utils/browser.js';
+import { Console, Runtime, StorageSync, sendRuntimeMessage } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
+import { MESSAGE_ACTION } from '../../utils/messaging.js';
 import { createRecordFormURL } from '../../utils/url_manager.js';
 import { sanitizeVersion } from '../../utils/version.js';
 import configuration from './configuration.js';
@@ -17,7 +18,8 @@ import {
     isInScope,
     resolvePaths,
 } from './model.js';
-import { isToolNeeded, TOOL, TOOLS } from './tools.js';
+import { isDownloadedTheme } from './themes.js';
+import { isToolNeeded, THEME, TOOL, TOOLS } from './tools.js';
 import { createToolsMenu } from './tools_menu.js';
 
 const LINE_NAME = 'joorney_advanced_code_editor_line';
@@ -247,21 +249,14 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         const button = getToggle(line);
         button.disabled = true;
         try {
-            const { version } = this;
-            const { tools, display } = await readSettings(version);
+            const { tools, display } = await readSettings(this.version);
             await loadPageScripts(tools);
             if (!element.isConnected) return;
             const state = { tools: tools.map(({ id }) => id) };
             joorneyEditors.set(element, state);
             showState(line, state);
-            dispatch(element, EVENT.TOGGLE, {
-                enabled: true,
-                hasFocus,
-                version,
-                display,
-                labels: getLabels(),
-                tools: state.tools,
-            });
+            // Without focus, nobody asked for this editor
+            this.applySettings(element, state, display, { hasFocus, isSilent: !hasFocus });
         } finally {
             button.disabled = false;
         }
@@ -280,26 +275,54 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         }
     }
 
+    /**
+     * The tools don't wait for a theme to download: the editor keeps the theme it has until then, and takes the one of
+     * Odoo if the download fails.
+     */
+    async applySettings(element, state, display, { hasFocus = false, isSilent = false } = {}) {
+        const { version } = this;
+        const { change } = state;
+        const { theme } = display;
+        const send = (settings) =>
+            dispatch(element, EVENT.TOGGLE, {
+                enabled: true,
+                hasFocus: false,
+                version,
+                labels: getLabels(),
+                tools: state.tools,
+                ...settings,
+            });
+
+        const isMissing = isDownloadedTheme(theme) && theme !== state.theme;
+        if (!isMissing) state.theme = theme;
+        send({ hasFocus, display: { ...display, theme: state.theme ?? THEME.ODOO } });
+        if (!isMissing) return;
+
+        const themeStyle = await sendRuntimeMessage(MESSAGE_ACTION.TO_BACKGROUND.GET_EDITOR_THEME, { theme });
+        // Back to the standard editor, closed or changed again meanwhile
+        if (!element.isConnected || joorneyEditors.get(element) !== state || state.change !== change) return;
+        state.theme = themeStyle ? theme : THEME.ODOO;
+        send({ display: { ...display, theme: state.theme, themeStyle } });
+        if (themeStyle || isSilent) return;
+        ToastManager.warn(
+            this.configuration.id,
+            t('advancedCodeEditor_themeErrorTitle'),
+            t('advancedCodeEditor_themeError')
+        );
+    }
+
     async updateJoorneyMode(element) {
         const state = joorneyEditors.get(element);
         if (!state) return;
         const change = Symbol('change');
         state.change = change;
-        const { version } = this;
-        const { tools, display } = await readSettings(version);
+        const { tools, display } = await readSettings(this.version);
         await loadPageScripts(tools);
         // Back to the standard editor, or changed again, while the files were loading
         if (joorneyEditors.get(element) !== state || state.change !== change) return;
         state.tools = tools.map(({ id }) => id);
         if (!state.tools.includes(TOOL.STATUS_BAR)) state.position = undefined;
-        dispatch(element, EVENT.TOGGLE, {
-            enabled: true,
-            hasFocus: false,
-            version,
-            display,
-            labels: getLabels(),
-            tools: state.tools,
-        });
+        this.applySettings(element, state, display);
     }
 
     onEditorState(event) {

@@ -24,7 +24,7 @@ const hasTool = (id) => (settings) => settings.tools.has(id);
 const PARTS = [
     {
         read: ({ display }) => display.theme !== THEME.ODOO && display.theme,
-        enable: (editor, { display }) => applyTheme(editor, display.theme),
+        enable: (editor, { display }) => applyTheme(editor, display),
     },
     {
         read: ({ display }) => display.fontSize,
