@@ -318,14 +318,17 @@ export async function loadPage(features, currentSettings) {
 
     function simpleHTML() {
         const noHost = !hostsOf().length;
-        if (noHost && !hasRunbot) return emptyPanelHTML();
+        if (noHost && !hasRunbot) return `${pageHeaderHTML()}${emptyPanelHTML()}`;
         let main;
         if (isRunbotSelected()) main = (noHost ? emptyPanelHTML() : '') + runbotMainHTML();
         else main = selectedMainHTML();
         return `
             <div class="joorney-home-layout">
                 <aside class="joorney-panel joorney-home-side" aria-label="${escapeHTML(t('optionsHome_hosts'))}">
-                    <h2 class="joorney-home-panelhead">${escapeHTML(t('optionsHome_hosts'))}</h2>
+                    <div class="joorney-home-panelhead">
+                        <h1>${escapeHTML(t('optionsHome_title'))}</h1>
+                        ${viewSwitchHTML()}
+                    </div>
                     ${hostListHTML()}
                     ${noHost ? '' : addFormHTML('side')}
                 </aside>
@@ -463,6 +466,10 @@ export async function loadPage(features, currentSettings) {
         return action ? card?.querySelector(`[data-action="${action}"]`) : card;
     }
 
+    function viewSwitchHTML() {
+        return `<button type="button" class="joorney-link-btn" data-action="toggle-view" data-focus="toggle-view">${escapeHTML(view.advanced ? t('optionsHome_viewSimple') : t('optionsHome_viewAdvanced'))}</button>`;
+    }
+
     function pageHeaderHTML() {
         return `
             <div class="joorney-home-header">
@@ -470,7 +477,7 @@ export async function loadPage(features, currentSettings) {
                     <h1 class="joorney-page-title">${escapeHTML(t('optionsHome_title'))}</h1>
                     <p class="joorney-page-subtitle">${escapeHTML(view.advanced ? t('optionsHome_subtitleAdvanced') : t('optionsHome_subtitleSimple'))}</p>
                 </div>
-                <button type="button" class="joorney-link-btn" data-action="toggle-view" data-focus="toggle-view">${escapeHTML(view.advanced ? t('optionsHome_viewSimple') : t('optionsHome_viewAdvanced'))}</button>
+                ${viewSwitchHTML()}
             </div>
         `;
     }
@@ -489,8 +496,8 @@ export async function loadPage(features, currentSettings) {
         const scroll = box ? { left: box.scrollLeft, top: box.scrollTop } : undefined;
 
         root.classList.toggle('is-advanced', view.advanced);
-        // The advanced view puts it under the Runbot block (matrixHTML): the title is about the hosts, Runbot is not one
-        root.innerHTML = view.advanced ? matrixHTML() : `${pageHeaderHTML()}${simpleHTML()}`;
+        // The advanced view has its page header under the Runbot block: the title is about the hosts, Runbot is not one
+        root.innerHTML = view.advanced ? matrixHTML() : simpleHTML();
 
         const newBox = root.querySelector('.joorney-mx-box');
         if (scroll && newBox) {
