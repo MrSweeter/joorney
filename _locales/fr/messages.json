@@ -543,6 +543,49 @@
             }
         }
     },
+    "advancedCodeEditor_position": {
+        "message": "Li $line$, Col $column$",
+        "placeholders": {
+            "line": {
+                "content": "$1",
+                "example": "12"
+            },
+            "column": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "advancedCodeEditor_selected": {
+        "message": "$count$ sélectionnés",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "34"
+            }
+        }
+    },
+    "advancedCodeEditor_cursors": {
+        "message": "$count$ curseurs",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "advancedCodeEditor_fullScreen": {
+        "message": "Plein écran"
+    },
+    "advancedCodeEditor_leaveFullScreen": {
+        "message": "Quitter le plein écran (Échap)"
+    },
+    "advancedCodeEditor_commandToggleFullScreen": {
+        "message": "Activer ou quitter le plein écran"
+    },
+    "advancedCodeEditor_commandLeaveFullScreen": {
+        "message": "Quitter le plein écran"
+    },
     "followUnfollow_follow": {
         "message": "Suivre"
     },
@@ -3372,6 +3415,18 @@
     "optionsAdvancedCodeEditor_paletteHelp": {
         "message": "F1 liste toutes les commandes de l'éditeur avec leur raccourci, Ctrl+L va à une ligne."
     },
+    "optionsAdvancedCodeEditor_statusBar": {
+        "message": "Position du curseur"
+    },
+    "optionsAdvancedCodeEditor_statusBarHelp": {
+        "message": "Ligne, colonne et taille de la sélection, au-dessus du code."
+    },
+    "optionsAdvancedCodeEditor_fullScreen": {
+        "message": "Plein écran"
+    },
+    "optionsAdvancedCodeEditor_fullScreenHelp": {
+        "message": "Un bouton au-dessus du code pour utiliser toute la fenêtre, Échap pour quitter."
+    },
     "optionsAdvancedCodeEditor_displayTitle": {
         "message": "Affichage"
     },
@@ -3400,9 +3455,9 @@
         "message": "L'as du code"
     },
     "feature_advancedCodeEditor_description": {
-        "message": "Suggestions, extraits et recherche dans les éditeurs de code."
+        "message": "Suggestions, extraits, recherche et plein écran dans les éditeurs de code."
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, et palette de commandes. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }

@@ -59,20 +59,44 @@ function getModeLabel(state) {
     return hasPopup ? t('advancedCodeEditor_lineOnSuggestions') : t('advancedCodeEditor_lineOn');
 }
 
+function getPositionLabel({ line, column, selected, cursors }) {
+    return [
+        t('advancedCodeEditor_position', String(line), String(column)),
+        selected && t('advancedCodeEditor_selected', String(selected)),
+        cursors > 1 && t('advancedCodeEditor_cursors', String(cursors)),
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
+
 const getToggle = (line) => line.querySelector('.joorney-status-toggle');
 const getMenuToggle = (line) => line.querySelector('.joorney-status-menu-toggle');
+const getFullScreenToggle = (line) => line.querySelector('.joorney-status-action');
 
 /**
- * @param {{tools: string[]}} [state] none for the standard editor
+ * @param {{tools: string[], position?: object, isFullScreen?: boolean}} [state] none for the standard editor
  */
 function showState(line, state) {
     const toggle = getToggle(line);
+    const fullScreen = getFullScreenToggle(line);
     line.classList.toggle('joorney-status-on', Boolean(state));
+    line.classList.toggle('joorney-full-screen-line', Boolean(state?.isFullScreen));
     toggle.setAttribute('aria-pressed', String(Boolean(state)));
     toggle.querySelector('img').src = Runtime.getURL(state ? 'images/icon_128.svg' : 'images/icon_128_grey.svg');
     toggle.querySelector('span').textContent = getModeLabel(state);
+    line.querySelector('.joorney-status-info').textContent = state?.position ? getPositionLabel(state.position) : '';
     getMenuToggle(line).hidden = !state;
+    fullScreen.hidden = !state?.tools.includes(TOOL.FULL_SCREEN);
+    fullScreen.textContent = state?.isFullScreen
+        ? t('advancedCodeEditor_leaveFullScreen')
+        : t('advancedCodeEditor_fullScreen');
 }
+
+// For the command palette: the page script can't read the texts of the extension
+const getLabels = () => ({
+    toggleFullScreen: t('advancedCodeEditor_commandToggleFullScreen'),
+    leaveFullScreen: t('advancedCodeEditor_commandLeaveFullScreen'),
+});
 
 async function readSettings(version) {
     const settings = await StorageSync.get(configuration.defaultSettings);
@@ -162,6 +186,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
             event.stopPropagation();
         };
         getToggle(line).onclick = () => this.toggleJoorneyMode(element, line);
+        getFullScreenToggle(line).onclick = () => dispatch(element, EVENT.TOGGLE_FULL_SCREEN);
         const menuToggle = getMenuToggle(line);
         menuToggle.textContent = t('optionsAdvancedCodeEditor_toolsTitle');
         line.append(
@@ -189,6 +214,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
     async toggleJoorneyMode(element, line) {
         if (this.unloadIfOrphaned()) return;
         if (joorneyEditors.has(element)) {
+            // First: leaving the full screen answers with a state, for an editor that has none anymore
             joorneyEditors.delete(element);
             showState(line);
             dispatch(element, EVENT.TOGGLE, { enabled: false, hasFocus: true });
@@ -215,7 +241,14 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
             const state = { tools: tools.map(({ id }) => id) };
             joorneyEditors.set(element, state);
             showState(line, state);
-            dispatch(element, EVENT.TOGGLE, { enabled: true, hasFocus, version, display, tools: state.tools });
+            dispatch(element, EVENT.TOGGLE, {
+                enabled: true,
+                hasFocus,
+                version,
+                display,
+                labels: getLabels(),
+                tools: state.tools,
+            });
         } finally {
             button.disabled = false;
         }
@@ -245,7 +278,15 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         // Back to the standard editor, or changed again, while the files were loading
         if (joorneyEditors.get(element) !== state || state.change !== change) return;
         state.tools = tools.map(({ id }) => id);
-        dispatch(element, EVENT.TOGGLE, { enabled: true, hasFocus: false, version, display, tools: state.tools });
+        if (!state.tools.includes(TOOL.STATUS_BAR)) state.position = undefined;
+        dispatch(element, EVENT.TOGGLE, {
+            enabled: true,
+            hasFocus: false,
+            version,
+            display,
+            labels: getLabels(),
+            tools: state.tools,
+        });
     }
 
     onEditorState(event) {
@@ -253,6 +294,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         const element = event.target;
         const state = joorneyEditors.get(element);
         if (!state) return;
+        Object.assign(state, JSON.parse(event.detail));
         const line = this._lines.get(element);
         if (line) showState(line, state);
     }

@@ -101,7 +101,7 @@ export function createToolsMenu(button, { tools, onChange, onEscape }) {
 
     const onKeydown = (event) => {
         if (event.key !== 'Escape' || !isOpen()) return;
-        // Odoo would close the dialog around the editor
+        // Odoo would close the dialog around the editor, and Ace its full screen
         event.preventDefault();
         event.stopPropagation();
         menu.hidePopover();
@@ -131,6 +131,9 @@ export function createToolsMenu(button, { tools, onChange, onEscape }) {
         if (!isOpen()) return;
         // What is really saved, after an error
         await fill();
+        // The line moves with the full screen, which also gives the focus to the editor
+        place();
+        if (!menu.contains(document.activeElement)) control.focus({ preventScroll: true });
     });
     return menu;
 }

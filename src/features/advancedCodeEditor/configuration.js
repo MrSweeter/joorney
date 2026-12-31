@@ -24,6 +24,8 @@ export default {
         advancedCodeEditorSnippets: true,
         advancedCodeEditorSearch: true,
         advancedCodeEditorPalette: true,
+        advancedCodeEditorStatusBar: true,
+        advancedCodeEditorFullScreen: true,
         advancedCodeEditorTheme: 'odoo',
         // 0: the size of Odoo
         advancedCodeEditorFontSize: 0,

@@ -7,6 +7,8 @@ export const TOOL = {
     SNIPPETS: 'snippets',
     SEARCH: 'search',
     PALETTE: 'palette',
+    STATUS_BAR: 'statusBar',
+    FULL_SCREEN: 'fullScreen',
 };
 
 /**
@@ -47,6 +49,22 @@ export const TOOLS = [
         icon: 'terminal',
         labelKey: 'optionsAdvancedCodeEditor_palette',
         helpKey: 'optionsAdvancedCodeEditor_paletteHelp',
+    },
+    {
+        id: TOOL.STATUS_BAR,
+        setting: 'advancedCodeEditorStatusBar',
+        files: [],
+        icon: 'info',
+        labelKey: 'optionsAdvancedCodeEditor_statusBar',
+        helpKey: 'optionsAdvancedCodeEditor_statusBarHelp',
+    },
+    {
+        id: TOOL.FULL_SCREEN,
+        setting: 'advancedCodeEditorFullScreen',
+        files: [],
+        icon: 'web_asset',
+        labelKey: 'optionsAdvancedCodeEditor_fullScreen',
+        helpKey: 'optionsAdvancedCodeEditor_fullScreenHelp',
     },
 ];
 

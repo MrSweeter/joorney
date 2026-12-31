@@ -4,7 +4,8 @@ export const EVENT = {
     // On the document, with the {files} now in the page: the editor they were for may be closed
     LOADED: 'joorney_advanced_code_editor_loaded',
     TOGGLE: 'joorney_advanced_code_editor_toggle',
-    // Once the parts are started or stopped, for the line above the editor
+    TOGGLE_FULL_SCREEN: 'joorney_advanced_code_editor_toggle_full_screen',
+    // What the line above the editor shows: {position} or {isFullScreen}
     STATE: 'joorney_advanced_code_editor_state',
     DATA_REQUEST: 'joorney_advanced_code_editor_data_request',
     DATA_RESPONSE: 'joorney_advanced_code_editor_data_response',

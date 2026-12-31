@@ -173,6 +173,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.joorney-status-info {
+    align-self: center;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+.joorney-status-info:empty {
+    display: none;
+}
 .joorney-status-line > button:hover {
     background-color: var(--joorney-line-hover);
 }
@@ -183,7 +191,7 @@
 .joorney-status-menu-toggle::after {
     content: " \25BE";
 }
-/* A popover: over Odoo's dialogs. No 'display', it would show the closed menu */
+/* A popover: over Odoo's dialogs and the full screen. No 'display', it would show the closed menu */
 .joorney-status-menu {
     position: fixed;
     inset: auto;
@@ -272,6 +280,20 @@
 /* The website editor is as high as its panel: leave room for the line */
 .joorney-editor-mode + .ace_editor.h-100 {
     height: calc(100% - 20px) !important;
+}
+/* Over Odoo's dialogs (1055), under its notifications */
+.joorney-editor-mode.joorney-full-screen-line {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1056;
+}
+.joorney-editor-mode + .ace_editor.joorney-full-screen {
+    position: fixed;
+    inset: 20px 0 0;
+    z-index: 1056;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
 }
 /* Ace's 300px cut the model shown next to a relation. The extra 'div' wins over Ace's own rule */
 div.ace_editor.ace_autocomplete {

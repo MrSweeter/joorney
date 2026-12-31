@@ -695,6 +695,56 @@
             }
         }
     },
+    "advancedCodeEditor_position": {
+        "message": "Ln $line$, Col $column$",
+        "description": "Position of the cursor in the code, on the right of the same line. Keep it short",
+        "placeholders": {
+            "line": {
+                "content": "$1",
+                "example": "12"
+            },
+            "column": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "advancedCodeEditor_selected": {
+        "message": "$count$ selected",
+        "description": "Number of selected characters, after the position of the cursor",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "34"
+            }
+        }
+    },
+    "advancedCodeEditor_cursors": {
+        "message": "$count$ cursors",
+        "description": "Number of cursors, only when there are several",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "advancedCodeEditor_fullScreen": {
+        "message": "Full screen",
+        "description": "Button on the right of the same line"
+    },
+    "advancedCodeEditor_leaveFullScreen": {
+        "message": "Leave full screen (Esc)",
+        "description": "Same button while the editor is in full screen"
+    },
+    "advancedCodeEditor_commandToggleFullScreen": {
+        "message": "Toggle full screen",
+        "description": "Command in the palette (F1) of the code editors, whose other commands are in English"
+    },
+    "advancedCodeEditor_commandLeaveFullScreen": {
+        "message": "Leave full screen",
+        "description": "Same palette, only while the editor is in full screen"
+    },
     "followUnfollow_follow": {
         "message": "Follow",
         "description": "Chatter button imitating Odoo: use the Odoo wording"
@@ -4081,6 +4131,22 @@
         "message": "F1 lists every command of the editor with its shortcut, Ctrl+L goes to a line.",
         "description": "Help of the Command palette switch"
     },
+    "optionsAdvancedCodeEditor_statusBar": {
+        "message": "Cursor position",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_statusBarHelp": {
+        "message": "Line, column and size of the selection, above the code.",
+        "description": "Help of the Cursor position switch"
+    },
+    "optionsAdvancedCodeEditor_fullScreen": {
+        "message": "Full screen",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_fullScreenHelp": {
+        "message": "A button above the code to use the whole window, Esc to leave.",
+        "description": "Help of the Full screen switch"
+    },
     "optionsAdvancedCodeEditor_displayTitle": {
         "message": "Display",
         "description": "Options feature page (Ace of Code): sub-heading of the theme, font size and line wrap"
@@ -4118,11 +4184,11 @@
         "description": "Feature name (popup, options, right-click menu)"
     },
     "feature_advancedCodeEditor_description": {
-        "message": "Suggestions, snippets and search in Odoo's code editors.",
+        "message": "Suggestions, snippets, search and full screen in Odoo's code editors.",
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, and command palette. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }
