@@ -15,6 +15,7 @@
         "i18n-check": "node scripts/checks/i18n.js",
         "examples-check": "node scripts/checks/examples.js",
         "completion-check": "node scripts/checks/completion.js",
+        "editor-check": "node scripts/checks/editor/index.js",
         "cache-check": "node scripts/checks/cache.js",
         "options-check": "node scripts/checks/options/index.js"
     },

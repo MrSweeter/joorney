@@ -1,0 +1,345 @@
+// Run in the page by index.js. Plays the content script: loads the files of the tools, turns the mode on, answers the
+// requests.
+import { dispatch, EVENT } from '../../../src/features/advancedCodeEditor/events.js';
+import { isToolNeeded, TOOL, TOOLS } from '../../../src/features/advancedCodeEditor/tools.js';
+
+const { tools: requested, version } = document.querySelector('script[data-tools]').dataset;
+const requestedTools = TOOLS.filter(({ id }) => requested === 'all' || id === requested);
+const tools = requestedTools.filter((tool) => isToolNeeded(tool, version));
+// The one of Odoo has to work too
+const has = (id) => requestedTools.some((tool) => tool.id === id);
+const errors = [];
+const check = (condition, label) => {
+    if (!condition) errors.push(label);
+};
+window.addEventListener('error', ({ message }) => errors.push(`uncaught: ${message}`));
+const warn = console.warn;
+console.warn = (...args) => {
+    if (args[0] === '[Joorney]') errors.push(args.map(String).join(' '));
+    warn(...args);
+};
+
+const wait = (delay) => new Promise((resolve) => setTimeout(resolve, delay));
+async function until(condition, label) {
+    for (let attempt = 0; attempt < 60; attempt++) {
+        const value = condition();
+        if (value) return value;
+        await wait(25);
+    }
+    errors.push(`timeout: ${label}`);
+    return undefined;
+}
+
+function load(file) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `/repo/${file}`;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(file));
+        document.head.appendChild(script);
+    });
+}
+
+function press(editor, key, keyCode, modifiers = {}) {
+    const target = editor.textInput.getElement();
+    const event = new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true, ...modifiers });
+    target.dispatchEvent(event);
+    return event;
+}
+
+function createEditor(mode, value, field) {
+    const form = document.createElement('div');
+    form.className = 'o_form_renderer';
+    form.innerHTML = `
+        <div class="o_field_widget" name="model_id"><input value="Contact"></div>
+        <div class="o_field_widget" name="${field}">
+            <div class="joorney-status-line joorney-editor-mode"></div><div class="w-100"></div>
+        </div>`;
+    document.body.appendChild(form);
+    const element = form.querySelector('.w-100');
+    // Same as Odoo's CodeEditor
+    const editor = window.ace.edit(element);
+    editor.setOptions({ maxLines: 200, showPrintMargin: false, useWorker: false });
+    editor.session.setValue(value);
+    editor.session.setMode(`ace/mode/${mode}`);
+    return editor;
+}
+
+function getSnapshot(editor) {
+    const { commands } = editor.commands;
+    const { session } = editor;
+    return JSON.stringify({
+        commands: Object.keys(commands)
+            .sort()
+            .map((name) => [name, String(commands[name].exec), commands[name].bindKey]),
+        keys: Object.entries(editor.commands.commandKeyBinding)
+            .map(([key, command]) => [key, [command].flat().map((item) => item.name ?? item)])
+            .sort(([a], [b]) => (a < b ? -1 : 1)),
+        maxLines: editor.getOption('maxLines'),
+        theme: editor.getTheme(),
+        fontSize: editor.getFontSize(),
+        wrap: session.getOption('wrap'),
+        tabSize: session.getTabSize(),
+        softTabs: session.getUseSoftTabs(),
+        annotations: session.getAnnotations(),
+        completers: editor.completers,
+        live: Boolean(editor.getOption('enableLiveAutocompletion')),
+        value: session.getValue(),
+        classes: editor.container.className.replace(/\bace_(focus|dark|tm|monokai|dracula)\b|ace-\S+/g, '').trim(),
+    });
+}
+
+const toggle = (editor, enabled, hasFocus = true, changes = {}) =>
+    dispatch(editor.container, EVENT.TOGGLE, {
+        enabled,
+        hasFocus,
+        version,
+        tools: tools.map(({ id }) => id),
+        display: { theme: 'monokai', fontSize: 18, wrap: true },
+        labels: { toggleFullScreen: 'Toggle full screen', leaveFullScreen: 'Leave full screen' },
+        ...changes,
+    });
+
+async function insert(editor, text, caption) {
+    for (const char of text) {
+        editor.execCommand('insertstring', char);
+        // Ace filters the open popup after the key
+        await wait(10);
+    }
+    const completion = await until(
+        () =>
+            editor.completer?.activated &&
+            editor.completer.completions?.filtered.find((item) => item.caption === caption),
+        `'${caption}' in the popup`
+    );
+    if (completion) editor.completer.insertMatch(completion);
+}
+
+const CODE = "if record:\n  if user:\n    log('a')\n  log('b')\n";
+
+async function checkPython() {
+    const editor = createEditor('python', CODE, 'code');
+    const states = [];
+    editor.container.addEventListener(EVENT.STATE, (event) => states.push(JSON.parse(event.detail)));
+    editor.container.addEventListener(EVENT.DATA_REQUEST, (event) => {
+        const { id } = JSON.parse(event.detail);
+        dispatch(editor.container, EVENT.DATA_RESPONSE, {
+            id,
+            fields: { country_id: { string: 'Country', type: 'many2one' } },
+        });
+    });
+    // Before the mode: without the file, Ace's loader never answers again
+    editor.execCommand('find');
+    await wait(100);
+    editor.searchBox?.hide();
+
+    const before = getSnapshot(editor);
+    toggle(editor, true);
+    check(!editor.session.getUndoManager().canUndo(), 'the code changed');
+    check(editor.getFontSize() === 18, 'font size');
+    check(editor.session.getUseWrapMode(), 'wrap');
+
+    if (has(TOOL.STATUS_BAR)) {
+        editor.gotoLine(2, 3);
+        await until(() => states.some(({ position }) => position?.line === 2 && position.column === 4), 'position');
+    }
+    if (has(TOOL.SEARCH)) {
+        press(editor, 'f', 70, { ctrlKey: true });
+        await until(() => editor.searchBox?.active, 'search opened by Ctrl+F');
+        editor.searchBox?.hide();
+        press(editor, 'h', 72, { ctrlKey: true });
+        await until(
+            () => editor.searchBox?.active && editor.searchBox.replaceOption.checked,
+            'replace opened by Ctrl+H'
+        );
+        editor.searchBox?.hide();
+    }
+    if (has(TOOL.PALETTE)) {
+        check(!editor.commands.commands.showSettingsMenu, 'settings menu still there');
+        press(editor, 'F1', 112);
+        const palette = await until(() => document.querySelector('.ace_prompt_container'), 'palette opened by F1');
+        if (has(TOOL.FULL_SCREEN)) {
+            editor.cmdLine.setValue('Toggle full', 1);
+            await until(() => palette?.textContent.includes('Toggle full screen'), 'full screen in the palette');
+        }
+        press(editor.cmdLine, 'Escape', 27);
+        await until(() => !document.querySelector('.ace_prompt_container'), 'palette closed by Esc');
+        press(editor, 'l', 76, { ctrlKey: true });
+        await until(() => document.querySelector('.ace_prompt_container'), 'go to line opened by Ctrl+L');
+        press(editor.cmdLine, 'Escape', 27);
+        await until(() => !document.querySelector('.ace_prompt_container'), 'go to line closed by Esc');
+    }
+    if (has(TOOL.FULL_SCREEN)) await checkFullScreen(editor, states);
+
+    editor.focus();
+    editor.navigateFileEnd();
+    if (has(TOOL.SUGGESTIONS)) {
+        await insert(editor, 'record.', 'country_id');
+        check(editor.getValue().endsWith('record.country_id'), 'suggestion inserted');
+        editor.insert('\n');
+    }
+    if (has(TOOL.SNIPPETS)) {
+        editor.navigateLineStart();
+        await insert(editor, 'notif', 'notif');
+        const code = editor.getValue();
+        check(code.includes("'message': 'Done',") && !code.includes('$'), `snippet inserted: ${code}`);
+        check(editor.getSelectedText() === 'Done', 'first blank selected');
+        press(editor, 'Tab', 9);
+        check(editor.getSelectedText() === 'success', 'Tab goes to the next blank');
+        check(!editor.completer?.activated, 'popup left open');
+    }
+
+    editor.session.setValue(CODE);
+    toggle(editor, false);
+    check(getSnapshot(editor) === before, `not back to standard:\n${before}\n${getSnapshot(editor)}`);
+}
+
+// From the Tools menu: only what changed restarts
+async function checkChanges() {
+    const editor = createEditor('python', CODE, 'code');
+    const { commands } = editor.commands;
+    const before = getSnapshot(editor);
+    const ids = tools.map(({ id }) => id);
+    const without = (...removed) => ids.filter((id) => !removed.includes(id));
+    const isFullScreen = () => editor.container.classList.contains('joorney-full-screen');
+
+    toggle(editor, true);
+    editor.gotoLine(2, 3);
+    editor.insert('x');
+    await wait(50);
+    dispatch(editor.container, EVENT.TOGGLE_FULL_SCREEN);
+    editor.execCommand('find');
+    await until(() => editor.searchBox?.active, 'search opened before the changes');
+    const { completers } = editor;
+    const { find } = commands;
+
+    toggle(editor, true, false, {
+        tools: without(TOOL.PALETTE),
+        display: { theme: 'odoo', fontSize: 14, wrap: false },
+    });
+    check(editor.getFontSize() === 14, `font size changed: ${editor.getFontSize()}`);
+    check(editor.getTheme() !== 'ace/theme/monokai', 'theme changed');
+    check(!editor.session.getUseWrapMode(), 'wrap changed');
+    check(isFullScreen(), 'full screen left by another tool');
+    check(editor.searchBox.active, 'search closed by another tool');
+    check(commands.find === find && editor.completers === completers, 'a tool restarted without a change');
+    const { row, column } = editor.getCursorPosition();
+    check(row === 1 && column === 4, `cursor moved: ${row} ${column}`);
+    check(editor.session.getUndoManager().canUndo(), 'undo history lost');
+
+    toggle(editor, true, false, { tools: without(TOOL.FULL_SCREEN) });
+    check(!isFullScreen(), 'full screen still there without its tool');
+    check(!commands.toggleFullScreen, 'full screen command still there');
+    check(editor.getFontSize() === 18, 'font size back');
+
+    toggle(editor, true, false, { tools: without(TOOL.SUGGESTIONS) });
+    check(editor.completers !== completers && editor.completers?.length, 'snippets alone');
+    toggle(editor, true, false, { tools: [] });
+    check(!commands.toggleFullScreen, 'command left with every tool off');
+    toggle(editor, true, false);
+    check(commands.toggleFullScreen, 'tools not back');
+
+    editor.searchBox?.hide();
+    editor.session.setValue(CODE);
+    toggle(editor, false);
+    check(getSnapshot(editor) === before, `changes, not back to standard:\n${before}\n${getSnapshot(editor)}`);
+}
+
+async function checkFullScreen(editor, states) {
+    const height = editor.container.offsetHeight;
+    let escaped = 0;
+    const onKeydown = ({ key }) => {
+        if (key === 'Escape') escaped++;
+    };
+    window.addEventListener('keydown', onKeydown);
+    dispatch(editor.container, EVENT.TOGGLE_FULL_SCREEN);
+    await wait(50);
+    const { top, width, bottom } = editor.container.getBoundingClientRect();
+    check(top === 20 && bottom === innerHeight && width === innerWidth, `full screen: ${top} ${bottom} ${width}`);
+    check(states.at(-1)?.isFullScreen || states.some(({ isFullScreen }) => isFullScreen), 'full screen state');
+
+    if (has(TOOL.SEARCH)) {
+        editor.execCommand('find');
+        const { searchInput } = editor.searchBox;
+        searchInput.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })
+        );
+        await until(() => !editor.searchBox.active, 'search closed by Esc');
+        check(editor.container.classList.contains('joorney-full-screen'), 'Esc of the search left the full screen');
+        editor.focus();
+    }
+    press(editor, 'Escape', 27);
+    await wait(50);
+    check(!editor.container.classList.contains('joorney-full-screen'), 'Esc leaves the full screen');
+    check(editor.container.offsetHeight === height, `height ${editor.container.offsetHeight}, not ${height}`);
+    check(escaped === 0, 'Esc reached Odoo');
+    press(editor, 'Escape', 27);
+    check(escaped === 1, 'Esc kept from Odoo out of full screen');
+    window.removeEventListener('keydown', onKeydown);
+}
+
+async function checkXML() {
+    const editor = createEditor('xml', '<data>\n    \n</data>', 'arch_db');
+    const before = getSnapshot(editor);
+    // Started without a click: the user may be typing in another field
+    const input = document.querySelector('.o_form_renderer input');
+    input.focus();
+    let hasState = false;
+    editor.container.addEventListener(
+        EVENT.STATE,
+        () => {
+            hasState = true;
+        },
+        { once: true }
+    );
+    toggle(editor, true, false);
+    check(document.activeElement === input, 'the editor took the focus');
+    check(hasState, 'no state after the start');
+    editor.focus();
+
+    if (has(TOOL.SNIPPETS)) {
+        editor.gotoLine(2, 4);
+        await insert(editor, '<xpath-a', 'xpath-after');
+        const [, line] = editor.getValue().split('\n');
+        check(line === '    <xpath expr="//field[@name=\'name\']" position="after">', `xpath snippet: ${line}`);
+    }
+    // The website editor changes the session
+    const { session } = editor;
+    const other = new window.ace.EditSession('<a/>');
+    other.setUseWorker(false);
+    other.setMode('ace/mode/xml');
+    editor.setSession(other);
+    check(other.getUseWrapMode(), 'wrap of another session');
+    editor.setSession(session);
+
+    editor.session.setValue('<data>\n    \n</data>');
+    toggle(editor, false);
+    check(getSnapshot(editor) === before, `XML not back to standard:\n${before}\n${getSnapshot(editor)}`);
+}
+
+// Ace shares its extensions with the whole page: an editor never switched to Joorney mode must not get them
+async function checkStandard() {
+    const editor = createEditor('python', CODE, 'code');
+    press(editor, 'F1', 112);
+    press(editor, 'f', 70, { ctrlKey: true });
+    await wait(100);
+    check(!document.querySelector('.ace_prompt_container'), 'F1 works in a standard editor');
+    check(Boolean(editor.searchBox?.active) === hasOdooSearch, `Ctrl+F in a standard editor, Odoo's: ${hasOdooSearch}`);
+}
+
+const hasOdooSearch = Boolean(window.ace.require('ace/ext/searchbox'));
+const search = TOOLS.find(({ id }) => id === TOOL.SEARCH);
+check(isToolNeeded(search, version) !== hasOdooSearch, `search shipped by Odoo ${version}: ${hasOdooSearch}`);
+try {
+    for (const file of new Set(tools.flatMap(({ files }) => files))) await load(file);
+    await load('bundle/page/advanced_code_editor.js');
+    await checkPython();
+    await checkXML();
+    await checkStandard();
+    if (requested === 'all') await checkChanges();
+} catch (error) {
+    errors.push(error.stack);
+}
+const index = new URLSearchParams(location.search).get('index');
+const response = await fetch(`/result?index=${index}`, { method: 'POST', body: JSON.stringify(errors) });
+location.href = await response.text();
