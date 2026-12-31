@@ -100,4 +100,19 @@ for (const [name, getAnswer, calls, expected] of CASES) {
         if (value) assert.deepEqual(value, { fromCache: expected === 0, data: getAnswer() }, `answer: ${name}`);
     }
 }
-console.info(`${CASES.length} cache cases checked`);
+// Storage full: the answer is given all the same
+const { info } = console;
+const logged = [];
+// Joorney's own console (src/utils/browser.js)
+console.info = (...args) => logged.push(args.at(-1).message);
+area.set = async () => {
+    throw new Error('QUOTA_BYTES quota exceeded');
+};
+for (const time of ['first', 'again']) {
+    const { sent, results } = await callTogether(answer, [[10, 'full']]);
+    assert.equal(sent, 1, `storage full, ${time}`);
+    assert.deepEqual(results[0].value, { fromCache: false, data: answer() }, `storage full, ${time}`);
+}
+console.info = info;
+assert.deepEqual(logged, Array(2).fill('QUOTA_BYTES quota exceeded'), 'storage full, in the console');
+console.info(`${CASES.length + 1} cache cases checked`);

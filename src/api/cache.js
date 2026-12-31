@@ -37,7 +37,14 @@ async function readOrCall(cachingTime, call, callID, ...params) {
 
     const data = await call();
     // Never cache JSON-RPC errors (session expired, access error...)
-    if (data && !data.error) await saveCacheCall(cachingTime, callID, data, ...params);
+    if (data && !data.error) {
+        try {
+            await saveCacheCall(cachingTime, callID, data, ...params);
+        } catch (error) {
+            // Storage full: the answer is still good
+            Console.warn(error);
+        }
+    }
     return { fromCache: false, data };
 }
 
