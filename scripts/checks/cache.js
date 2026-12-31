@@ -100,6 +100,23 @@ for (const [name, getAnswer, calls, expected] of CASES) {
         if (value) assert.deepEqual(value, { fromCache: expected === 0, data: getAnswer() }, `answer: ${name}`);
     }
 }
+// Expired answers are deleted at the next save, the others stay
+const SHORT_TIME = 0.001;
+for (const call of [
+    [SHORT_TIME, 'short', 1],
+    [10, 'short', 2],
+    [SHORT_TIME, 'shorter', 1],
+]) {
+    await callTogether(answer, [call]);
+}
+const getStored = () => stored.joorneyLocalCacheCall['joorney://joorney'];
+assert.ok(getStored().shorter, 'short answer, just stored');
+await new Promise((resolve) => setTimeout(resolve, 100));
+await callTogether(answer, [[10, 'next']]);
+assert.equal(Object.keys(getStored().short).length, 1, 'expired answer next to a valid one');
+assert.ok(!('shorter' in getStored()), 'call without any answer left');
+assert.ok(getStored().next && getStored().fields, 'valid answers');
+
 // Storage full: the answer is given all the same
 const { info } = console;
 const logged = [];
@@ -115,4 +132,4 @@ for (const time of ['first', 'again']) {
 }
 console.info = info;
 assert.deepEqual(logged, Array(2).fill('QUOTA_BYTES quota exceeded'), 'storage full, in the console');
-console.info(`${CASES.length + 1} cache cases checked`);
+console.info(`${CASES.length + 2} cache cases checked`);

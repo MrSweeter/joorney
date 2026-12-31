@@ -73,13 +73,25 @@ function getHost() {
     return window.location.host;
 }
 
-// Clear host if last change is 12h hours old
+const isExpired = ({ date, expireAfterMinute }, now) => now - date > expireAfterMinute * 60 * 1000;
+
+// Clear host if last change is 12h hours old, and the expired answers of the others: the storage is limited to 10 MB
 async function _checkHostsExpiration(cache, now) {
     let hasChange = false;
     for (const [k, v] of Object.entries(cache)) {
-        if (now - (v.lastChange ?? 0) > 12 * 60 * 60 * 1000) {
+        const { lastChange = 0, ...calls } = v;
+        if (now - lastChange > 12 * 60 * 60 * 1000) {
             delete cache[k];
             hasChange = true;
+            continue;
+        }
+        for (const [call, answers] of Object.entries(calls)) {
+            for (const [hash, answer] of Object.entries(answers)) {
+                if (!isExpired(answer, now)) continue;
+                delete answers[hash];
+                hasChange = true;
+            }
+            if (!Object.keys(answers).length) delete v[call];
         }
     }
     return { changed: hasChange, cache: cache };
@@ -115,11 +127,8 @@ async function readCacheCall(call, ...params) {
     let cache = await getLocalCache();
     cache = cache?.[host]?.[call]?.[hash];
     if (!cache) return undefined;
-    const { date, expireAfterMinute, data } = cache;
-
-    const now = Date.now();
-    if (now - date > expireAfterMinute * 60 * 1000) return undefined;
-    const decodeData = jatob(data, cacheEncodingBase64);
+    if (isExpired(cache, Date.now())) return undefined;
+    const decodeData = jatob(cache.data, cacheEncodingBase64);
     return decodeData ? JSON.parse(decodeData) : undefined;
 }
 
