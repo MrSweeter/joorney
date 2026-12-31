@@ -1,6 +1,6 @@
 import { hasChanged } from '../migration/compare.js';
-import { Console, StorageLocal } from '../utils/browser';
-import { hasUnknownKey } from '../utils/util';
+import { Console, StorageLocal } from '../utils/browser.js';
+import { hasUnknownKey } from '../utils/util.js';
 
 // Private
 const LOCAL_DEFAULT = {

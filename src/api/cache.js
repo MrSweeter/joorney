@@ -2,6 +2,9 @@ import { Console, Runtime, StorageSync } from '../utils/browser.js';
 import { getLocalCache, setLocalCache } from './local.js';
 import { getSessionData, SessionKey } from './session.js';
 
+// Calls still waiting for their answer. It is only cached once received: the same call made meanwhile shares it
+const pendingCalls = new Map();
+
 /**
  * Caches the result of a function call for a specified amount of time.
  * If the cached result exists and hasn't expired, it is returned;
@@ -15,22 +18,27 @@ import { getSessionData, SessionKey } from './session.js';
  * @param {...any} params - Additional parameters passed to both the `readCacheCall` and `saveCacheCall` functions.
  * @returns {Promise<{fromCache: boolean, data: any}>} - An object containing two properties:
  *          - `fromCache` (boolean): Whether the data was retrieved from the cache.
- *          - `data` (any): The cached data or the result of the function call.
+ *          - `data` (any): The cached data or the result of the function call. Not to be modified: other callers may share it.
  */
 export async function cache(cachingTime, call, callID, ...params) {
-    let data;
-    let fromCache = true;
-    if (cachingTime > 0) {
-        data = await readCacheCall(callID, ...params);
-    }
-    if (!data) {
-        data = await call();
-        fromCache = false;
+    if (!(cachingTime > 0)) return { fromCache: false, data: await call() };
 
-        // Never cache JSON-RPC errors (session expired, access error...)
-        if (cachingTime > 0 && data && !data.error) await saveCacheCall(cachingTime, callID, data, ...params);
+    const key = JSON.stringify([callID, getCacheScope(params)]);
+    if (!pendingCalls.has(key)) {
+        const pending = readOrCall(cachingTime, call, callID, ...params).finally(() => pendingCalls.delete(key));
+        pendingCalls.set(key, pending);
     }
-    return { fromCache, data };
+    return await pendingCalls.get(key);
+}
+
+async function readOrCall(cachingTime, call, callID, ...params) {
+    const cached = await readCacheCall(callID, ...params);
+    if (cached) return { fromCache: true, data: cached };
+
+    const data = await call();
+    // Never cache JSON-RPC errors (session expired, access error...)
+    if (data && !data.error) await saveCacheCall(cachingTime, callID, data, ...params);
+    return { fromCache: false, data };
 }
 
 export async function checkHostsExpiration() {
