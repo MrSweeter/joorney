@@ -8,7 +8,7 @@ import configuration from './configuration.js';
 import { isReadOnly, isSupportedEditor } from './editors.js';
 import { DATA, dispatch, EVENT } from './events.js';
 import { getEditedModel, getGroups, getMethods, isInScope, resolvePaths } from './model.js';
-import { TOOL, TOOLS } from './tools.js';
+import { isToolNeeded, TOOL, TOOLS } from './tools.js';
 import { createToolsMenu } from './tools_menu.js';
 
 const LINE_NAME = 'joorney_advanced_code_editor_line';
@@ -34,6 +34,7 @@ async function loadPageScripts(tools) {
             throw error;
         }
     }
+    dispatch(document, EVENT.LOADED, { files: [...files] });
 }
 
 function loadPageScript(file) {
@@ -73,10 +74,10 @@ function showState(line, state) {
     getMenuToggle(line).hidden = !state;
 }
 
-async function readSettings() {
+async function readSettings(version) {
     const settings = await StorageSync.get(configuration.defaultSettings);
     return {
-        tools: TOOLS.filter((tool) => settings[tool.setting]),
+        tools: TOOLS.filter((tool) => settings[tool.setting] && isToolNeeded(tool, version)),
         display: {
             theme: settings.advancedCodeEditorTheme,
             fontSize: settings.advancedCodeEditorFontSize,
@@ -165,7 +166,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         menuToggle.textContent = t('optionsAdvancedCodeEditor_toolsTitle');
         line.append(
             createToolsMenu(menuToggle, {
-                tools: TOOLS,
+                tools: TOOLS.filter((tool) => isToolNeeded(tool, this.version)),
                 onChange: (setting) => this.changeSetting(element, setting),
                 // Not the element itself: the focus of Ace is on its input
                 onEscape: () => element.querySelector('.ace_text-input')?.focus({ preventScroll: true }),
@@ -208,7 +209,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         button.disabled = true;
         try {
             const { version } = this;
-            const { tools, display } = await readSettings();
+            const { tools, display } = await readSettings(version);
             await loadPageScripts(tools);
             if (!element.isConnected) return;
             const state = { tools: tools.map(({ id }) => id) };
@@ -239,7 +240,7 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
         const change = Symbol('change');
         state.change = change;
         const { version } = this;
-        const { tools, display } = await readSettings();
+        const { tools, display } = await readSettings(version);
         await loadPageScripts(tools);
         // Back to the standard editor, or changed again, while the files were loading
         if (joorneyEditors.get(element) !== state || state.change !== change) return;

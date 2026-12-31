@@ -1,6 +1,8 @@
-// Between the content script and the page script, dispatched on the .ace_editor element. The detail is always a JSON
+// Between the content script and the page script, dispatched on the .ace_editor element, unless said otherwise. The detail is always a JSON
 // string: an object does not cross the two worlds in every browser
 export const EVENT = {
+    // On the document, with the {files} now in the page: the editor they were for may be closed
+    LOADED: 'joorney_advanced_code_editor_loaded',
     TOGGLE: 'joorney_advanced_code_editor_toggle',
     // Once the parts are started or stopped, for the line above the editor
     STATE: 'joorney_advanced_code_editor_state',

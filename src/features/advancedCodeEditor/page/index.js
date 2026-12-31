@@ -1,5 +1,7 @@
 import { dispatch, EVENT } from '../events.js';
 import { THEME, TOOL } from '../tools.js';
+import { takeSharedExtensions } from './ace_extensions.js';
+import { enablePalette, enableSearch } from './commands.js';
 import { enableCompletion } from './completion.js';
 import { applyFontSize, applyTheme, applyWrap } from './display.js';
 
@@ -8,8 +10,10 @@ import { applyFontSize, applyTheme, applyWrap } from './display.js';
  * are on.
  */
 
+const hasTool = (id) => (settings) => settings.tools.has(id);
+
 /**
- * Each part starts and stops alone: a change made in the Tools menu must not restart the others.
+ * Each part starts and stops alone: a change made in the Tools menu must not close the search.
  * `read` gives the part's own settings, falsy when it is off: the part only restarts when they change.
  * `enable` returns how to go back to the standard editor.
  */
@@ -28,6 +32,8 @@ const PARTS = [
         read: ({ tools }) => [TOOL.SUGGESTIONS, TOOL.SNIPPETS].filter((id) => tools.has(id)).join(),
         enable: enableCompletion,
     },
+    { read: hasTool(TOOL.SEARCH), enable: enableSearch },
+    { read: hasTool(TOOL.PALETTE), enable: enablePalette },
 ];
 
 // Editor -> running parts, each with the settings it started with and how to undo it
@@ -54,6 +60,8 @@ function updateEditor(editor, settings) {
         }
     }
 }
+
+document.addEventListener(EVENT.LOADED, (event) => takeSharedExtensions(JSON.parse(event.detail).files));
 
 document.addEventListener(EVENT.TOGGLE, (event) => {
     const editor = event.target.env?.editor;

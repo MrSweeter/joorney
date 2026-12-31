@@ -682,7 +682,7 @@
         "description": "Same line in Joorney mode with suggestions or snippets, a click goes back to the standard editor"
     },
     "advancedCodeEditor_lineTitle": {
-        "message": "Suggestions and snippets, as chosen in the Joorney options. Click again to go back to the standard editor.",
+        "message": "Suggestions, snippets, search and more, as chosen in the Joorney options. Click again to go back to the standard editor.",
         "description": "Tooltip of the line above Odoo's code editors"
     },
     "advancedCodeEditor_loadError": {
@@ -4065,6 +4065,22 @@
         "message": "Short words that become a block of code with blanks to fill in: \"notif\" in a server action, \"xpath-after\" in a view. Tab goes to the next blank.",
         "description": "Help of the Odoo snippets switch. Don't translate notif and xpath-after"
     },
+    "optionsAdvancedCodeEditor_search": {
+        "message": "Search and replace",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_searchHelp": {
+        "message": "Ctrl+F to search in the whole code, Ctrl+H to replace. From Odoo 19.4, Odoo has its own search: this switch changes nothing there.",
+        "description": "Help of the Search and replace switch"
+    },
+    "optionsAdvancedCodeEditor_palette": {
+        "message": "Command palette",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_paletteHelp": {
+        "message": "F1 lists every command of the editor with its shortcut, Ctrl+L goes to a line.",
+        "description": "Help of the Command palette switch"
+    },
     "optionsAdvancedCodeEditor_displayTitle": {
         "message": "Display",
         "description": "Options feature page (Ace of Code): sub-heading of the theme, font size and line wrap"
@@ -4102,11 +4118,11 @@
         "description": "Feature name (popup, options, right-click menu)"
     },
     "feature_advancedCodeEditor_description": {
-        "message": "Suggestions and snippets in Odoo's code editors.",
+        "message": "Suggestions, snippets and search in Odoo's code editors.",
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, and command palette. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }

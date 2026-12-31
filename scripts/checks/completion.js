@@ -18,7 +18,7 @@ import {
     getSubViewPath,
     getViewScope,
 } from '../../src/features/advancedCodeEditor/page/xml_scope.js';
-import { TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
+import { isToolNeeded, TOOL, TOOLS } from '../../src/features/advancedCodeEditor/tools.js';
 
 const CASES = {
     [CONTEXT.NAME]: ['', 'rec', 'if record', 'x = env[rec', 'record.name + rec', 'log(', 'myrecord'],
@@ -523,6 +523,12 @@ function checkSnippets(snippets, expected, label) {
     for (const { name, content } of snippets) {
         assert.doesNotMatch(toPreview(content), /\$|undefined/, `preview of ${name}`);
     }
+}
+
+const search = TOOLS.find(({ id }) => id === TOOL.SEARCH);
+for (const [version, isNeeded] of Object.entries({ '18.0': true, 19.3: true, 19.4: false, '20.0': false })) {
+    assert.equal(isToolNeeded(search, version), isNeeded, `search of Joorney in ${version}`);
+    assert.ok(isToolNeeded({}, version), `other tools in ${version}`);
 }
 
 const { web_accessible_resources: resources } = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
