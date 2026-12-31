@@ -9,6 +9,7 @@ export const TOOL = {
     PALETTE: 'palette',
     STATUS_BAR: 'statusBar',
     LINKS: 'links',
+    HOVER: 'hover',
     FULL_SCREEN: 'fullScreen',
 };
 
@@ -66,6 +67,14 @@ export const TOOLS = [
         icon: 'open_in_new',
         labelKey: 'optionsAdvancedCodeEditor_links',
         helpKey: 'optionsAdvancedCodeEditor_linksHelp',
+    },
+    {
+        id: TOOL.HOVER,
+        setting: 'advancedCodeEditorHover',
+        files: [],
+        icon: 'help',
+        labelKey: 'optionsAdvancedCodeEditor_hover',
+        helpKey: 'optionsAdvancedCodeEditor_hoverHelp',
     },
     {
         id: TOOL.FULL_SCREEN,

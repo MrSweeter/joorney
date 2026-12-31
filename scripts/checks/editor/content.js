@@ -94,9 +94,13 @@ async function checkMenu(editor) {
     await openMenu(editor);
     const shown = [...getLine(editor).querySelectorAll('[role="switch"]')].map(({ dataset }) => dataset.setting);
     const expected = TOOLS.filter((tool) => isToolNeeded(tool, version)).map(({ setting }) => setting);
-    check(shown.join() === [...expected, 'advancedCodeEditorWrap'].join(), `tools in the menu: ${shown}`);
+    check(
+        shown.join() === [...expected, 'advancedCodeEditorWrap', 'advancedCodeEditorShortHelp'].join(),
+        `tools in the menu: ${shown}`
+    );
     check(getControl(editor, 'advancedCodeEditorPalette').checked, 'palette on in the menu');
     check(!getControl(editor, 'advancedCodeEditorWrap').checked, 'wrap off in the menu');
+    check(getControl(editor, 'advancedCodeEditorShortHelp').checked, 'short help on in the menu');
 
     let leaked = 0;
     const onEvent = () => leaked++;
@@ -177,6 +181,27 @@ async function checkDefinition(editor) {
         await until(() => answers.length === (result.length ? 1 : 2), `definition of ${name}`);
     }
     check(answers.join() === 'true,false', `definitions: ${answers}`);
+    editor.container.removeEventListener(EVENT.DATA_RESPONSE, onResponse);
+    window.fetch = fetch;
+}
+
+async function checkFieldDetails(editor) {
+    const { fetch } = window;
+    let kwargs;
+    window.fetch = async (request) => {
+        ({ kwargs } = (await request.json()).params);
+        return new Response(JSON.stringify({ result: { state: { store: false } } }));
+    };
+    let answer;
+    const onResponse = (event) => {
+        answer = event.detail;
+    };
+    editor.container.addEventListener(EVENT.DATA_RESPONSE, onResponse);
+    const request = { id: 1, kind: DATA.FIELD_DETAILS, model: 'sale.order', name: 'state' };
+    dispatch(editor.container, EVENT.DATA_REQUEST, request);
+    await until(() => answer, 'details of a field');
+    check(answer === '{"id":1,"details":{"store":false}}', `details of a field: ${answer}`);
+    check(kwargs?.allfields.join() === 'state' && kwargs.attributes.includes('selection'), 'more than one field asked');
     editor.container.removeEventListener(EVENT.DATA_RESPONSE, onResponse);
     window.fetch = fetch;
 }
@@ -265,7 +290,8 @@ async function checkAnswers(editor) {
         return new Response(JSON.stringify({ result: { name: { type: 'char' } } }));
     };
     await request(editor, { kind: DATA.FIELDS, model: 'x.lang', path: [] });
-    check(languages.join() === 'fr_BE', `language of the fields: ${languages}`);
+    await request(editor, { kind: DATA.FIELD_DETAILS, model: 'x.lang', name: 'name' });
+    check(languages.join() === 'fr_BE,fr_BE', `language of the fields: ${languages}`);
 
     if (Number.parseFloat(version) >= 19) {
         const statuses = [502, 200];
@@ -364,6 +390,7 @@ async function runChecks() {
         await checkMenu(editor);
         await checkLinks(editor);
         await checkDefinition(editor);
+        await checkFieldDetails(editor);
         await checkOtherValues(editor);
         await checkScope(editor);
         await checkAnswers(editor);

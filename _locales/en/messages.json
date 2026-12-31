@@ -4155,6 +4155,14 @@
         "message": "Ctrl+click on a field, a model, a group or an action opens its definition in a new tab. Adding a cursor becomes Ctrl+Alt+click.",
         "description": "Help of the Links switch. Without this tool, Ctrl+click adds a cursor"
     },
+    "optionsAdvancedCodeEditor_hover": {
+        "message": "Help on hover",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_hoverHelp": {
+        "message": "For the field under the mouse: label, type, help, possible values, domain, where it comes from. Also the model of a variable and the parameters of a method.",
+        "description": "Help of the Help on hover switch"
+    },
     "optionsAdvancedCodeEditor_fullScreen": {
         "message": "Full screen",
         "description": "Options feature page (Ace of Code): switch"
@@ -4178,6 +4186,14 @@
     "optionsAdvancedCodeEditor_wrapHelp": {
         "message": "Long lines continue below instead of going out of the editor.",
         "description": "Help of the Wrap long lines switch"
+    },
+    "optionsAdvancedCodeEditor_shortHelp": {
+        "message": "Short help on hover",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_shortHelpHelp": {
+        "message": "Leaves out what is usual for a field: not required, editable, stored, searchable, not translated, same for every company. Off, all of it is listed too.",
+        "description": "Help of the Short help on hover switch"
     },
     "optionsAdvancedCodeEditor_theme": {
         "message": "Theme",
@@ -4204,7 +4220,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action. HTML pages, reports and templates are not covered.",
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action, and hovering a name shows what it is. HTML pages, reports and templates are not covered.",
         "description": "Feature details, a few sentences (options)"
     }
 }

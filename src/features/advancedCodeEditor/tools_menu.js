@@ -29,6 +29,11 @@ const menuHTML = (tools) => `
             labelKey: 'optionsAdvancedCodeEditor_wrap',
             helpKey: 'optionsAdvancedCodeEditor_wrapHelp',
         })}
+        ${switchHTML({
+            setting: 'advancedCodeEditorShortHelp',
+            labelKey: 'optionsAdvancedCodeEditor_shortHelp',
+            helpKey: 'optionsAdvancedCodeEditor_shortHelpHelp',
+        })}
         ${selectHTML({
             setting: 'advancedCodeEditorTheme',
             labelKey: 'optionsAdvancedCodeEditor_theme',

@@ -244,6 +244,27 @@ export async function getModelFields(model) {
     return data.result;
 }
 
+/**
+ * One field only: some attributes are heavy (every timezone, every language).
+ * @param {string[]} attributes
+ * @returns {Promise<object>} empty when the field doesn't exist, without the attributes it doesn't have
+ */
+export async function getModelField(model, name, attributes) {
+    const lang = getUserLanguage();
+    const { fromCache, data } = await cache(
+        10,
+        () => fetchModelFields(model, { allfields: [name], attributes, context: { lang } }),
+        'getModelField',
+        model,
+        name,
+        attributes,
+        lang
+    );
+
+    if (data.error) throw new OdooAPIException(data.error, fromCache);
+    return data.result[name] ?? {};
+}
+
 // What the API documentation answers without its group, and for an unknown model
 const REFUSALS = [403, 404];
 

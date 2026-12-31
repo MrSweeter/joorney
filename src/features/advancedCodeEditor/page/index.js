@@ -5,6 +5,7 @@ import { enablePalette, enableSearch } from './commands.js';
 import { enableCompletion } from './completion.js';
 import { applyFontSize, applyTheme, applyWrap } from './display.js';
 import { enableFullScreen } from './full_screen.js';
+import { enableHover } from './hover.js';
 import { enableLinks } from './links.js';
 import { enableStatusBar } from './status_bar.js';
 
@@ -39,6 +40,10 @@ const PARTS = [
     { read: hasTool(TOOL.PALETTE), enable: enablePalette },
     { read: hasTool(TOOL.STATUS_BAR), enable: enableStatusBar },
     { read: hasTool(TOOL.LINKS), enable: enableLinks },
+    {
+        read: ({ tools, display }) => tools.has(TOOL.HOVER) && (display.shortHelp ? 'short' : 'full'),
+        enable: (editor, { display }) => enableHover(editor, { isShort: display.shortHelp }),
+    },
     { read: hasTool(TOOL.FULL_SCREEN), enable: enableFullScreen },
 ];
 

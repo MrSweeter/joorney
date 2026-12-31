@@ -297,6 +297,12 @@ const advancedCodeEditor = () => `
             labelKey: 'optionsAdvancedCodeEditor_wrap',
             helpKey: 'optionsAdvancedCodeEditor_wrapHelp',
         },
+        {
+            setting: 'advancedCodeEditorShortHelp',
+            icon: 'help',
+            labelKey: 'optionsAdvancedCodeEditor_shortHelp',
+            helpKey: 'optionsAdvancedCodeEditor_shortHelpHelp',
+        },
     ]
         .map(optHTML)
         .join('')}

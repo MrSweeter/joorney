@@ -317,12 +317,47 @@ async function checkXML() {
     check(getSnapshot(editor) === before, `XML not back to standard:\n${before}\n${getSnapshot(editor)}`);
 }
 
-//#region Names: links
+//#region Names: links, help on hover
 const NAMES_CODE = "record.country_id\nrecord.action_go()\nfoo\nenv['res.partner']\nenv['foo.bar']\n";
 const COUNTRY = { string: 'Country', type: 'many2one', relation: 'res.country', help: 'Where <b>it</b> is' };
 
+const DETAILS = {
+    required: true,
+    readonly: false,
+    store: false,
+    searchable: true,
+    company_dependent: false,
+    translate: true,
+    depends: ['zip', 'city'],
+    relation_field: 'partner_ids',
+    domain: [],
+    selection: Array.from({ length: 12 }, (_, index) => [`v${index}`, `<i>${index}</i>`]),
+};
+const getCountryHelp = (flags) =>
+    [
+        'Country',
+        'res.partner.country_id many2one res.country',
+        'Where <b>it</b> is',
+        ...flags,
+        'dependszip, city',
+        'inversepartner_ids',
+        `values${DETAILS.selection
+            .slice(0, 10)
+            .map(([value, label]) => `'${value}' ${label}`)
+            .join('\n')}\n... +2`,
+    ].join('');
+const ALL_FLAGS = [
+    'requiredTrue',
+    'readonlyFalse',
+    'storeFalse',
+    'searchableTrue',
+    'company_dependentFalse',
+    'translateTrue',
+];
+const UNUSUAL_FLAGS = ['requiredTrue', 'storeFalse', 'translateTrue'];
 const ANSWERS = {
     [DATA.METHODS]: { methods: { action_go: '(self, force=False)' } },
+    [DATA.FIELD_DETAILS]: { details: DETAILS },
     [DATA.FIELDS]: { model: 'res.partner', fields: { country_id: COUNTRY } },
 };
 
@@ -405,6 +440,45 @@ async function checkLinks() {
     await click(editor, [0, 10], { ctrlKey });
     check(opened.length === 1 && getCursorCount(editor) === 2, 'Ctrl+click of a standard editor');
 }
+
+async function checkHover() {
+    const editor = createEditor('python', NAMES_CODE, 'code');
+    answerNames(editor);
+    const count = document.querySelectorAll('.ace_tooltip').length;
+    toggle(editor, true);
+    await wait(100);
+    const getText = () => {
+        const content = document.querySelector('.joorney-hover');
+        return content?.checkVisibility() ? content.textContent : undefined;
+    };
+
+    move(editor, [0, 10]);
+    const text = await until(getText, 'help of a field');
+    check(text === getCountryHelp(ALL_FLAGS), `help of a field: ${text}`);
+    check(document.querySelector('.ace_tooltip.ace_dark .joorney-hover'), 'theme of the help');
+    press(editor, 'a', 65);
+    check(!getText(), 'help left by a key');
+    move(editor, [1, 10]);
+    const signature = await until(getText, 'help of a method');
+    check(signature === 'action_go(self, force=False)', `help of a method: ${signature}`);
+    move(editor, [2, 1]);
+    await wait(500);
+    check(!getText(), 'help of an unknown name');
+
+    // As from the Tools menu, in an editor already in Joorney mode
+    toggle(editor, true, true, { display: { theme: 'monokai', fontSize: 18, wrap: true, shortHelp: true } });
+    move(editor, [0, 10]);
+    const shortText = await until(getText, 'short help of a field');
+    check(shortText === getCountryHelp(UNUSUAL_FLAGS), `short help of a field: ${shortText}`);
+    press(editor, 'a', 65);
+
+    // The answer comes after the end
+    move(editor, [0, 2]);
+    toggle(editor, false);
+    await wait(500);
+    check(!getText(), 'help in a standard editor');
+    check(document.querySelectorAll('.ace_tooltip').length === count, 'tooltip left in the page');
+}
 //#endregion
 
 // Odoo is too slow to answer the first time
@@ -446,6 +520,7 @@ async function checkDestroy() {
     const warnings = [];
     const { warn } = console;
     console.warn = (...args) => warnings.push(args.join(' '));
+    const tooltips = document.querySelectorAll('body > .ace_tooltip').length;
     const editor = createEditor('python', CODE, 'code');
     // Those of Ace itself
     listeners.clear();
@@ -456,6 +531,8 @@ async function checkDestroy() {
     editor.container.remove();
     await wait(50);
     check(!listeners.size, `${listeners.size} listeners left by a closed editor`);
+    const left = document.querySelectorAll('body > .ace_tooltip').length - tooltips;
+    check(left === 0, `${left} tooltips left by a closed editor`);
     check(!warnings.length, `closed editor: ${warnings}`);
     console.warn = warn;
     Object.assign(window, { addEventListener, removeEventListener });
@@ -481,6 +558,7 @@ try {
     await checkXML();
     await checkStandard();
     if (has(TOOL.LINKS)) await checkLinks();
+    if (has(TOOL.HOVER)) await checkHover();
     if (requested === TOOL.LINKS) await checkSlowAnswer();
     if (requested === 'all') {
         await checkDestroy();

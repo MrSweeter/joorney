@@ -318,6 +318,33 @@ div.ace_editor.ace_autocomplete {
 .joorney-link-hover .ace_content {
     cursor: pointer;
 }
+/* In the tooltip of Ace, which follows the theme of the editor */
+.joorney-hover {
+    max-width: 420px;
+    font-size: 12px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+.joorney-hover-title {
+    font-weight: bold;
+}
+.joorney-hover-code {
+    font-family: monospace;
+}
+.joorney-hover-type {
+    color: #a35c00;
+}
+.ace_dark .joorney-hover-type {
+    color: #fca311;
+}
+.joorney-hover :is(.joorney-hover-help, .joorney-hover-rows) {
+    margin-top: 4px;
+}
+.joorney-hover-rows {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1ch;
+}
 
 .joorney-flash {
     animation: joorney-flash 1s ease-out;

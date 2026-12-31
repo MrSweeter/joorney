@@ -8,7 +8,15 @@ import { sanitizeVersion } from '../../utils/version.js';
 import configuration from './configuration.js';
 import { isReadOnly, isSupportedEditor } from './editors.js';
 import { DATA, dispatch, EVENT } from './events.js';
-import { getDefinition, getEditedModel, getGroups, getMethods, isInScope, resolvePaths } from './model.js';
+import {
+    getDefinition,
+    getEditedModel,
+    getFieldDetails,
+    getGroups,
+    getMethods,
+    isInScope,
+    resolvePaths,
+} from './model.js';
 import { isToolNeeded, TOOL, TOOLS } from './tools.js';
 import { createToolsMenu } from './tools_menu.js';
 
@@ -107,6 +115,7 @@ async function readSettings(version) {
             theme: settings.advancedCodeEditorTheme,
             fontSize: settings.advancedCodeEditorFontSize,
             wrap: settings.advancedCodeEditorWrap,
+            shortHelp: settings.advancedCodeEditorShortHelp,
         },
     };
 }
@@ -328,9 +337,10 @@ export default class AdvancedCodeEditorContentFeature extends ContentFeature {
     }
 
     // Suggestions are a bonus while typing: no toast when Odoo refuses to answer
-    async getData(element, { kind, model, path, others = [], scope, viewType, definition }) {
+    async getData(element, { kind, model, path, others = [], scope, viewType, name, definition }) {
         try {
             if (kind === DATA.GROUPS) return { names: await getGroups() };
+            if (kind === DATA.FIELD_DETAILS) return { details: await getFieldDetails(model, name) };
             if (kind === DATA.DEFINITION) return { exists: Boolean(await getDefinition(definition)) };
             const paths = [{ model, path }, ...others];
             if (paths.some((value) => !value.model)) {

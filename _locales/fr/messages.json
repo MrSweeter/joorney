@@ -3433,6 +3433,12 @@
     "optionsAdvancedCodeEditor_linksHelp": {
         "message": "Ctrl+clic sur un champ, un modèle, un groupe ou une action ouvre sa définition dans un nouvel onglet. Ajouter un curseur devient Ctrl+Alt+clic."
     },
+    "optionsAdvancedCodeEditor_hover": {
+        "message": "Aide au survol"
+    },
+    "optionsAdvancedCodeEditor_hoverHelp": {
+        "message": "Pour le champ sous la souris : libellé, type, aide, valeurs possibles, domaine, origine. Aussi le modèle d'une variable et les paramètres d'une méthode."
+    },
     "optionsAdvancedCodeEditor_fullScreen": {
         "message": "Plein écran"
     },
@@ -3450,6 +3456,12 @@
     },
     "optionsAdvancedCodeEditor_wrapHelp": {
         "message": "Les longues lignes continuent en dessous au lieu de sortir de l'éditeur."
+    },
+    "optionsAdvancedCodeEditor_shortHelp": {
+        "message": "Aide au survol courte"
+    },
+    "optionsAdvancedCodeEditor_shortHelpHelp": {
+        "message": "Sans ce qui est habituel pour un champ : facultatif, modifiable, stocké, cherchable, non traduit, identique pour toutes les sociétés. Désactivé, tout est listé."
     },
     "optionsAdvancedCodeEditor_theme": {
         "message": "Thème"
@@ -3470,6 +3482,6 @@
         "message": "Suggestions, extraits, recherche et plein écran dans les éditeurs de code."
     },
     "feature_advancedCodeEditor_details": {
-        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Ctrl+clic ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Ctrl+clic ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action, et le survol d'un nom montre ce qu'il est. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }

@@ -18,6 +18,7 @@ export const DATA = {
     // Whether Odoo has the record of a name
     DEFINITION: 'definition',
     FIELDS: 'fields',
+    FIELD_DETAILS: 'field_details',
     GROUPS: 'groups',
     METHODS: 'methods',
 };

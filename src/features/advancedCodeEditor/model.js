@@ -1,4 +1,4 @@
-import { getDataset, getModelFields, getModelMethods } from '../../api/odoo.js';
+import { getDataset, getModelField, getModelFields, getModelMethods } from '../../api/odoo.js';
 import { getUserLanguage } from '../../api/session.js';
 import { getModelAndID_fromURL } from '../../utils/url_manager.js';
 import { readModelLabel } from './editors.js';
@@ -95,6 +95,24 @@ export async function isInScope(model, { roots, anchor }, viewType, url) {
     const found = await resolvePath(model, [...anchor.path, anchor.name]);
     return Boolean(found.model ?? found.type);
 }
+
+// What changes how a field is used in the code. Not how it is exported, sorted or grouped
+const FIELD_DETAILS = [
+    'required',
+    'readonly',
+    'store',
+    'searchable',
+    'company_dependent',
+    'translate',
+    'related',
+    'depends',
+    'relation_field',
+    'domain',
+    'groups',
+    'selection',
+];
+
+export const getFieldDetails = (model, name) => getModelField(model, name, FIELD_DETAILS);
 
 /**
  * Public methods of the records that paths lead to, those of custom modules included.
