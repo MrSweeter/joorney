@@ -1,5 +1,5 @@
 /*
- * Joorney website, on the styles of the extension (options/css): colours, buttons, chips, switches, feature cards.
+ * Joorney website, on the styles of the extension (options/css): colours, buttons, switches, feature rows.
  * Three layouts: computer, narrow window (900px), and phone or small tablet (touch screen under 900px), where the
  * extension cannot be installed: only the pitch and the list of features stay.
  */
@@ -59,7 +59,7 @@ input {
 .site-lead {
     max-width: 640px;
     margin: 12px 0 0;
-    font-size: 17px;
+    font-size: 16px;
     color: var(--joorney-text-soft);
 }
 
@@ -166,7 +166,7 @@ input {
 
 .site-installed {
     display: none;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
     font-weight: 500;
 }
@@ -187,16 +187,17 @@ input {
 
 /*#region First screen */
 .site-hero {
+    /* The window without the menu */
+    --hero: max(540px, 100vh - 57px);
+
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: calc(100vh - 64px);
-    min-height: 540px;
-    max-height: 1000px;
-    padding: 0 20px 70px;
+    height: var(--hero);
+    padding: 0 20px 88px;
     text-align: center;
 }
 
@@ -207,14 +208,14 @@ input {
 .site-pitch {
     text-wrap: balance;
     max-width: 620px;
-    margin: 14px auto 0;
+    margin: 16px auto 0;
     font-size: 18px;
     color: var(--joorney-text-soft);
 }
 
 .site-hero .site-cta {
     justify-content: center;
-    margin-top: 22px;
+    margin-top: 24px;
 }
 
 /* The edge of a much bigger planet, above the page */
@@ -224,13 +225,11 @@ input {
     left: 50%;
     z-index: -1;
     width: 240vw;
-    height: calc(170vw + 60px + min(74vh, 760px));
+    height: calc(170vw + 60px + var(--hero) * 0.8);
     margin-left: -132vw;
-    background: radial-gradient(closest-side, #f3f4f7 70%, #eaedf5 96%, #e3e8f1);
+    background: #ebeef4;
     border-radius: 50%;
-    box-shadow:
-        0 0 0 1px #dfe4ee,
-        10px 14px 60px rgba(252, 163, 17, 0.12);
+    box-shadow: 0 0 0 1px #dfe4ee;
 }
 
 .site-hint {
@@ -241,7 +240,7 @@ input {
     flex-direction: column;
     align-items: center;
     min-height: 44px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--joorney-text-soft);
     white-space: nowrap;
@@ -250,7 +249,7 @@ input {
 }
 
 .site-hint .joorney-icon {
-    font-size: 26px;
+    font-size: 24px;
     animation: site-nudge 1.8s ease-in-out infinite;
 }
 
@@ -309,7 +308,7 @@ input {
     position: absolute;
     top: calc((536 - var(--ry)) * var(--u));
     left: 50%;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 14px;
     font-weight: 500;
     color: var(--joorney-text-muted);
@@ -330,7 +329,6 @@ input {
     background: var(--joorney-surface);
     border: 1px solid var(--joorney-border-strong);
     border-radius: 50%;
-    box-shadow: var(--joorney-shadow);
 }
 
 .site-moon .joorney-icon {
@@ -363,7 +361,7 @@ a:hover > .site-moon,
 .site-moon > span {
     position: absolute;
     top: calc(100% + 6px);
-    padding: 4px 10px;
+    padding: 4px 8px;
     font-size: 13px;
     font-weight: 500;
     color: #fff;
@@ -382,21 +380,21 @@ a:hover > .site-moon,
 /*#region Sections */
 .site-below {
     position: relative;
-    padding-bottom: 220px;
+    padding-bottom: 128px;
 }
 
 .site-section {
     position: relative;
     z-index: 1;
     padding-inline: 80px;
-    margin-top: 300px;
+    margin-top: 128px;
 }
 
 .site-section.site-first {
-    padding-top: 120px;
+    padding-top: 48px;
     margin-top: 0;
     /* The room above belongs to the section: a link to it stops at its title */
-    scroll-margin-top: -120px;
+    scroll-margin-top: -48px;
 }
 
 /* One planet behind the sections, gone before the sunrise and its own planet */
@@ -413,11 +411,9 @@ a:hover > .site-moon,
     height: 96%;
     aspect-ratio: 1;
     content: "";
-    background: radial-gradient(closest-side, #f3f4f8 72%, #e9ecf4 97%, #e4e8f1 100%);
+    background: #ebeef4;
     border-radius: 50%;
-    box-shadow:
-        0 0 0 1px #dfe4ee,
-        -14px -10px 60px 0 rgba(252, 163, 17, 0.09);
+    box-shadow: 0 0 0 1px #dfe4ee;
 }
 /*#endregion */
 
@@ -426,28 +422,34 @@ a:hover > .site-moon,
     flex: 0 0 380px;
 }
 
-.site-situations {
+.site-situations,
+.site-picks {
     display: grid;
     gap: 4px;
     padding: 0;
-    margin: 28px 0 0;
+    margin: 0;
     list-style: none;
+}
+
+.site-situations {
+    margin-top: 24px;
 }
 
 .site-situations button,
 .site-picks button {
+    position: relative;
     display: flex;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
     padding: 12px;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.4;
-    color: var(--joorney-text-muted);
+    color: var(--joorney-text-soft);
     text-align: left;
     cursor: pointer;
     background: none;
-    border: 1px solid transparent;
-    border-radius: var(--joorney-radius-card);
+    border: 0;
+    border-radius: var(--joorney-radius-control);
 }
 
 .site-situations button:hover,
@@ -458,13 +460,22 @@ a:hover > .site-moon,
 .site-situations button[aria-pressed="true"],
 .site-picks button[aria-pressed="true"] {
     background: var(--joorney-surface);
-    border-color: var(--joorney-border-strong);
+}
+
+.site-situations button[aria-pressed="true"]::before,
+.site-picks button[aria-pressed="true"]::before {
+    position: absolute;
+    inset: 12px auto 12px 0;
+    width: 3px;
+    content: "";
+    background: var(--joorney-orange);
 }
 
 .site-situations strong,
 .site-picks strong {
     display: block;
-    font-size: 16px;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--joorney-text);
 }
 
@@ -484,8 +495,8 @@ a:hover > .site-moon,
 .site-toolbar-icon b {
     position: absolute;
     right: -6px;
-    bottom: -5px;
-    padding: 0 5px;
+    bottom: -4px;
+    padding: 0 4px;
     font-size: 12px;
     line-height: 16px;
     color: var(--joorney-navy);
@@ -511,7 +522,7 @@ a:hover > .site-moon,
 
 .site-browser-tab span {
     display: inline-block;
-    padding: 7px 40px 7px 14px;
+    padding: 8px 40px 8px 12px;
     font-size: 13px;
     background: #fff;
     border-radius: 8px 8px 0 0;
@@ -519,7 +530,7 @@ a:hover > .site-moon,
 
 .site-browser-bar {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     padding: 8px 12px;
     border-bottom: 1px solid var(--joorney-border);
@@ -533,7 +544,7 @@ a:hover > .site-moon,
 .site-browser-url {
     flex: 1;
     min-width: 0;
-    padding: 6px 14px;
+    padding: 6px 12px;
     overflow: hidden;
     font-size: 14px;
     text-overflow: ellipsis;
@@ -543,7 +554,7 @@ a:hover > .site-moon,
 }
 
 .site-browser-icon {
-    padding: 5px;
+    padding: 4px;
     cursor: pointer;
     background: var(--joorney-hover);
     border: 0;
@@ -562,7 +573,7 @@ a:hover > .site-moon,
 
 .site-browser-page {
     position: relative;
-    height: 700px;
+    height: 660px;
 }
 
 .site-browser-odoo {
@@ -575,7 +586,7 @@ a:hover > .site-moon,
     position: absolute;
     inset: 0;
     display: grid;
-    gap: 18px;
+    gap: 16px;
     align-content: start;
     padding: 48px;
 }
@@ -603,7 +614,7 @@ a:hover > .site-moon,
     width: min(600px, calc(100% - 24px));
     height: 420px;
     max-height: 600px;
-    background: var(--joorney-ground);
+    background: var(--joorney-surface);
     border: 0;
     border-radius: var(--joorney-radius-card);
     box-shadow: var(--joorney-shadow-modal);
@@ -613,28 +624,25 @@ a:hover > .site-moon,
 /*#region Options section */
 .site-options .site-columns {
     flex-direction: row-reverse;
-    margin-top: 36px;
+    margin-top: 32px;
 }
 
 .site-picks {
-    display: grid;
-    flex: 0 0 320px;
-    gap: 8px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
+    flex: 0 0 300px;
 }
 
-.site-picks button {
-    padding: 16px;
+.site-picks .joorney-icon {
+    margin-top: 2px;
+    font-size: 18px;
 }
 
 .site-window {
+    container-type: inline-size;
     flex: 1;
     min-width: 0;
     overflow: hidden;
     isolation: isolate;
-    background: var(--joorney-ground);
+    background: var(--joorney-surface);
     border: 1px solid var(--joorney-border-strong);
     border-radius: var(--joorney-radius-card);
     box-shadow: var(--joorney-shadow-pop);
@@ -642,7 +650,7 @@ a:hover > .site-moon,
 
 .site-window .joorney-nav {
     position: static;
-    padding-inline: 20px;
+    padding-inline: 16px;
 }
 
 .site-window .joorney-nav-brand {
@@ -650,58 +658,42 @@ a:hover > .site-moon,
 }
 
 .site-window-body {
-    height: 560px;
-    padding: 20px;
+    height: 600px;
+    padding: 24px;
     overflow: auto;
+    font-size: 14px;
+    line-height: 1.45;
 }
 
 .site-window .joorney-home-layout {
-    flex-wrap: nowrap;
-    gap: 20px;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
 }
 
-.site-window .joorney-home-side {
-    flex: 0 0 240px;
-    min-width: 0;
+.site-window .joorney-home-sidehead .joorney-panel-title {
+    font-size: 20px;
 }
 
-.site-window .joorney-home-main {
-    flex: 1;
+.site-window .joorney-home-main .joorney-tabs {
+    margin-top: 8px;
 }
 
-.site-window .joorney-home-title {
-    font-size: 19px;
+.site-window .joorney-group:first-child {
+    margin-top: 16px;
 }
 
-.site-window .joorney-pills {
-    margin-block: 14px;
+.site-window .joorney-fpage-head .joorney-panel-title {
+    font-size: 20px;
 }
 
-.site-window-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+.site-window .joorney-fpage-head p {
+    margin: 0;
 }
 
-.site-window .joorney-fb-zones {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.site-window .joorney-fcard[draggable="true"] {
-    cursor: grab;
-}
-
-.site-window .joorney-panel {
-    margin-bottom: 14px;
-}
-
-.site-window .joorney-panel.joorney-home-side {
-    margin-bottom: 0;
-}
-
-.site-window .joorney-feature-opts {
-    margin: 12px 0 0;
+@container (max-width: 560px) {
+    .site-window .joorney-home-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 /*#endregion */
 
@@ -709,39 +701,22 @@ a:hover > .site-moon,
 .site-tools {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 12px 24px;
     align-items: center;
     margin-top: 24px;
-}
-
-.site-search {
-    position: relative;
-    display: flex;
-}
-
-.site-search > .joorney-icon {
-    position: absolute;
-    top: 11px;
-    left: 12px;
-    color: var(--joorney-text-muted);
-}
-
-.site-search .joorney-input {
-    width: 280px;
-    padding-left: 38px;
 }
 
 .site-group {
     display: flex;
     gap: 12px;
     align-items: baseline;
-    margin: 28px 0 12px;
-    font-size: 18px;
-    font-weight: 700;
+    margin: 32px 0 12px;
+    font-size: 16px;
+    font-weight: 500;
 }
 
 .site-group span {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--joorney-text-muted);
 }
@@ -754,16 +729,18 @@ a:hover > .site-moon,
 
 .site-cards .joorney-fcard {
     position: relative;
-    padding: 14px;
+    padding: 16px;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border);
+    border-radius: var(--joorney-radius-card);
 }
 
 .site-cards .joorney-fcard:hover {
-    border-color: var(--joorney-border-strong);
-    box-shadow: var(--joorney-shadow-pop);
+    border-color: #8a93a3;
 }
 
 .site-cards .joorney-fcard-name {
-    font-size: 15px;
+    font-size: 16px;
 }
 
 /* The whole card opens the feature */
@@ -774,26 +751,29 @@ a:hover > .site-moon,
 }
 
 .site-cards .joorney-fcard-desc {
-    min-height: 2.8em;
-    font-size: 13.5px;
-    white-space: normal;
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.site-cards .joorney-fcard-note {
+    font-weight: 400;
+    color: var(--joorney-text-muted);
+    white-space: pre-line;
 }
 
 .site-none {
-    margin-top: 28px;
+    margin-top: 32px;
 }
 /*#endregion */
 
 /*#region Versions section */
 .site-versions .joorney-versions-box {
-    position: relative;
-    margin-top: 28px;
-    background: var(--joorney-surface);
+    margin-top: 32px;
 }
 
-.site-versions td.is-supported {
-    color: var(--joorney-state-everywhere-text);
-    background: var(--joorney-state-everywhere-tint);
+/* The pinned column hides the cells that scroll under it: it needs the colour of the page */
+.site-versions .joorney-versions-feature {
+    background: var(--joorney-ground);
 }
 /*#endregion */
 
@@ -801,7 +781,7 @@ a:hover > .site-moon,
 .site-footer {
     position: relative;
     z-index: 1;
-    padding: 0 80px 18px;
+    padding: 0 80px 16px;
     margin-top: 80px;
     color: #fff;
     background: var(--joorney-navy);
@@ -835,7 +815,7 @@ a:hover > .site-moon,
 }
 
 .site-footer .site-hand {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     font-size: 44px;
 }
 
@@ -868,7 +848,7 @@ a:hover > .site-moon,
     display: grid;
     gap: 4px;
     min-width: 200px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .site-footer-links a {
@@ -879,8 +859,8 @@ a:hover > .site-moon,
     display: flex;
     gap: 8px 24px;
     justify-content: space-between;
-    padding-top: 14px;
-    margin-top: 20px;
+    padding-top: 12px;
+    margin-top: 24px;
     font-size: 14px;
     color: #c4c9d2;
     border-top: 1px solid #34435f;
@@ -894,14 +874,24 @@ a:hover > .site-moon,
 /*#region Feature page */
 .site-feature {
     min-height: calc(100vh - 64px);
-    padding-bottom: 120px;
+    padding-bottom: 128px;
 }
 
-.site-feature > .joorney-feature-crumbs {
-    padding: 28px 20px 0;
+.site-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 32px 20px 0;
+    font-size: 14px;
+    color: var(--joorney-text-muted);
 }
 
-.site-feature .joorney-feature-crumbs .joorney-icon {
+.site-crumbs a,
+.site-crumbs [aria-current] {
+    color: var(--joorney-text);
+}
+
+.site-crumbs .joorney-icon {
     display: none;
 }
 
@@ -949,8 +939,8 @@ a:hover > .site-moon,
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 160px;
-    margin-left: -80px;
+    width: 224px;
+    margin-left: -112px;
     color: inherit;
     text-align: center;
     text-decoration: none;
@@ -959,7 +949,7 @@ a:hover > .site-moon,
 .site-neighbour .site-moon {
     width: 56px;
     height: 56px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .site-neighbour small,
@@ -976,20 +966,16 @@ a:hover > .site-moon,
 
 .site-feature-head {
     max-width: 760px;
-    padding: 0 20px 28px;
+    padding: 0 20px 32px;
     margin-inline: auto;
     text-align: center;
 }
 
 .site-feature-description {
-    margin: 10px 0 16px;
+    margin: 12px 0 16px;
     font-size: 18px;
     line-height: 1.45;
     color: var(--joorney-text-soft);
-}
-
-.site-feature-head .joorney-chips {
-    justify-content: center;
 }
 
 .site-feature-body {
@@ -997,21 +983,17 @@ a:hover > .site-moon,
     grid-template-columns: minmax(0, 1fr) 380px;
     gap: 56px;
     max-width: 1140px;
-    padding: 36px 20px 0;
-}
-
-.site-feature-body.is-single {
-    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 20px 0;
 }
 
 .site-feature-side {
     display: grid;
-    gap: 44px;
+    gap: 48px;
     align-content: start;
 }
 
 .site-subtitle {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-size: 20px;
     font-weight: 700;
     line-height: 1.3;
@@ -1020,7 +1002,7 @@ a:hover > .site-moon,
 .site-feature-text {
     max-width: 68ch;
     margin: 0;
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.6;
 }
 
@@ -1032,27 +1014,14 @@ a:hover > .site-moon,
 
 .site-feature-versions {
     margin: 0;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 500;
-}
-
-.site-feature-popup {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin: 10px 0 0;
-    font-size: 15px;
-    font-weight: 500;
-}
-
-.site-feature-popup .joorney-icon {
-    font-size: 20px;
 }
 
 .site-video {
     display: block;
     width: 100%;
-    margin-top: 28px;
+    margin-top: 32px;
     aspect-ratio: 16 / 9;
     background: var(--joorney-navy);
     border-radius: var(--joorney-radius-card);
@@ -1060,18 +1029,18 @@ a:hover > .site-moon,
 
 .site-strip {
     display: flex;
-    gap: 3px;
+    gap: 4px;
     padding: 0 0 20px;
-    margin: 10px 0 0;
+    margin: 12px 0 0;
     list-style: none;
 }
 
 .site-strip li {
     position: relative;
     flex: 1;
-    height: 14px;
+    height: 16px;
     border: 1px solid var(--joorney-border-strong);
-    border-radius: 3px;
+    border-radius: 4px;
 }
 
 .site-strip li.is-supported {
@@ -1080,12 +1049,12 @@ a:hover > .site-moon,
 }
 
 .site-strip li.is-stable:not(:first-child) {
-    margin-left: 5px;
+    margin-left: 4px;
 }
 
 .site-strip span {
     position: absolute;
-    top: 17px;
+    top: 20px;
     left: 0;
     font-size: 12px;
     color: var(--joorney-text-muted);
@@ -1105,17 +1074,17 @@ a:hover > .site-moon,
 .site-steps {
     display: none;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
     padding: 40px 16px 0;
 }
 
 .site-steps a {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    min-height: 68px;
-    padding: 10px 12px;
-    font-size: 15px;
+    min-height: 64px;
+    padding: 8px 12px;
+    font-size: 14px;
     line-height: 1.25;
     color: inherit;
     text-decoration: none;
@@ -1185,16 +1154,11 @@ a:hover > .site-moon,
 @media (max-width: 900px) {
     .site-section {
         padding-inline: 16px;
-        margin-top: 150px;
-    }
-
-    .site-section.site-first {
-        padding-top: 90px;
-        scroll-margin-top: -90px;
+        margin-top: 96px;
     }
 
     .site-below {
-        padding-bottom: 150px;
+        padding-bottom: 96px;
     }
 
     .site-limb::before {
@@ -1212,7 +1176,7 @@ a:hover > .site-moon,
 
     .site-footer-main {
         flex-wrap: wrap;
-        gap: 20px 24px;
+        gap: 24px;
     }
 
     .site-footer-pitch {
@@ -1263,7 +1227,7 @@ a:hover > .site-moon,
 
     .site-feature-body {
         grid-template-columns: minmax(0, 1fr);
-        gap: 44px;
+        gap: 48px;
     }
 }
 
@@ -1274,22 +1238,11 @@ a:hover > .site-moon,
     }
 
     .site-picks,
-    .site-cards,
-    .site-window-cards,
-    .site-window .joorney-fb-zones {
+    .site-cards {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .site-window .joorney-home-layout {
-        flex-wrap: wrap;
-    }
-
-    .site-window .joorney-home-side {
-        flex: 1 1 100%;
-    }
-
-    .site-search,
-    .site-search .joorney-input {
+    .site-tools .joorney-search {
         width: 100%;
     }
 
@@ -1337,7 +1290,7 @@ a:hover > .site-moon,
 
     .site-nav {
         min-height: 56px;
-        padding-block: 6px;
+        padding-block: 4px;
     }
 
     .site-nav .joorney-nav-brand {
@@ -1351,13 +1304,12 @@ a:hover > .site-moon,
     .site-lang button {
         min-width: 44px;
         min-height: 44px;
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .site-hero {
         height: auto;
-        min-height: 0;
-        padding: 64px 20px 0;
+        padding: 56px 20px 0;
     }
 
     .site-hero-planet {
@@ -1372,7 +1324,7 @@ a:hover > .site-moon,
     }
 
     .site-pitch {
-        font-size: 17px;
+        font-size: 16px;
     }
 
     .site-hero .site-cta {
@@ -1393,12 +1345,12 @@ a:hover > .site-moon,
 
     .site-section.site-first {
         padding-top: 0;
-        margin-top: 136px;
+        margin-top: 112px;
         scroll-margin-top: 0;
     }
 
     .site-below {
-        padding-bottom: 72px;
+        padding-bottom: 64px;
     }
 
     .site-fold {
@@ -1407,7 +1359,7 @@ a:hover > .site-moon,
 
     .site-fold summary {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
         min-height: 60px;
         font-size: 18px;
@@ -1424,7 +1376,7 @@ a:hover > .site-moon,
     }
 
     .site-fold summary small {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 400;
         color: var(--joorney-text-muted);
     }
@@ -1442,7 +1394,7 @@ a:hover > .site-moon,
     .site-fold ul {
         display: grid;
         gap: 4px;
-        padding: 0 0 14px;
+        padding: 0 0 12px;
         margin: 0;
         list-style: none;
     }
@@ -1450,8 +1402,8 @@ a:hover > .site-moon,
     .site-fold a {
         display: flex;
         gap: 12px;
-        padding: 10px 0;
-        font-size: 15px;
+        padding: 8px 0;
+        font-size: 14px;
         line-height: 1.4;
         color: var(--joorney-text-soft);
         text-decoration: none;
@@ -1459,22 +1411,25 @@ a:hover > .site-moon,
 
     .site-fold a strong {
         display: block;
-        font-size: 16.5px;
+        font-size: 16px;
+        font-weight: 500;
         color: var(--joorney-text);
     }
 
-    .site-fold .joorney-icon-box {
-        background: var(--joorney-surface);
-        border: 1px solid var(--joorney-border);
+    .site-fold a > .joorney-icon {
+        width: 24px;
+        margin-top: 4px;
+        font-size: 18px;
+        text-align: center;
     }
 
-    .site-feature > .joorney-feature-crumbs {
+    .site-crumbs {
         padding: 0 16px;
     }
 
-    .site-feature .joorney-feature-crumbs a {
+    .site-crumbs a {
         display: inline-flex;
-        gap: 6px;
+        gap: 8px;
         align-items: center;
         min-height: 48px;
         font-size: 16px;
@@ -1483,11 +1438,11 @@ a:hover > .site-moon,
         text-decoration: none;
     }
 
-    .site-feature .joorney-feature-crumbs .joorney-icon {
+    .site-crumbs .joorney-icon {
         display: inline-flex;
     }
 
-    .site-feature .joorney-feature-crumbs > span {
+    .site-crumbs > span {
         display: none;
     }
 
@@ -1512,8 +1467,8 @@ a:hover > .site-moon,
     }
 
     .site-feature-body {
-        gap: 36px;
-        padding: 36px 16px 0;
+        gap: 32px;
+        padding: 32px 16px 0;
     }
 
     .site-feature {
