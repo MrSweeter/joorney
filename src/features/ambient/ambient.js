@@ -184,8 +184,9 @@ export const ambients = {
                 load: schoolPrideLoader(['#FBB130', '#714b67', '#050a30']),
             },
             {
-                name: 'Future Odoo Experience',
-                nameKey: 'ambient_futureOdooExperience',
+                // Any other than the one of this year: in another country, or the next one
+                name: 'Odoo Experience on Tour',
+                nameKey: 'ambient_odooExperienceOnTour',
                 id: 'future-odoo-experience-cpt',
                 computeDates: async () => {
                     return await getOdooEventDate([
