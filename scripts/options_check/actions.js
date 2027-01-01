@@ -214,13 +214,15 @@ export const ACTIONS = [
         name: 'settings-unfocus-apps',
         page: 'feature',
         feature: 'unfocusApp',
-        run: async ({ click, press, expectStored }) => {
+        run: async ({ click, press, expect, expectStored }) => {
             const host = 'https://mycompany.odoo.com';
             const inHost = (selector) => `#joorney_unfocus_app_hosts [data-origin="${host}"] ${selector}`;
             await click(inHost('[aria-expanded="false"]'));
             await click(inHost('[data-app="fleet.menu_root"] [data-state="2"]'));
             await expectStored('unfocusAppOrigins', (hosts) => hosts[host]['fleet.menu_root'] === 2);
-            await press(inHost('[data-app="crm.crm_menu_root"] [data-state="2"]'), 'ArrowRight');
+            const crm = inHost('[data-app="crm.crm_menu_root"] [data-state="2"]');
+            await expect(() => press(crm, 'ArrowLeft', { altKey: true }), 'Alt+Left is for the browser');
+            await press(crm, 'ArrowRight');
             await expectStored('unfocusAppOrigins', (hosts) => hosts[host]['crm.crm_menu_root'] === 0);
             await click(inHost('[data-app="crm.crm_menu_root"] [data-state="1"]'));
             await expectStored('unfocusAppOrigins', (hosts) => !('crm.crm_menu_root' in hosts[host]));
@@ -603,7 +605,11 @@ export const ACTIONS = [
     {
         name: 'technical-storage-tabs',
         page: 'technical',
-        run: async ({ click, expect }) => {
+        run: async ({ click, press, expect }) => {
+            await expect(
+                () => press('#joorney-tech-tab-sync', 'ArrowLeft', { altKey: true }),
+                'Alt+Left is for the browser'
+            );
             await click('#joorney-tech-tab-onboarding');
             await click('#joorney-onboarding-progression .expander[aria-expanded="true"]');
             await expect(

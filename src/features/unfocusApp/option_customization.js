@@ -345,6 +345,8 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
             };
         }
         element.querySelector('[role="radiogroup"]').onkeydown = (event) => {
+            // Alt+Left is the browser's Back
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
             const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
             if (!step) return;
             event.preventDefault();

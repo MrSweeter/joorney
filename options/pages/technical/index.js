@@ -184,6 +184,8 @@ async function loadStorage(features, currentSettings) {
         tabsElement.appendChild(button);
     }
     tabsElement.onkeydown = (e) => {
+        // Alt+Left is the browser's Back
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         const ids = STORAGE_TABS.map((x) => x.id);
         const index = ids.indexOf(tab);
         const next = {
