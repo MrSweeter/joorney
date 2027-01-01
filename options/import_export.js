@@ -224,9 +224,7 @@ export function renderMigrationSteps(chain, list, from, to = CONFIGURATION_VERSI
 
     list.innerHTML = migrationSteps(from, to)
         .map(
-            (step) => `<li><span class="joorney-chip is-version">${escapeHTML(
-                t('migration_stepLabel', step.from, step.to)
-            )}</span>
+            (step) => `<li><span class="joorney-chip">${escapeHTML(t('migration_stepLabel', step.from, step.to))}</span>
             <span>${step.descriptionKey ? escapeHTML(t(step.descriptionKey)) : ''}</span></li>`
         )
         .join('');

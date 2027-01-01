@@ -1,27 +1,18 @@
 .joorney-dropzone {
-    padding: 24px;
-    color: var(--joorney-text);
-    text-align: center;
-    background: var(--joorney-surface-soft);
-    border: 2px dashed var(--joorney-border-strong);
-    border-radius: var(--joorney-radius-card);
-    transition:
-        background-color 0.15s,
-        border-color 0.15s;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    padding: 20px;
+    margin-top: 12px;
+    color: var(--joorney-text-soft);
+    border: 1px dashed #8a93a3;
+    border-radius: var(--joorney-radius-control);
 }
 
 .joorney-dropzone.is-over {
-    background: var(--joorney-state-everywhere-tint);
+    background: var(--joorney-hover);
     border-color: var(--joorney-navy);
-}
-
-.joorney-dropzone p {
-    margin: 8px 0 12px;
-    font-size: 15px;
-}
-
-.joorney-dropzone-icon {
-    font-size: 32px;
 }
 
 /* The file input is visually hidden: show its focus on the label */
@@ -35,12 +26,7 @@
 }
 
 .joorney-import-file-row {
-    gap: 8px 12px;
-    padding: 10px 12px;
-    font-size: 15px;
-    background: var(--joorney-surface-soft);
-    border: 1px solid var(--joorney-border);
-    border-radius: var(--joorney-radius-card);
+    padding: 8px 0;
 }
 
 .joorney-import-file-row .joorney-icon-btn {
@@ -48,6 +34,7 @@
 }
 
 .joorney-import-file-row b {
+    font-weight: 500;
     word-break: break-all;
 }
 
@@ -60,45 +47,17 @@
     color: var(--joorney-text);
 }
 
-/* Migrate panel: the note takes the room, the link stays beside it when it fits */
-.joorney-ie-migrate {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.joorney-ie-migrate .joorney-note {
-    flex: 1 1 320px;
-    margin: 0;
-}
-
-/*#region Local backups */
-.joorney-ie-backups-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 16px;
-    align-items: flex-start;
-}
-
-.joorney-ie-backups-intro {
-    flex: 1 1 320px;
+.joorney-ie-backup:last-child {
+    border-bottom: 0;
 }
 
 .joorney-ie-backup-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 16px;
+    gap: 8px 16px;
     align-items: center;
     justify-content: space-between;
-    margin-top: 14px;
-}
-
-.joorney-ie-backup-counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    margin-top: 12px;
 }
 
 .joorney-ie-backup-fold {
@@ -109,25 +68,8 @@
     color: var(--joorney-text-soft);
 }
 
-.joorney-ie-backup-count {
-    padding: 2px 9px;
-    font-size: 12px;
-    color: var(--joorney-text-soft);
-    background: var(--joorney-surface-soft);
-    border: 1px solid var(--joorney-border);
-    border-radius: 11px;
-}
-
-.joorney-ie-backup-count b {
-    color: var(--joorney-text);
-}
-
 .joorney-ie-backup-form {
-    margin-top: 16px;
-    padding: 14px;
-    background: var(--joorney-state-everywhere-tint);
-    border: 1px solid var(--joorney-state-everywhere);
-    border-radius: var(--joorney-radius-card);
+    margin-top: 12px;
 }
 
 .joorney-ie-backup-form .joorney-input {
@@ -150,11 +92,9 @@
 }
 
 .joorney-ie-backups {
-    margin: 16px 0 0;
     padding: 0;
+    margin: 8px 0 0;
     list-style: none;
-    border: 1px solid var(--joorney-border);
-    border-radius: var(--joorney-radius-card);
 }
 
 .joorney-ie-backups:empty {
@@ -163,46 +103,19 @@
 
 .joorney-ie-backup {
     position: relative;
-    border-top: 1px solid var(--joorney-border);
-}
-
-.joorney-ie-backup:first-child {
-    border-top: 0;
-    border-radius: var(--joorney-radius-card) var(--joorney-radius-card) 0 0;
-}
-
-.joorney-ie-backup:last-child {
-    border-radius: 0 0 var(--joorney-radius-card) var(--joorney-radius-card);
+    border-bottom: 1px solid var(--joorney-border);
 }
 
 /* Same columns in every row: kind, title, date, one action, menu */
 .joorney-ie-backup-row {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) 130px 130px 36px;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 130px 120px 32px;
+    gap: 16px;
     align-items: center;
-    padding: 12px 14px;
-}
-
-.joorney-ie-backup-kind {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    color: var(--joorney-text-soft);
-    background: var(--joorney-hover);
-    border-radius: var(--joorney-radius-card);
-}
-
-/* Solid only on a row that holds identical backups (folded under it) */
-.joorney-ie-backup-kind.is-folded {
-    color: #fff;
-    background: var(--joorney-navy);
+    padding: 8px 0;
 }
 
 .joorney-ie-backup-title {
-    font-size: 15px;
     font-weight: 500;
     overflow-wrap: anywhere;
 }
@@ -229,7 +142,7 @@
     padding: 0;
     font: inherit;
     font-weight: 500;
-    color: var(--joorney-state-everywhere-text);
+    color: var(--joorney-text);
     cursor: pointer;
     background: none;
     border: 0;
@@ -247,28 +160,20 @@
     color: var(--joorney-text-muted);
 }
 
-.joorney-ie-backup-action .joorney-btn {
-    width: 100%;
-}
-
 .joorney-ie-backup-in-use {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     align-items: center;
-    justify-content: center;
-    height: 32px;
+    justify-content: flex-end;
     font-size: 13px;
-    font-weight: 500;
-    color: var(--joorney-state-everywhere-text);
-    background: var(--joorney-state-everywhere-tint);
-    border-radius: 16px;
+    color: var(--joorney-text-muted);
 }
 
 /* Same look as the menus of Context Odoo Menus (.joorney-cm-pop) */
 .joorney-ie-backup-menu {
     position: absolute;
-    top: 54px;
-    right: 14px;
+    top: 44px;
+    right: 0;
     z-index: 5;
     min-width: 200px;
     padding: 4px 0;
@@ -317,9 +222,8 @@
 
 .joorney-ie-backup-same-list {
     margin: 0;
-    padding: 4px 14px 8px 64px;
+    padding: 4px 0 8px 16px;
     list-style: none;
-    background: var(--joorney-surface-soft);
     border-top: 1px dashed var(--joorney-border);
 }
 
@@ -338,7 +242,7 @@
 }
 
 .joorney-ie-backup > .joorney-note {
-    margin: 0 14px 12px 64px;
+    margin: 0 0 12px;
 }
 
 .joorney-ie-row-confirm {
@@ -359,53 +263,30 @@
     color: var(--joorney-text-soft);
 }
 
-.joorney-btn.is-danger {
-    background: var(--joorney-error-text);
-    border-color: var(--joorney-error-text);
-}
-
-.joorney-btn.is-danger:hover {
-    background: #6c1515;
-}
-
 /* Phone: title, then date, then the action, the menu stays on the first line */
 @media (max-width: 720px) {
     .joorney-ie-backup-row {
-        grid-template-columns: 36px minmax(0, 1fr) 36px;
-    }
-
-    .joorney-ie-backup-kind {
-        grid-row: 1;
-        grid-column: 1;
+        grid-template-columns: minmax(0, 1fr) 32px;
     }
 
     .joorney-ie-backup-main {
         grid-row: 1;
-        grid-column: 2;
+        grid-column: 1;
     }
 
     .joorney-ie-backup-more {
         grid-row: 1;
-        grid-column: 3;
+        grid-column: 2;
     }
 
-    .joorney-ie-backup-when {
-        grid-row: 2;
-        grid-column: 2;
+    .joorney-ie-backup-when,
+    .joorney-ie-backup-action {
+        grid-column: 1;
         text-align: left;
     }
 
-    .joorney-ie-backup-action {
-        grid-row: 3;
-        grid-column: 2;
-    }
-
-    .joorney-ie-backup > .joorney-note {
-        margin-left: 14px;
-    }
-
-    .joorney-ie-backup-same-list {
-        padding-left: 14px;
+    .joorney-ie-backup-in-use {
+        justify-content: flex-start;
     }
 
     .joorney-ie-backup-same-list li {
@@ -422,32 +303,18 @@
 .joorney-migration-chain {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
+    align-items: center;
+    margin-bottom: 12px;
 }
 
 .joorney-migration-version {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    height: 36px;
-    padding: 0 10px;
-    font-size: 15px;
-    font-weight: 700;
     color: var(--joorney-text-muted);
-    background: var(--joorney-hover);
-    border-radius: 18px;
-}
-
-.joorney-migration-version.is-from {
-    color: var(--joorney-text);
 }
 
 .joorney-migration-version.is-target {
-    color: #fff;
-    background: var(--joorney-navy);
+    font-weight: 500;
+    color: var(--joorney-text);
 }
 
 .joorney-migration-chain .joorney-icon {
@@ -455,23 +322,21 @@
 }
 
 .joorney-migration-steps {
-    margin: 0 0 16px;
     padding: 0;
+    margin: 0 0 16px;
     list-style: none;
 }
 
 .joorney-migration-steps li {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 12px;
-    padding: 10px 0;
-    font-size: 14px;
+    align-items: center;
+    padding: 8px 0;
     border-top: 1px solid var(--joorney-border);
 }
 
 .joorney-migration-steps span:last-child {
     flex: 1 1 260px;
 }
-
 /*#endregion */

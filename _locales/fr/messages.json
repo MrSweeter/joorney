@@ -23,17 +23,14 @@
     "language_title": {
         "message": "Langue"
     },
-    "language_description": {
-        "message": "Langue des textes ajoutés par Joorney : popup, options, boutons et notifications dans Odoo, menu du clic droit et suggestions de la barre d'adresse."
-    },
     "language_mode_system": {
-        "message": "Utiliser le système (langue du navigateur)"
+        "message": "Langue du navigateur"
     },
     "language_mode_odoo": {
-        "message": "Utiliser Odoo (langue de l'utilisateur)"
+        "message": "Langue d'Odoo"
     },
     "language_mode_static": {
-        "message": "Choisir une langue"
+        "message": "Toujours la même"
     },
     "language_mode_system_help": {
         "message": "Suit la langue d'affichage de votre navigateur."
@@ -42,10 +39,10 @@
         "message": "Suit la langue de l'utilisateur Odoo sur chaque base de données."
     },
     "language_mode_static_help": {
-        "message": "Utilise toujours la langue choisie ici, quelle que soit la langue du navigateur ou d'Odoo."
+        "message": "Utilise partout la langue choisie."
     },
     "language_current": {
-        "message": "Langue actuelle : $language$",
+        "message": "Langue actuelle : $language$.",
         "placeholders": {
             "language": {
                 "content": "$1",
@@ -58,12 +55,6 @@
     },
     "language_hint_reload": {
         "message": "Rechargez les onglets Odoo ouverts pour appliquer la modification."
-    },
-    "language_hint_fallback": {
-        "message": "Les langues non prises en charge s'affichent en anglais."
-    },
-    "language_hint_chrome": {
-        "message": "Dans Chrome, le nom et la description de l'extension suivent la langue du navigateur."
     },
     "common_default": {
         "message": "Par défaut"
@@ -1087,7 +1078,7 @@
         "message": "Import et export"
     },
     "optionsImportExport_subtitle": {
-        "message": "Sauvegardez vos paramètres, restaurez-les depuis un fichier ou mettez à jour une ancienne configuration."
+        "message": "Enregistrez vos paramètres dans un fichier, restaurez-les, ou revenez à une sauvegarde."
     },
     "optionsImportExport_upgradedTitle": {
         "message": "Paramètres mis à jour"
@@ -1133,10 +1124,7 @@
         "message": "Exporter"
     },
     "optionsImportExport_exportHelp": {
-        "message": "Télécharge les paramètres synchronisés avec votre compte de navigateur (états et modes des fonctionnalités, hôtes, préférences) dans un fichier JSON, avec sa version de configuration. Le cache local et la progression de la découverte ne sont pas exportés."
-    },
-    "optionsImportExport_fileName": {
-        "message": "Nom du fichier :"
+        "message": "Un fichier JSON avec vos fonctionnalités, hôtes et préférences. Le cache et les visites guidées n'y sont pas."
     },
     "optionsImportExport_exported": {
         "message": "Téléchargement lancé."
@@ -1145,13 +1133,13 @@
         "message": "Importer"
     },
     "optionsImportExport_importWarning": {
-        "message": "L'import remplace tous vos paramètres actuels par le contenu du fichier, puis recharge cette page. Une sauvegarde des paramètres actuels est conservée sur cet appareil."
+        "message": "Le fichier remplace tous vos paramètres. Les paramètres actuels sont d'abord sauvegardés."
     },
     "optionsImportExport_drop": {
-        "message": "Déposez ici un fichier de paramètres Joorney (.json), ou"
+        "message": "Déposez un fichier .json ici, ou"
     },
     "optionsImportExport_chooseFile": {
-        "message": "Choisir un fichier"
+        "message": "choisissez un fichier"
     },
     "optionsImportExport_clearFile": {
         "message": "Retirer le fichier choisi"
@@ -1214,7 +1202,7 @@
         "message": "Paramètres importés. Rechargez vos onglets Odoo ouverts pour les appliquer."
     },
     "optionsImportExport_restored": {
-        "message": "Sauvegarde restaurée. Rechargez vos onglets Odoo ouverts pour l’appliquer."
+        "message": "Sauvegarde restaurée. Rechargez vos onglets Odoo ouverts pour l'appliquer."
     },
     "optionsImportExport_error_read": {
         "message": "Le fichier n'a pas pu être lu."
@@ -1250,10 +1238,10 @@
         "message": "Les paramètres n'ont pas pu être enregistrés, le fichier est peut-être trop volumineux pour le stockage synchronisé."
     },
     "optionsImportExport_migrateTitle": {
-        "message": "Migrer"
+        "message": "Fichiers plus anciens"
     },
     "optionsImportExport_migrateHelp": {
-        "message": "Joorney met vos paramètres à jour de lui-même quand une mise à jour change leur format, et garde une sauvegarde des précédents."
+        "message": "Joorney met vos paramètres à jour tout seul. Pour un fichier d'une ancienne version :"
     },
     "optionsImportExport_migrateOutdated": {
         "message": "Vos paramètres utilisent encore un ancien format (v$stored$) : la mise à jour automatique vers la v$expected$ n'a pas eu lieu ou a échoué. Certaines fonctionnalités peuvent utiliser leurs paramètres par défaut d'ici là.",
@@ -1445,7 +1433,7 @@
         "message": "Notifications"
     },
     "checklist_tourToasts_description": {
-        "message": "Configurez vos préférences de notification !"
+        "message": "Choisissez où Joorney affiche ses messages."
     },
     "checklist_markAllDone_tooltip": {
         "message": "Agitez une baguette magique et considérez toutes les étapes comme terminées !"
@@ -1457,19 +1445,19 @@
         "message": "Apparence des notifications"
     },
     "checklist_toast_showMe_description": {
-        "message": "Affichez quelques notifications avec votre configuration actuelle !"
+        "message": "Voyez quelques messages avec vos réglages actuels."
     },
     "checklist_toast_switchMode_name": {
         "message": "Changer de mode"
     },
     "checklist_toast_switchMode_description": {
-        "message": "Changez l'affichage des notifications : plus grandes, ou cachées dans la console !"
+        "message": "Choisissez un autre dessin : des messages plus grands, ou la console du navigateur."
     },
     "checklist_toast_disableType_name": {
         "message": "Désactiver des types"
     },
     "checklist_toast_disableType_description": {
-        "message": "Choisissez vos types de notifications préférés !"
+        "message": "Avec les interrupteurs, gardez les types voulus."
     },
     "checklist_versions_addLTSVersion_name": {
         "message": "Activer une version LTS"
@@ -1567,7 +1555,7 @@
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
     "migration_step_2": {
-        "message": "Supprime les paramètres restés d’anciennes migrations, et enregistre les coordonnées de Thème automatique comme des nombres."
+        "message": "Supprime les paramètres restés d'anciennes migrations, et enregistre les coordonnées de Thème automatique comme des nombres."
     },
     "migration_running": {
         "message": "Migration en cours…"
@@ -1603,10 +1591,10 @@
         "message": "Le fichier n'a pas pu être mis à jour."
     },
     "optionsImportExport_migrateFile": {
-        "message": "Mettre à jour un fichier sans l’importer"
+        "message": "mettre à jour un fichier sans l'importer"
     },
     "optionsImportExport_backupsTitle": {
-        "message": "Sauvegardes locales"
+        "message": "Sauvegardes sur cet appareil"
     },
     "optionsImportExport_backupsEmpty": {
         "message": "Aucune sauvegarde pour l'instant."
@@ -1622,9 +1610,6 @@
     },
     "optionsImportExport_deleteConfirmDetail": {
         "message": "Elle ne pourra pas être récupérée."
-    },
-    "optionsImportExport_backupsLocal": {
-        "message": "Gardées sur cet appareil uniquement, non synchronisées avec votre compte de navigateur."
     },
     "optionsImportExport_backupFold": {
         "message": "Regrouper les sauvegardes identiques"
@@ -1986,29 +1971,20 @@
     "optionsNotifications_showMe": {
         "message": "Montrer"
     },
-    "optionsNotifications_reloadHint": {
-        "message": "Rechargez les onglets pour appliquer la modification."
-    },
-    "optionsNotifications_modeHelp": {
-        "message": "Choisissez où recevoir les notifications (information, avertissement, erreur)."
-    },
     "optionsNotifications_mode_disabled": {
         "message": "Nulle part"
     },
     "optionsNotifications_mode_disabledHint": {
-        "message": "Désactivées"
+        "message": "Rien n'est affiché"
     },
     "optionsNotifications_mode_log": {
-        "message": "Console des outils de développement"
+        "message": "Console du navigateur"
     },
     "optionsNotifications_mode_ui": {
         "message": "Interface standard"
     },
     "optionsNotifications_mode_largeUi": {
         "message": "Grande interface"
-    },
-    "optionsNotifications_typeHelp": {
-        "message": "Choisissez les types de notifications à afficher"
     },
     "optionsNotifications_type_info": {
         "message": "Info"
@@ -2022,29 +1998,17 @@
     "optionsNotifications_type_success": {
         "message": "Succès"
     },
-    "optionsNotifications_demo_info_title": {
-        "message": "Mise à jour disponible"
-    },
     "optionsNotifications_demo_info_message": {
-        "message": "Une nouvelle mise à jour logicielle est disponible au téléchargement. Elle apporte plusieurs nouvelles fonctionnalités et des améliorations de performances. Il est recommandé de l'installer dès que possible. Assurez-vous que votre appareil est connecté à Internet et dispose d'une autonomie suffisante. Cliquez sur le bouton de mise à jour pour lancer le processus."
-    },
-    "optionsNotifications_demo_warn_title": {
-        "message": "Mot de passe bientôt expiré"
+        "message": "Les messages épinglés sont chargés."
     },
     "optionsNotifications_demo_warn_message": {
-        "message": "Votre mot de passe expirera dans 3 jours. Veuillez le mettre à jour pour conserver l'accès à votre compte. Il est recommandé de choisir un mot de passe fort et unique, que vous n'avez jamais utilisé. Si vous ne le mettez pas à jour, l'accès à votre compte pourrait être bloqué. Rendez-vous sur la page des paramètres pour changer votre mot de passe."
-    },
-    "optionsNotifications_demo_error_title": {
-        "message": "Connexion perdue"
+        "message": "Odoo 19.0 est désactivé dans Joorney."
     },
     "optionsNotifications_demo_error_message": {
-        "message": "Impossible de se connecter au serveur. Veuillez vérifier votre connexion Internet et réessayer. Si le problème persiste, il peut être dû à une maintenance du serveur ou à des problèmes de réseau de notre côté. Nous nous excusons pour la gêne occasionnée. Vous pouvez réessayer la connexion ou contacter le support pour obtenir de l'aide."
-    },
-    "optionsNotifications_demo_success_title": {
-        "message": "Profil mis à jour"
+        "message": "La tâche n'a pas pu être assignée : Odoo a refusé le changement."
     },
     "optionsNotifications_demo_success_message": {
-        "message": "Votre profil a bien été mis à jour. Toutes les modifications ont été enregistrées et sont désormais actives. Vous pouvez consulter les informations de votre profil dans la section des paramètres. En cas de problème, veuillez contacter le support. Merci de garder vos informations à jour."
+        "message": "La tâche vous est assignée."
     },
     "optionsTechnical_chaosTitle": {
         "message": "Ces deux actions sont définitives. La page se recharge ensuite."
@@ -2655,10 +2619,7 @@
         "message": "Un nouvel hôte n'a pas d'exception : il suit le défaut de chaque colonne."
     },
     "optionsHome_setting_title": {
-        "message": "Vue avancée des hôtes"
-    },
-    "optionsHome_setting_text": {
-        "message": "Affiche l'accueil sous forme d'une grille de tous les hôtes et de toutes les fonctionnalités, pour relire et modifier rapidement. Désactivé : un tableau de bord par hôte."
+        "message": "Ouvrir l'accueil en vue avancée"
     },
     "optionsFeature_notFound": {
         "message": "Fonctionnalité introuvable"
@@ -2734,7 +2695,7 @@
         "message": "Comparer les thèmes clair et sombre"
     },
     "optionsSettings_title": {
-        "message": "Réglages"
+        "message": "Paramètres"
     },
     "optionsSettings_subtitle": {
         "message": "Préférences de toute l'extension."
@@ -2746,19 +2707,23 @@
         "message": "Sites désactivés"
     },
     "optionsSettings_disabledSites_help": {
-        "message": "Désactivés depuis le bouton d'alimentation de la popup, aucune fonctionnalité n'y tourne. Retirez un site pour y réactiver Joorney, ses onglets ouverts suivent au prochain chargement de page."
+        "message": "Désactivés avec le bouton d'arrêt de la popup. Aucune fonctionnalité n'y tourne."
     },
     "optionsSettings_disabledSites_empty": {
         "message": "Aucun site n'est désactivé."
     },
     "optionsSettings_disabledSites_remove": {
-        "message": "Réactiver Joorney pour $origin$",
+        "message": "Réactiver : $origin$",
         "placeholders": {
             "origin": {
                 "content": "$1",
                 "example": "https://mydb.odoo.com"
             }
         }
+    },
+    "optionsSettings_disabledSites_enable": {
+        "message": "Réactiver",
+        "description": "Button next to a site where Joorney is disabled"
     },
     "optionsAmbient_play": {
         "message": "Lire $name$",
@@ -2919,22 +2884,19 @@
         "message": "Suit le défaut (inactive)"
     },
     "optionsNotifications_subtitle": {
-        "message": "Mode et type des notifications affichées par Joorney."
+        "message": "Où Joorney affiche ses messages, et lesquels. Rechargez vos onglets Odoo pour appliquer un changement."
     },
     "optionsNotifications_display": {
         "message": "Affichage"
-    },
-    "optionsNotifications_modeLabel": {
-        "message": "Mode de notification"
     },
     "optionsNotifications_mode_logHint": {
         "message": "Écrites dans la console du navigateur"
     },
     "optionsNotifications_mode_uiHint": {
-        "message": "Notification compacte, une ligne"
+        "message": "Une ligne, en haut à droite"
     },
     "optionsNotifications_mode_largeUiHint": {
-        "message": "Notification avec le message complet"
+        "message": "Avec le message complet"
     },
     "optionsNotifications_types": {
         "message": "Types"

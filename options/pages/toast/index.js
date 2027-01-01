@@ -11,6 +11,7 @@ import { Console, StorageSync } from '../../../src/utils/browser.js';
 import { t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
 import { sleep } from '../../../src/utils/util.js';
+import { bindChoices, setChoice } from '../../src/ui/choices.js';
 import { UI_EVENTS } from '../../src/ui/events.js';
 
 // type -> Material icon (Odoo has Font Awesome, the options page does not), Console method, demo strings
@@ -18,25 +19,25 @@ const TYPES = {
     info: {
         icon: 'info',
         log: 'info',
-        title: () => t('optionsNotifications_demo_info_title'),
+        label: () => t('optionsNotifications_type_info'),
         message: () => t('optionsNotifications_demo_info_message'),
     },
     warning: {
         icon: 'warning',
         log: 'warn',
-        title: () => t('optionsNotifications_demo_warn_title'),
+        label: () => t('optionsNotifications_type_warning'),
         message: () => t('optionsNotifications_demo_warn_message'),
     },
     danger: {
         icon: 'error',
         log: 'error',
-        title: () => t('optionsNotifications_demo_error_title'),
+        label: () => t('optionsNotifications_type_error'),
         message: () => t('optionsNotifications_demo_error_message'),
     },
     success: {
         icon: 'check_circle',
         log: 'info',
-        title: () => t('optionsNotifications_demo_success_title'),
+        label: () => t('optionsNotifications_type_success'),
         message: () => t('optionsNotifications_demo_success_message'),
     },
 };
@@ -58,7 +59,7 @@ export async function loadPage(_features, currentSettings) {
     for (const button of document.querySelectorAll('[data-toast-preview]')) {
         button.setAttribute(
             'aria-label',
-            t('optionsNotifications_previewType', typeLabel(button.dataset.toastPreview))
+            t('optionsNotifications_previewType', TYPES[button.dataset.toastPreview].label())
         );
         button.onclick = () => showMockToast(button.dataset.toastPreview);
     }
@@ -71,20 +72,14 @@ export async function loadPage(_features, currentSettings) {
     document.addEventListener(UI_EVENTS.PAGE_CHANGE, onPageChange);
 }
 
-function typeLabel(type) {
-    return document.querySelector(`.joorney-toast-type[data-toast-type="${type}"] .joorney-toast-type-label`)
-        .textContent;
-}
-
 function handleToastMode() {
-    for (const radio of document.querySelectorAll('.joorney-toast-tiles input[type="radio"]')) {
-        radio.checked = currentMode === radio.value;
-        radio.onchange = () => {
-            currentMode = radio.value;
-            StorageSync.set({ toastMode: currentMode });
-            clearPreviews();
-        };
-    }
+    const group = document.querySelector('#joorney-toasts [role="radiogroup"]');
+    setChoice(group, currentMode);
+    bindChoices(group, (mode) => {
+        currentMode = mode;
+        StorageSync.set({ toastMode: currentMode });
+        clearPreviews();
+    });
 }
 
 function handleToastType() {
@@ -177,7 +172,7 @@ function showMockToast(type) {
         setHint(t('optionsNotifications_disabledHint'));
         return;
     }
-    const title = TYPES[type].title();
+    const title = TYPES[type].label();
     const message = TYPES[type].message();
     setHint('');
     if (currentMode === 'log') showLog(type, title, message);

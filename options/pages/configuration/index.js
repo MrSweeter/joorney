@@ -1,8 +1,8 @@
 import { getDisabledWebsites, setWebsiteDisabled } from '../../../src/api/local.js';
 import { StorageSync } from '../../../src/utils/browser.js';
 import { getLanguage, LANGUAGE_MODE, LANGUAGES, t } from '../../../src/utils/i18n.js';
-import { iconHTML } from '../../../src/utils/icons.js';
 import { setAdvancedHostView } from '../../src/host_view.js';
+import { bindChoices, choicesHTML } from '../../src/ui/choices.js';
 
 export async function loadPage(_features, currentSettings) {
     loadLanguage(currentSettings);
@@ -23,32 +23,38 @@ function loadAdvancedHostView(currentSettings) {
 //#endregion
 
 //#region Language
-async function loadLanguage(currentSettings) {
-    const modeRadios = Array.from(document.querySelectorAll('input[name="joorney_language_mode"]'));
-    const staticSelect = document.getElementById('joorney_language_static');
+function loadLanguage(currentSettings) {
+    const mode = currentSettings.languageMode;
+    const modes = [
+        {
+            value: LANGUAGE_MODE.SYSTEM,
+            label: t('language_mode_system'),
+            help: t('language_mode_system_help'),
+        },
+        { value: LANGUAGE_MODE.ODOO, label: t('language_mode_odoo'), help: t('language_mode_odoo_help') },
+        { value: LANGUAGE_MODE.STATIC, label: t('language_mode_static'), help: t('language_mode_static_help') },
+    ];
+    const container = document.getElementById('joorney_language_modes');
+    container.innerHTML = choicesHTML(t('language_title'), modes, mode);
 
+    const staticSelect = document.getElementById('joorney_language_static');
     // Language names stay in their own language
     staticSelect.replaceChildren(
         ...Object.entries(LANGUAGES).map(
             ([code, { label }]) => new Option(label, code, false, code === currentSettings.languageStatic)
         )
     );
-    const selectedMode = () => modeRadios.find((radio) => radio.checked)?.value;
-    for (const radio of modeRadios) radio.checked = radio.value === currentSettings.languageMode;
+    document.getElementById('joorney_language_static_field').hidden = mode !== LANGUAGE_MODE.STATIC;
 
-    const showHelp = () => {
-        staticSelect.hidden = selectedMode() !== LANGUAGE_MODE.STATIC;
-        for (const help of document.querySelectorAll('#joorney_language_card [data-language-help]')) {
-            help.classList.toggle('d-none', help.dataset.languageHelp !== selectedMode());
-        }
-    };
-    showHelp();
     // Resolved by the options page initI18n(): in 'odoo' mode, the last Odoo language seen
     const current = getLanguage();
-    const currentLabel = LANGUAGES[current]?.label ?? current;
-    const currentBadge = document.getElementById('joorney_language_current');
-    currentBadge.textContent = currentLabel;
-    currentBadge.title = t('language_current', currentLabel);
+    document.getElementById('joorney_language_note').textContent = [
+        t('language_current', LANGUAGES[current]?.label ?? current),
+        mode === LANGUAGE_MODE.ODOO ? t('language_mode_odoo_outside') : '',
+        t('language_hint_reload'),
+    ]
+        .filter(Boolean)
+        .join(' ');
 
     // Reload to render the whole options page (menu, checklist, dynamic rows) in the new language
     const refresh = () => {
@@ -57,13 +63,10 @@ async function loadLanguage(currentSettings) {
         window.location.replace(url);
     };
 
-    for (const radio of modeRadios) {
-        radio.onchange = async () => {
-            showHelp();
-            await StorageSync.set({ languageMode: radio.value });
-            refresh();
-        };
-    }
+    bindChoices(container.firstElementChild, async (languageMode) => {
+        await StorageSync.set({ languageMode });
+        refresh();
+    });
     staticSelect.onchange = async () => {
         await StorageSync.set({ languageStatic: staticSelect.value });
         refresh();
@@ -79,24 +82,27 @@ async function loadDisabledSites() {
     document.getElementById('joorney_disabledsites_empty').hidden = origins.length > 0;
     list.hidden = origins.length === 0;
     list.replaceChildren(
-        ...origins.map((origin) => {
+        ...origins.map((origin, index) => {
             const row = document.createElement('li');
-            row.className = 'joorney-settings-disabledsite';
+            row.className = 'joorney-line';
+            // Plain http stays visible: it is the unusual one
             const name = Object.assign(document.createElement('span'), {
-                className: 'joorney-mono',
-                textContent: origin,
+                className: 'joorney-line-text',
+                textContent: origin.replace(/^https:\/\//, ''),
             });
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'joorney-icon-btn';
-            remove.title = t('optionsSettings_disabledSites_remove', origin);
-            remove.setAttribute('aria-label', remove.title);
-            remove.innerHTML = iconHTML('delete');
-            remove.onclick = async () => {
+            const enable = Object.assign(document.createElement('button'), {
+                type: 'button',
+                className: 'joorney-link-btn',
+                textContent: t('optionsSettings_disabledSites_enable'),
+            });
+            enable.setAttribute('aria-label', t('optionsSettings_disabledSites_remove', origin));
+            enable.onclick = async () => {
                 await setWebsiteDisabled(origin, false);
                 await loadDisabledSites();
+                const next = list.children[Math.min(index, list.children.length - 1)]?.querySelector('button');
+                (next ?? document.getElementById('joorney_disabledsites_empty')).focus();
             };
-            row.replaceChildren(name, remove);
+            row.replaceChildren(name, enable);
             return row;
         })
     );
