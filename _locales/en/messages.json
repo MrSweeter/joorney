@@ -1061,9 +1061,13 @@
         "message": "Close",
         "description": "Generic close button tooltip"
     },
-    "options_allRightsReserved": {
-        "message": "All rights reserved:",
-        "description": "Options footer, followed by the \"Joorney\" link"
+    "options_mitLicense": {
+        "message": "MIT License",
+        "description": "Options footer: link to the license of Joorney"
+    },
+    "options_credits": {
+        "message": "Credits",
+        "description": "Options footer link, and title of the Credits page"
     },
     "options_announce_label_release": {
         "message": "Release announcement",
@@ -3810,6 +3814,126 @@
     "optionsTechnical_add": {
         "message": "Add",
         "description": "Options developers page: button adding a fallback"
+    },
+    "optionsCredits_subtitle": {
+        "message": "The people, code and services behind Joorney.",
+        "description": "Credits page: subtitle"
+    },
+    "optionsCredits_people": {
+        "message": "People",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_ai": {
+        "message": "AI",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_code": {
+        "message": "Code and icons",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_interface": {
+        "message": "Interface",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_services": {
+        "message": "Services and data",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_images": {
+        "message": "Images",
+        "description": "Credits page: group title"
+    },
+    "optionsCredits_author": {
+        "message": "Author of Joorney",
+        "description": "Credits page: role of MrSweeter"
+    },
+    "optionsCredits_colleaguesName": {
+        "message": "Colleagues at Odoo",
+        "description": "Credits page: the colleagues who test Joorney, no names"
+    },
+    "optionsCredits_pioneer": {
+        "message": "including $name$, one of the pioneer users",
+        "description": "Credits page: after \"Colleagues at Odoo\", one of the first users of Joorney",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "mao-odoo"
+            }
+        }
+    },
+    "optionsCredits_colleagues": {
+        "message": "Beta testing",
+        "description": "Credits page: role of the colleagues"
+    },
+    "optionsCredits_claude": {
+        "message": "Code and texts",
+        "description": "Credits page: role of Claude"
+    },
+    "optionsCredits_chatgpt": {
+        "message": "Code completion and texts, in the early days",
+        "description": "Credits page: role of ChatGPT"
+    },
+    "optionsCredits_confetti": {
+        "message": "The confetti of Ambient and Starring Effect",
+        "description": "Credits page: what canvas-confetti is used for"
+    },
+    "optionsCredits_json": {
+        "message": "The storage viewer of the Developers page",
+        "description": "Credits page: what json-formatter is used for"
+    },
+    "optionsCredits_icons": {
+        "message": "Every icon of Joorney",
+        "description": "Credits page: what Material Symbols is used for"
+    },
+    "optionsCredits_styles": {
+        "message": "The base styles of the options",
+        "description": "Credits page: what MDB UI Kit is used for"
+    },
+    "optionsCredits_font": {
+        "message": "The font of the options",
+        "description": "Credits page: what Roboto is used for"
+    },
+    "optionsCredits_sun": {
+        "message": "The sunrise and sunset times of Theme Switch",
+        "description": "Credits page: what SunriseSunset.io is used for"
+    },
+    "optionsCredits_events": {
+        "message": "The dates of the Odoo Experience events, for Ambient",
+        "description": "Credits page: what odoo.com is used for"
+    },
+    "optionsCredits_homeMenu": {
+        "message": "The background of the Ambient preview",
+        "description": "Credits page: where the Odoo home menu is shown"
+    },
+    "optionsCredits_homeMenuName": {
+        "message": "Odoo home menu",
+        "description": "Credits page: name of the screenshots behind the Ambient preview"
+    },
+    "optionsCredits_loader": {
+        "message": "A default loading image",
+        "description": "Credits page: what the Mona image is used for"
+    },
+    "optionsCredits_loaderHost": {
+        "message": "Hosts a default loading image",
+        "description": "Credits page: what Tenor and Fandom are used for"
+    },
+    "optionsCredits_licenseError": {
+        "message": "The license could not be loaded, its text is on the project's page.",
+        "description": "Credits page: shown in place of a license text that failed to load"
+    },
+    "optionsCredits_trademark": {
+        "message": "Odoo is a trademark of Odoo S.A. Joorney is not an official Odoo product.",
+        "description": "Credits page: last line"
+    },
+    "optionsCredits_also": {
+        "message": "also $name$",
+        "description": "Credits page: other account of the same person, after the name",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "GaetanVandenBergh"
+            }
+        }
     },
     "optionsUnfocus_lightTitle": {
         "message": "Light theme",

@@ -1,4 +1,5 @@
 import { PAGE as CONFIGURATION_PAGE } from './pages/configuration/index.js';
+import { PAGE as CREDITS_PAGE } from './pages/credits/index.js';
 import { PAGE as FEATURE_PAGE } from './pages/feature/index.js';
 import { PAGE as FEATURES_PAGE } from './pages/features/index.js';
 import { PAGE as HOME_PAGE } from './pages/home/index.js';
@@ -23,4 +24,6 @@ export const PAGES = [
     // Route only (?page=page-migration), Import / export stays the active entry
     MIGRATION_PAGE,
     { ...TECHNICAL_PAGE, group: MORE, icon: 'code_blocks' },
+    // Route only (?page=page-credits), opened from the footer
+    CREDITS_PAGE,
 ];

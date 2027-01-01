@@ -844,8 +844,11 @@
     "options_close": {
         "message": "Fermer"
     },
-    "options_allRightsReserved": {
-        "message": "Tous droits réservés :"
+    "options_mitLicense": {
+        "message": "Licence MIT"
+    },
+    "options_credits": {
+        "message": "Crédits"
     },
     "options_announce_label_release": {
         "message": "Annonce de version"
@@ -3154,6 +3157,99 @@
     },
     "optionsTechnical_add": {
         "message": "Ajouter"
+    },
+    "optionsCredits_subtitle": {
+        "message": "Les personnes, le code et les services derrière Joorney."
+    },
+    "optionsCredits_people": {
+        "message": "Personnes"
+    },
+    "optionsCredits_ai": {
+        "message": "IA"
+    },
+    "optionsCredits_code": {
+        "message": "Code et icônes"
+    },
+    "optionsCredits_interface": {
+        "message": "Interface"
+    },
+    "optionsCredits_services": {
+        "message": "Services et données"
+    },
+    "optionsCredits_images": {
+        "message": "Images"
+    },
+    "optionsCredits_author": {
+        "message": "Auteur de Joorney"
+    },
+    "optionsCredits_colleaguesName": {
+        "message": "Collègues chez Odoo"
+    },
+    "optionsCredits_pioneer": {
+        "message": "dont $name$, parmi les pionniers",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "mao-odoo"
+            }
+        }
+    },
+    "optionsCredits_colleagues": {
+        "message": "Bêta-test"
+    },
+    "optionsCredits_claude": {
+        "message": "Code et textes"
+    },
+    "optionsCredits_chatgpt": {
+        "message": "Complétion de code et textes, aux débuts de Joorney"
+    },
+    "optionsCredits_confetti": {
+        "message": "Les confettis d'Effets d'ambiance et d'Explosion d'étoiles"
+    },
+    "optionsCredits_json": {
+        "message": "L'affichage du stockage de la page Développeurs"
+    },
+    "optionsCredits_icons": {
+        "message": "Toutes les icônes de Joorney"
+    },
+    "optionsCredits_styles": {
+        "message": "Les styles de base des options"
+    },
+    "optionsCredits_font": {
+        "message": "La police des options"
+    },
+    "optionsCredits_sun": {
+        "message": "Les heures de lever et de coucher du soleil de Thème automatique"
+    },
+    "optionsCredits_events": {
+        "message": "Les dates des événements Odoo Experience, pour Effets d'ambiance"
+    },
+    "optionsCredits_homeMenu": {
+        "message": "Le fond de l'aperçu d'Effets d'ambiance"
+    },
+    "optionsCredits_homeMenuName": {
+        "message": "Menu d'accueil d'Odoo"
+    },
+    "optionsCredits_loader": {
+        "message": "Une image de chargement par défaut"
+    },
+    "optionsCredits_loaderHost": {
+        "message": "Héberge une image de chargement par défaut"
+    },
+    "optionsCredits_licenseError": {
+        "message": "La licence n'a pas pu être chargée, son texte est sur la page du projet."
+    },
+    "optionsCredits_trademark": {
+        "message": "Odoo est une marque d'Odoo S.A. Joorney n'est pas un produit officiel d'Odoo."
+    },
+    "optionsCredits_also": {
+        "message": "aussi $name$",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "GaetanVandenBergh"
+            }
+        }
     },
     "optionsUnfocus_lightTitle": {
         "message": "Thème clair"

@@ -1,4 +1,5 @@
 -   [MrSweeter](https://github.com/MrSweeter) (owner)
 -   [GaetanVandenBergh](https://github.com/GaetanVandenBergh) (secondary owner)
--   [mao-odoo](https://github.com/mao-odoo) (beta tester)
--	[Chat GPT](https://chatgpt.com/) (bot, writer)
+-   Colleagues at Odoo, including [mao-odoo](https://github.com/mao-odoo), one of the pioneer users (beta testing)
+-   [Claude](https://claude.ai/) (AI, code and texts)
+-   [ChatGPT](https://chatgpt.com/) (AI, code completion and texts in the early days)

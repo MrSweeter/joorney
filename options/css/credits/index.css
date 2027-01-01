@@ -1,0 +1,53 @@
+/* Credits page, options/pages/credits: the rows are those of the features (ui/feature_card.css) */
+
+#joorney-credits a.joorney-fcard-name {
+    text-decoration: underline;
+    text-decoration-color: var(--joorney-border-strong);
+    text-underline-offset: 3px;
+}
+
+#joorney-credits a.joorney-fcard-name:hover {
+    text-decoration-color: currentColor;
+}
+
+.joorney-credits-by {
+    margin-left: 8px;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-credits-row > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.joorney-credits-row > summary::-webkit-details-marker {
+    display: none;
+}
+
+.joorney-credits-row > summary .joorney-fcard-side .joorney-icon {
+    font-size: 18px;
+    transition: transform 0.15s;
+}
+
+.joorney-credits-row[open] > summary .joorney-fcard-side .joorney-icon {
+    transform: rotate(180deg);
+}
+
+/* The Apache License is long: it scrolls, the other rows stay near */
+.joorney-credits-license {
+    max-height: 560px;
+    padding: 4px 0 4px 36px;
+    margin: 0 0 20px;
+    overflow: auto;
+    font: inherit;
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+    white-space: pre-wrap;
+}
+
+.joorney-credits-trademark {
+    margin: 32px 0 0;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+}

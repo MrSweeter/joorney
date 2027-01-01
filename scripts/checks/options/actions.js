@@ -723,6 +723,29 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'credits-licenses',
+        page: 'home',
+        run: async ({ click, expect }) => {
+            await click('.joorney-footer #page-credits');
+            await expect(() => document.querySelectorAll('#joorney-credits details').length === 3, 'three licenses');
+            await expect(
+                () => document.getElementById('page-credits').getAttribute('aria-current') === 'page',
+                'the footer marks the page'
+            );
+            for (const [file, notice] of [
+                ['lib/canvas-confetti/LICENSE', 'Copyright (c) 2020, Kiril Vatev'],
+                ['lib/json-formatter/LICENSE', 'Copyright (c) 2023, Callum Locke'],
+                ['assets/icons/LICENSE', 'Apache License'],
+            ]) {
+                await click(`[data-license="${file}"] .joorney-fcard-side`);
+                await expect(
+                    () => document.querySelector(`[data-license="${file}"] pre`).textContent.includes(notice),
+                    `the text of ${file}`
+                );
+            }
+        },
+    },
+    {
         name: 'feature-ambient-preview-again',
         page: 'feature',
         feature: 'ambient',

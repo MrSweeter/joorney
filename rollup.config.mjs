@@ -94,6 +94,7 @@ export default () => {
                 'importexport',
                 'migration',
                 'technical',
+                'credits',
             ],
             [...defaultPlugins, optionsWatchAssets]
         ),
