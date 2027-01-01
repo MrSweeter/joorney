@@ -84,9 +84,10 @@ const cases = [
         ),
         ...SITUATIONS.map(({ id }) => ({ name: `popup-${id}-${lang}`, width: POPUP_WIDTH, url: popupURL(id, lang) })),
     ]),
-    ...ACTIONS.map(({ name, run: _run, situation, ...params }) => ({
+    ...ACTIONS.map(({ name, run: _run, situation, timezone, ...params }) => ({
         name: `action-${name}`,
         action: name,
+        timezone,
         width: situation ? POPUP_WIDTH : OPTIONS_WIDTHS[0],
         url: situation ? popupURL(situation) : optionsURL(params),
     })),
@@ -243,13 +244,14 @@ async function openPage(tab, url) {
     await loaded;
 }
 
-async function check(tab, { name, url, width, tour, action }, port) {
+async function check(tab, { name, url, width, tour, action, timezone }, port) {
     const errors = [];
     const listener = (message) => {
         const error = readError(message);
         if (error) errors.push(error);
     };
     await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await tab.send('Emulation.setTimezoneOverride', { timezoneId: timezone ?? '' });
     // Loaded before the listener: the errors of the previous page are not for this one
     await openPage(tab, 'about:blank');
     tab.listeners.add(listener);

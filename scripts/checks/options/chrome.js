@@ -5,6 +5,7 @@ import { chromeStub } from '../../../gh-page/src/chrome_stub.js';
 import { getSituation } from '../../../gh-page/src/situations.js';
 import { findTarget } from '../../../options/src/checklist/content.js';
 import { tours } from '../../../options/src/checklist/tour.js';
+import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import awesomeLoadingSmall from '../../../src/features/awesomeLoadingSmall/configuration.js';
 import contextOdooMenus from '../../../src/features/contextOdooMenus/configuration.js';
 import { MESSAGE_ACTION } from '../../../src/utils/messaging.js';
@@ -165,6 +166,8 @@ const find = (selector) =>
     );
 
 const actionTools = {
+    // Here and not in actions.js: this code only loads in a page
+    ambientManager: new AmbientManager(),
     find,
     expect: (test, message) => waitFor(test, `not true: ${message}`),
     click: async (selector) => (await find(selector)).click(),

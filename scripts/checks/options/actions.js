@@ -15,6 +15,7 @@ function countRequests() {
 /**
  * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
  * - page, feature, with: the options page, as in index.js (no page: the one they open on); situation: the popup instead
+ * - timezone: of the browser, the one of this computer by default
  * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
  */
 export const ACTIONS = [
@@ -601,6 +602,24 @@ export const ACTIONS = [
             await expectStored('ambientStatus', (status) => status?.['halloween-yly'] === false);
             await click('[data-ambient-category-id="event"] .ambient-category-all-toggle');
             await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === true);
+        },
+    },
+    {
+        name: 'feature-ambient-birthday',
+        page: 'feature',
+        feature: 'ambient',
+        timezone: 'Pacific/Auckland',
+        run: async ({ expect, ambientManager }) => {
+            const year = new Date().getFullYear();
+            for (const [time, isBirthday] of [
+                ['05-14T23:59', false],
+                ['05-15T00:01', true],
+                ['05-15T23:59', true],
+                ['05-16T00:01', false],
+            ]) {
+                const { id } = await ambientManager.getAmbientForDate(new Date(`${year}-${time}`));
+                await expect(() => (id === 'odoo-birthday-evt') === isBirthday, `the birthday of Odoo on ${time}`);
+            }
         },
     },
     {

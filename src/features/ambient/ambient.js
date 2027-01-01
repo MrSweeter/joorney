@@ -216,9 +216,8 @@ export const ambients = {
                 name: 'Happy Birthday Odoo!',
                 nameKey: 'ambient_odooBirthday',
                 id: 'odoo-birthday-evt',
-                // date: '2005-02-22T12:00:00Z', // TinyERP
-                // date: '2009-04-14T12:00:00Z', // OpenERP
-                date: '2014-05-15T12:00:00Z',
+                // Odoo: 15 May 2014. Before, OpenERP: 14 April 2009, and TinyERP: 22 February 2005
+                date: `${new Date().getFullYear()}-05-15T12:00:00`,
                 type: 'count',
                 count: 20,
                 delay: 250,
