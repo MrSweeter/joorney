@@ -5,7 +5,23 @@ import { seasons } from './seasons.js';
 // www.odoo.com event.tag used for Odoo Experience events
 const ODOO_EXPERIENCE_TAG_ID = 183;
 
+// Display modes of a festive ambient, the default one first. The seasons are only on or off
+const AMBIENT_MODES = ['once', 'every', 'still', 'off'];
+
 export const isFestive = (ambient) => !ambient.months;
+
+// Disabled is saved as false, also understood by the versions without modes: the settings are synced between browsers
+export const savedMode = (mode) => mode !== 'off' && mode;
+
+export const availableModes = (ambient) => ambient.modes ?? AMBIENT_MODES;
+
+/** The mode saved can be one this ambient doesn't have: it was chosen for all of them at once */
+export function ambientMode(ambientStatus, ambient) {
+    const status = ambientStatus[ambient.id];
+    if (status === false) return 'off';
+    const modes = availableModes(ambient);
+    return modes.includes(status) ? status : modes[0];
+}
 
 /**
  * Seasons (category 'season'): particles, drawn by AmbientLoader.
@@ -56,6 +72,8 @@ export const ambients = {
                 name: 'New Year, Countdown',
                 nameKey: 'ambient_newYearCountdown',
                 id: 'new-year-evt',
+                // Not once a day: a page loaded again during its only minute must not stop it
+                modes: ['every', 'still', 'off'],
                 date_from: `${new Date().getFullYear()}-12-31T23:59:30`,
                 date_to: `${new Date().getFullYear() + 1}-01-01T00:00:30`,
             },

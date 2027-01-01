@@ -13,6 +13,7 @@ import { MESSAGE_ACTION } from '../../../src/utils/messaging.js';
 import announces from '../../../store/announce.json';
 import { ACTIONS } from './actions.js';
 import { findSceneProblems, findStampProblems, showScenes } from './festive.js';
+import { findHomeMenuProblems } from './home_menu.js';
 
 /**
  * Loaded before the real options page or popup by scripts/checks/options/index.js: a browser, some settings, and what
@@ -172,6 +173,7 @@ const actionTools = {
     ambientManager: new AmbientManager(),
     cache,
     checkHostsExpiration,
+    findHomeMenuProblems,
     findFestiveProblems: () => {
         showScenes();
         return [...findStampProblems(), ...findSceneProblems()];

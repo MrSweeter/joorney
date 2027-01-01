@@ -1,6 +1,6 @@
 import { getAmbientDates, setAmbientDates } from '../../api/local.js';
 import { StorageSync } from '../../utils/browser.js';
-import { ambients } from './ambient.js';
+import { ambientMode, ambients, isFestive } from './ambient.js';
 import configuration from './configuration.js';
 
 const COUNTDOWN_ID = 'new-year-evt';
@@ -124,6 +124,7 @@ export default class AmbientManager {
     }
 
     isEnable(ambientStatus, ambient) {
+        if (isFestive(ambient)) return ambientMode(ambientStatus, ambient) !== 'off';
         return ambientStatus[ambient.id] ?? ambient.defaultEnabled ?? true;
     }
 }

@@ -1,21 +1,24 @@
-import { getAmbientStamps, setAmbientStamps } from '../../api/local.js';
+import { getAmbientShowDay, getAmbientStamps, setAmbientShowDay, setAmbientStamps } from '../../api/local.js';
 import ContentFeature from '../../generic/content.js';
 import { ensureJoorneyStyle } from '../../html_generator.js';
 import { isStillSameWebsite } from '../../utils/authorize.js';
 import { Console, StorageSync } from '../../utils/browser.js';
 import Confetti from '../../utils/confetti.js';
-import { isFestive } from './ambient.js';
+import { ambientMode, isFestive } from './ambient.js';
 import AmbientLoader from './ambient_loader.js';
 import AmbientManager from './ambient_manager.js';
 import configuration from './configuration.js';
 import { festiveData } from './festive/data.js';
 import { FESTIVE_SCENES } from './festive/index.js';
-import FestiveStage from './festive/stage.js';
+import FestiveStage, { isMotionReduced } from './festive/stage.js';
 import { tileSnowCSS } from './tile_snow.js';
 
 const FADE = 600;
 // The timers stop while the computer sleeps: the time left is read again at this pace
 const TIME_CHECK = 60_000;
+
+// The day of the user, not the UTC one
+const dayKey = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
 export default class AmbientContentFeature extends ContentFeature {
     constructor() {
@@ -97,6 +100,10 @@ export default class AmbientContentFeature extends ContentFeature {
 
     async playFestive(ambient, now) {
         const { create, place } = FESTIVE_SCENES[ambient.id];
+        const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
+        const mode = ambientMode(ambientStatus, ambient);
+        const isShownToday = (await getAmbientShowDay(ambient.id)) === dayKey(now);
+        const isStill = mode === 'still' || (mode === 'once' && isShownToday) || isMotionReduced();
         const data = festiveData(ambient, now, await getAmbientStamps());
         if (this._unloaded) return;
 
@@ -108,9 +115,11 @@ export default class AmbientContentFeature extends ContentFeature {
             const { left, right } = grid.getBoundingClientRect();
             return { left: left - box.left, right: right - box.left };
         });
-        // Nothing was seen: the stamp doesn't count
-        if (!this.stage.play(create(data), place)) return;
+        // Nothing was seen: neither the show nor the stamp counts
+        if (!this.stage.play(create(data), place, isStill)) return;
 
+        // When it starts, not at its end: an app opened in the middle of a show doesn't play it again
+        if (!isStill) await setAmbientShowDay(ambient.id, dayKey(now));
         if (data.stamps) await setAmbientStamps(data.stamps.map(({ isFresh: _isFresh, ...stamp }) => stamp));
     }
 

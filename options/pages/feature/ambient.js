@@ -1,5 +1,5 @@
 import { getAmbientDates, getAmbientStamps } from '../../../src/api/local.js';
-import { ambients, isFestive } from '../../../src/features/ambient/ambient.js';
+import { ambientMode, ambients, availableModes, isFestive, savedMode } from '../../../src/features/ambient/ambient.js';
 import AmbientLoader from '../../../src/features/ambient/ambient_loader.js';
 import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import configuration from '../../../src/features/ambient/configuration.js';
@@ -72,6 +72,7 @@ export function unloadAmbientSettings() {
     closeStage(false, true);
     ambientLoader?.stop();
     festiveStage?.stop();
+    reducedMotion.onchange = null;
 }
 
 // Material Symbol per ambient id, ambients without an entry (events fetched at runtime) use the category one
@@ -91,6 +92,18 @@ const AMBIENT_ICONS = {
 };
 const CATEGORY_ICONS = { compute: 'event', event: 'event', yearly: 'celebration', season: 'eco' };
 
+const MODES = [
+    { id: 'once', labelKey: 'optionsAmbient_modeOnce' },
+    { id: 'every', labelKey: 'optionsAmbient_modeEvery' },
+    { id: 'still', labelKey: 'optionsAmbient_modeStill' },
+    { id: 'off', labelKey: 'optionsAmbient_modeOff' },
+];
+// Modes with a show: not available when the system asks for reduced motion, only the still design plays then
+const MOVING_MODES = ['once', 'every'];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// The modes saved, which are not always those displayed
+let savedModes = {};
+
 // Ambients/categories of src/features/ambient/ambient.js: translated name, except event names (no nameKey)
 function ambientName(ambient) {
     return ambient.nameKey ? t(ambient.nameKey) : ambient.name;
@@ -100,6 +113,29 @@ const HEMISPHERES = [
     { id: 'north', labelKey: 'optionsAmbient_hemisphereNorth' },
     { id: 'south', labelKey: 'optionsAmbient_hemisphereSouth' },
 ];
+
+function modeSelectHTML({ id = '', label, modes = MODES, hasMixed = false, describedBy = '' }) {
+    const options = modes.map(
+        ({ id: mode, labelKey }) => `<option value="${mode}">${escapeHTML(t(labelKey))}</option>`
+    );
+    const mixed = `<option value="" disabled hidden>${escapeHTML(t('optionsAmbient_modeMixed'))}</option>`;
+    return `<select class="joorney-input joorney-amb-mode"${id ? ` id="${id}"` : ` aria-label="${escapeHTML(label)}"`}${describedBy ? ` aria-describedby="${describedBy}"` : ''}>${hasMixed ? mixed : ''}${options.join('')}</select>`;
+}
+
+// The mode of every festive ambient at once
+function allModesHTML() {
+    return `
+        <div class="joorney-opt" id="joorney-ambient-modes">
+            ${iconHTML('celebration')}
+            <div>
+                <label class="joorney-opt-label" for="joorney-ambient-all">${escapeHTML(t('optionsAmbient_modeAll'))}</label>
+                <p class="joorney-opt-help" id="joorney-ambient-all-help">${escapeHTML(t('optionsAmbient_modeHelp'))}</p>
+                <p class="joorney-opt-help" id="joorney-ambient-reduced" hidden>${escapeHTML(t('optionsAmbient_modeReducedMotion'))}</p>
+            </div>
+            ${modeSelectHTML({ id: 'joorney-ambient-all', hasMixed: true, describedBy: 'joorney-ambient-all-help joorney-ambient-reduced' })}
+        </div>
+    `;
+}
 
 function seasonMonths(season, hemisphere) {
     const months = season.months[hemisphere] ?? season.months.north;
@@ -196,7 +232,7 @@ async function loadAmbientList() {
     const formatDate = (date) => toLocaleDateStringFormatted(date, locale);
     const formatDateTime = (date) => toLocaleDateTimeStringFormatted(date, locale);
 
-    container.innerHTML = '';
+    container.innerHTML = allModesHTML();
 
     for (const [id, category] of Object.entries(ambients)) {
         const rows = [];
@@ -233,7 +269,7 @@ async function loadAmbientList() {
                     </div>
                     <div class="joorney-amb-side">
                         <button type="button" class="joorney-link-btn joorney-play-ambient" aria-label="${escapeHTML(t('optionsAmbient_play', name))}">${escapeHTML(t('optionsAmbient_preview'))}</button>
-                        <button type="button" role="switch" class="joorney-switch" aria-checked="true" aria-label="${escapeHTML(name)}"></button>
+                        ${isFestive(v) ? modeSelectHTML({ label: name, modes: MODES.filter(({ id: mode }) => availableModes(v).includes(mode)) }) : `<button type="button" role="switch" class="joorney-switch" aria-checked="true" aria-label="${escapeHTML(name)}"></button>`}
                     </div>
                 </div>
             `);
@@ -242,6 +278,12 @@ async function loadAmbientList() {
         let top = '';
         if (id === 'compute') top = `<p class="joorney-help">${escapeHTML(t('optionsAmbient_computedHelp'))}</p>`;
         if (id === 'season') top = hemisphereHTML(ambientHemisphere);
+        // One by one for the seasons only: the festive ambients have #joorney-ambient-all
+        const links = `
+            <span class="joorney-amb-sublinks">
+                <button type="button" class="joorney-link-btn ambient-category-all-toggle">${escapeHTML(t('optionsAmbient_all'))}</button>
+                <button type="button" class="joorney-link-btn ambient-category-none-toggle">${escapeHTML(t('optionsAmbient_none'))}</button>
+            </span>`;
         container.appendChild(
             stringToHTML(`
             <section class="joorney-amb-fold" data-ambient-category-id="${id}" aria-labelledby="joorney-amb-title-${id}">
@@ -251,10 +293,7 @@ async function loadAmbientList() {
                         <b id="joorney-amb-title-${id}">${escapeHTML(ambientName(category))}</b>
                         <small></small>
                     </button>
-                    <span class="joorney-amb-sublinks">
-                        <button type="button" class="joorney-link-btn ambient-category-all-toggle">${escapeHTML(t('optionsAmbient_all'))}</button>
-                        <button type="button" class="joorney-link-btn ambient-category-none-toggle">${escapeHTML(t('optionsAmbient_none'))}</button>
-                    </span>
+                    ${id === 'season' ? links : ''}
                 </div>
                 <div class="joorney-amb-body" id="joorney-amb-body-${id}" hidden>${top}${rows.join('')}</div>
             </section>
@@ -275,6 +314,12 @@ async function loadAmbientList() {
         el.onclick = (e) => onSwitchCategory(e, false);
     }
     document.getElementById('joorney-ambient-hemisphere').onchange = onSwitchHemisphere;
+    for (const select of container.querySelectorAll('[data-ambient-id] .joorney-amb-mode')) {
+        select.onchange = () => saveModes([select.closest('[data-ambient-id]').dataset.ambientId], select.value);
+    }
+    document.getElementById('joorney-ambient-all').onchange = (event) =>
+        saveModes(Object.keys(savedModes), event.currentTarget.value);
+    reducedMotion.onchange = showModes;
 
     updateAmbientState(ambientStatus);
     showToday();
@@ -322,24 +367,66 @@ function toggleFold(event) {
 function updateAmbientState(ambientStatus) {
     const container = document.getElementById('joorney-ambient-list');
     if (!container) return;
+    savedModes = {};
     for (const item of container.querySelectorAll('[data-ambient-id]')) {
+        const ambient = ambientsData[item.dataset.ambientId];
+        if (isFestive(ambient)) {
+            savedModes[ambient.id] = ambientMode(ambientStatus, ambient);
+            continue;
+        }
         const toggle = item.querySelector('[role="switch"]');
-        toggle.setAttribute(
-            'aria-checked',
-            ambientManager.isEnable(ambientStatus, ambientsData[item.dataset.ambientId]) ? 'true' : 'false'
-        );
+        toggle.setAttribute('aria-checked', ambientManager.isEnable(ambientStatus, ambient) ? 'true' : 'false');
         toggle.onclick = onSwitch;
     }
+    showModes();
     updateCounts();
+}
+
+// The mode saved is kept with reduced motion: it is synced, and the other computers of the user may allow motion
+function showModes() {
+    const isReduced = reducedMotion.matches;
+    const shown = (mode) => (isReduced && MOVING_MODES.includes(mode) ? 'still' : mode);
+    for (const [id, mode] of Object.entries(savedModes)) {
+        document.querySelector(`[data-ambient-id="${id}"] .joorney-amb-mode`).value = shown(mode);
+    }
+    // The mode that would change nothing if it was chosen for all
+    const common = MODES.find(({ id: mode }) =>
+        Object.entries(savedModes).every(([id, saved]) => shown(modeOf(id, mode)) === shown(saved))
+    );
+    document.getElementById('joorney-ambient-all').value = common ? shown(common.id) : '';
+    document.getElementById('joorney-ambient-reduced').hidden = !isReduced;
+    for (const option of document.querySelectorAll('#joorney-ambient-list .joorney-amb-mode option')) {
+        if (MOVING_MODES.includes(option.value)) option.disabled = isReduced;
+    }
+}
+
+// The one an ambient gets when this mode is chosen for it: it may not have it
+function modeOf(id, mode) {
+    return ambientMode({ [id]: savedMode(mode) }, ambientsData[id]);
+}
+
+async function saveModes(ids, mode) {
+    for (const id of ids) savedModes[id] = modeOf(id, mode);
+    showModes();
+    updateCounts();
+    await enqueue(async () => {
+        const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
+        for (const id of ids) ambientStatus[id] = savedMode(mode);
+        await StorageSync.set({ ambientStatus });
+        await refreshToday();
+    });
+}
+
+function isOn(item) {
+    const mode = savedModes[item.dataset.ambientId];
+    return mode ? mode !== 'off' : item.querySelector('[role="switch"]').getAttribute('aria-checked') === 'true';
 }
 
 // '5 of 6 on', and on a folded line the effect that plays today
 function updateCounts() {
     for (const group of document.getElementsByClassName('joorney-amb-fold')) {
         const items = [...group.querySelectorAll('[data-ambient-id]')];
-        const on = items.filter(
-            (item) => item.querySelector('[role="switch"]').getAttribute('aria-checked') === 'true'
-        );
+        const on = items.filter(isOn);
         const counts = [`${on.length}`, `${items.length}`];
         let text = on.length > 1 ? t('optionsAmbient_count', ...counts) : t('optionsAmbient_countOne', ...counts);
         const folded = group.querySelector('.joorney-disclosure').getAttribute('aria-expanded') !== 'true';
@@ -468,12 +555,12 @@ async function playAmbient(event) {
         .getElementById('joorney-ambient-stage')
         .classList.toggle('is-behind', place === 'behind' || !isFestive(ambient));
     openStage(button);
-    if (scene) festiveStage.play({ ...scene, stillFrom: 0 }, place);
+    const isStill = savedModes[ambient.id] === 'still';
+    if (scene) festiveStage.play({ ...scene, stillFrom: 0 }, place, isStill);
     else playSeason(ambient);
 
     let duration = scene ? scene.duration * 1000 : seasonDuration(ambient);
-    // Only the still design then
-    if (scene && matchMedia('(prefers-reduced-motion: reduce)').matches) duration = 0;
+    if (scene && (isStill || reducedMotion.matches)) duration = 0;
     playTimeout = setCancellableTimeout(stopAmbient, duration + (scene ? STILL_PREVIEW : 1000));
 }
 

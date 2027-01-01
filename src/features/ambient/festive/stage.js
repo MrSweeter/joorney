@@ -9,7 +9,7 @@ const MAX_SCALE = 2;
 // Of the edge of the erased zone, in the pixels of the scenes
 const SOFT_EDGE = 32;
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const isMotionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Size of the scenes for a window: they get a width and a height in their own pixels, and count from the edges. So they
@@ -109,7 +109,7 @@ export default class FestiveStage {
         const { duration, stillFrom = 0 } = this.scene;
         this.seconds = (performance.now() - this.start) / 1000;
         // Read on each frame: the setting of the system can change during a show
-        if (this.isStill || reducedMotion()) this.seconds = this.seconds < stillFrom ? undefined : duration;
+        if (this.isStill || isMotionReduced()) this.seconds = this.seconds < stillFrom ? undefined : duration;
         this.paint();
         if (!(this.seconds >= duration)) this.request = requestAnimationFrame(this.frame);
     }

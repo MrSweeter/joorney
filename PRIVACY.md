@@ -24,7 +24,7 @@ Joorney is a Chrome extension that adds features and visual effects to Odoo web 
     -   the sites where you disabled Joorney from the toolbar popup;
     -   announcements you dismissed;
     -   today's sunrise and sunset times;
-    -   for Ambient: the dates of the next Odoo events and the last six Odoo Experience on Tour events shown to you, with their place and year;
+    -   for Ambient: the dates of the next Odoo events, the day each effect last played, and the last six Odoo Experience on Tour events shown to you, with their place and year;
     -   your progress in the onboarding checklist;
     -   copies of your settings taken before an automatic upgrade, an import or a restore (the last two of each), and up to five you make yourself, so you can download or restore them.
 -   **Settings export**: the file you export includes your Odoo site addresses and coordinates.

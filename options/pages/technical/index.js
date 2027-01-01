@@ -257,7 +257,7 @@ async function localUsage() {
         { labelKey: 'optionsTechnical_storage_cache', keys: ['joorneyLocalCacheCall'] },
         { labelKey: 'optionsTechnical_storage_disabledSites', keys: ['offs'] },
         { labelKey: 'optionsTechnical_storage_announcement', keys: ['journey_announces'] },
-        { labelKey: 'optionsTechnical_storage_ambient', keys: ['ambient_dates', 'ambient_stamps'] },
+        { labelKey: 'optionsTechnical_storage_ambient', keys: ['ambient_dates', 'ambient_shows', 'ambient_stamps'] },
         {
             labelKey: 'optionsTechnical_storage_sun',
             keys: [

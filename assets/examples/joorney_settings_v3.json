@@ -10,7 +10,9 @@
     "ambientSnow": "globe",
     "ambientSnowEnabled": true,
     "ambientStatus": {
-        "aprilfool-yly": false
+        "aprilfool-yly": false,
+        "halloween-yly": "once",
+        "spring-ssn": true
     },
     "ambientWhitelistMode": false,
     "assignMeTaskEnabled": true,

@@ -84,9 +84,10 @@ const cases = [
         ),
         ...SITUATIONS.map(({ id }) => ({ name: `popup-${id}-${lang}`, width: POPUP_WIDTH, url: popupURL(id, lang) })),
     ]),
-    ...ACTIONS.map(({ name, run: _run, situation, timezone, ...params }) => ({
+    ...ACTIONS.map(({ name, run: _run, situation, reducedMotion, timezone, ...params }) => ({
         name: `action-${name}`,
         action: name,
+        reducedMotion,
         timezone,
         width: situation ? POPUP_WIDTH : OPTIONS_WIDTHS[0],
         url: situation ? popupURL(situation) : optionsURL(params),
@@ -246,13 +247,16 @@ async function openPage(tab, url) {
     await loaded;
 }
 
-async function check(tab, { name, url, width, tour, action, timezone }, port) {
+async function check(tab, { name, url, width, tour, action, reducedMotion, timezone }, port) {
     const errors = [];
     const listener = (message) => {
         const error = readError(message);
         if (error) errors.push(error);
     };
     await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await tab.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : '' }],
+    });
     await tab.send('Emulation.setTimezoneOverride', { timezoneId: timezone ?? '' });
     // Loaded before the listener: the errors of the previous page are not for this one
     await openPage(tab, 'about:blank');
