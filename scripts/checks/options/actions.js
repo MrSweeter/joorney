@@ -697,6 +697,32 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'feature-ambient-divider',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, type, expect }) => {
+            await click('[data-ambient-category-id="season"] .joorney-disclosure');
+            await click('[data-ambient-id="winter-ssn"] .joorney-play-ambient');
+            const compare = document.getElementById('joorney-ambient-compare');
+            const light = compare.querySelector('.is-light');
+            const divider = compare.querySelector('.joorney-amb-divider');
+            const isAt = (share) => {
+                const { left, width } = compare.getBoundingClientRect();
+                const line = divider.getBoundingClientRect();
+                return Math.abs(line.left + line.width / 2 - left - width * share) < 1;
+            };
+            await expect(() => isAt(0.5), 'the divider starts in the middle');
+            await type('#joorney-ambient-compare input', '20');
+            await expect(() => isAt(0.2), 'the divider follows the slider');
+            await expect(() => getComputedStyle(light).clipPath.includes('80%'), 'the light screenshot too');
+            await click('#joorney-ambient-stop');
+            await expect(() => document.getElementById('joorney-ambient-stage').hidden, 'the preview is closed');
+            await click('[data-ambient-id="winter-ssn"] .joorney-play-ambient');
+            await expect(() => isAt(0.5), 'the divider is back in the middle');
+            await click('#joorney-ambient-stop');
+        },
+    },
+    {
         name: 'feature-ambient-preview-again',
         page: 'feature',
         feature: 'ambient',

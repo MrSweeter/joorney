@@ -155,14 +155,69 @@
     }
 }
 
-.joorney-amb-stage .images-comparison,
-.joorney-amb-stage .themes-container {
-    height: 100%;
+.joorney-amb-compare {
+    --split: 50%;
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
 }
 
 /* Any viewport ratio: crop from the top center, the screenshots have no navbar and the app grid is centered */
-.joorney-amb-stage .images-comparison img {
+.joorney-amb-compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     object-position: center top;
+}
+
+/* Clipped, not narrowed: both screenshots keep the same size and crop, so they line up */
+.joorney-amb-compare .is-light {
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.joorney-amb-compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: ew-resize;
+    opacity: 0;
+}
+
+.joorney-amb-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 2px;
+    pointer-events: none;
+    background: var(--joorney-orange);
+    transform: translateX(-50%);
+}
+
+.joorney-amb-divider::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: 10px;
+    height: 48px;
+    content: "";
+    background: var(--joorney-orange);
+    border: 2px solid #fff;
+    border-radius: 5px;
+    transform: translate(-50%, -50%);
+}
+
+/* Two rings: one is seen on the light screenshot, the other on the dark one */
+.joorney-amb-compare input:focus-visible + .joorney-amb-divider::after {
+    box-shadow:
+        0 0 0 3px var(--joorney-focus),
+        0 0 0 5px #fff;
 }
 
 .joorney-amb-stage canvas {
@@ -195,66 +250,4 @@
     border-radius: var(--joorney-radius-control);
     box-shadow: var(--joorney-shadow-modal);
     transform: translateX(-50%);
-}
-
-.images-comparison {
-    display: flex;
-    position: relative;
-    overflow: hidden;
-    flex-direction: column;
-}
-
-.images-comparison img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: left;
-}
-
-.images-comparison .themes-container {
-    position: relative;
-    display: flex;
-    overflow: hidden;
-}
-
-/* Clipped, not narrowed: the same size and crop as the right image, so both screenshots line up */
-.images-comparison .themes-container .left-image {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(0 50% 0 0);
-}
-
-.images-comparison input.slider {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: ew-resize;
-}
-
-.images-comparison .slider-line {
-    position: absolute;
-    height: 100%;
-    width: 4px;
-    background: var(--joorney-orange);
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.images-comparison .themes-container:has(input:focus-visible) .slider-line {
-    box-shadow: 0 0 0 3px #fff;
-}
-
-.images-comparison .slider-icon {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 100px;
-    height: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: var(--joorney-orange);
-    transform: translate(-50%, -50%);
 }
