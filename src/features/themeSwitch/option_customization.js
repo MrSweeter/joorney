@@ -1,3 +1,4 @@
+import { bindChoices, setChoice } from '../../../options/src/ui/choices.js';
 import OptionCustomizationFeature from '../../generic/option_customization.js';
 import { getUserLocation, StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
@@ -7,6 +8,10 @@ import { findPlace, getPlace, placeOptionsHTML } from './places.js';
 const COORDINATE_FIELDS = [
     { id: 'joorney_theme_switch_latitude', key: 'themeSwitchLocationLatitude', coord: 'latitude', limit: 90 },
     { id: 'joorney_theme_switch_longitude', key: 'themeSwitchLocationLongitude', coord: 'longitude', limit: 180 },
+];
+const TIME_FIELDS = [
+    { id: 'joorney_theme_switch_dark_start', key: 'themeSwitchDarkStartTime' },
+    { id: 'joorney_theme_switch_dark_stop', key: 'themeSwitchDarkStopTime' },
 ];
 
 function parseCoordinate(text, limit) {
@@ -21,63 +26,91 @@ function parseCoordinate(text, limit) {
 export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomizationFeature {
     constructor() {
         super(configuration);
+        this.settings = { ...this.defaultSettings };
         this.updateLocation = this.updateLocation.bind(this);
         this.selectPlace = this.selectPlace.bind(this);
     }
 
     async load() {
         await super.load();
-        const configuration = await StorageSync.get(this.configuration.defaultSettings);
+        this.settings = await StorageSync.get(this.defaultSettings);
+        this.modes = document.getElementById('joorney_theme_switch_mode');
+        // The page was left meanwhile
+        if (!this.modes) return;
 
-        this.renderMode(configuration.themeSwitchMode);
-        for (const tile of document.querySelectorAll('.joorney-ts-opts [data-mode]')) {
-            tile.onclick = async () => {
-                const themeSwitchMode = tile.dataset.mode;
-                this.renderMode(themeSwitchMode);
-                await StorageSync.set({ themeSwitchMode });
-            };
-        }
+        bindChoices(this.modes, (themeSwitchMode) => this.save({ themeSwitchMode }));
 
         for (const { id, key, limit } of COORDINATE_FIELDS) {
             const input = document.getElementById(id);
-            input.value = configuration[key];
-            input.setAttribute('aria-invalid', 'false');
             input.onchange = async () => {
                 const value = parseCoordinate(input.value, limit);
                 input.setAttribute('aria-invalid', String(value === undefined));
-                if (value !== undefined) await StorageSync.set({ [key]: value });
+                if (value !== undefined) await this.save({ [key]: value });
             };
         }
 
         const placeSelect = document.getElementById('joorney_theme_switch_place');
         placeSelect.innerHTML = placeOptionsHTML(t('optionsThemeSwitch_placeCustom'));
         placeSelect.onchange = this.selectPlace;
-        const place = findPlace(configuration.themeSwitchLocationLatitude, configuration.themeSwitchLocationLongitude);
-        this.renderPlace(place?.name ?? '');
+        document.getElementById('joorney_theme_switch_get_location_button').onclick = this.updateLocation;
 
-        const getLocationElement = document.getElementById('joorney_theme_switch_get_location_button');
-        getLocationElement.onclick = this.updateLocation;
+        for (const { id, key } of TIME_FIELDS) {
+            document.getElementById(id).onchange = (event) => this.save({ [key]: event.target.value });
+        }
 
-        const darkStartTime = document.getElementById('joorney_theme_switch_dark_start');
-        darkStartTime.value = configuration.themeSwitchDarkStartTime;
-        darkStartTime.onchange = async (e) => await StorageSync.set({ themeSwitchDarkStartTime: e.target.value });
-
-        const darkStopTime = document.getElementById('joorney_theme_switch_dark_stop');
-        darkStopTime.value = configuration.themeSwitchDarkStopTime;
-        darkStopTime.onchange = async (e) => await StorageSync.set({ themeSwitchDarkStopTime: e.target.value });
+        this.renderAll();
+        this.follow();
     }
 
-    renderMode(mode) {
-        for (const tile of document.querySelectorAll('.joorney-ts-opts [data-mode]')) {
-            const selected = tile.dataset.mode === mode;
-            tile.classList.toggle('is-selected', selected);
-            tile.setAttribute('aria-pressed', String(selected));
-        }
-        const hasLocation = mode === 'dynamicLocation';
-        const hasTime = mode === 'dynamicTime';
-        document.getElementById('joorney-ts-location').hidden = !hasLocation;
-        document.getElementById('joorney-ts-time').hidden = !hasTime;
-        document.getElementById('joorney-ts-none').hidden = hasLocation || hasTime;
+    // Also called by super.load(), before anything is set up
+    unload() {
+        super.unload();
+        if (this.followStorage) StorageSync.onChanged?.removeListener(this.followStorage);
+        this.followStorage = null;
+    }
+
+    follow() {
+        // The popup, or another options tab. What is saved here is already in this.settings
+        this.followStorage = (changes) => {
+            if (!this.isOnPage()) return;
+            const changed = Object.keys(changes).filter(
+                (key) =>
+                    key in this.defaultSettings &&
+                    (changes[key].newValue ?? this.defaultSettings[key]) !== this.settings[key]
+            );
+            if (!changed.length) return;
+            for (const key of changed) this.settings[key] = changes[key].newValue ?? this.defaultSettings[key];
+            this.renderAll();
+        };
+        StorageSync.onChanged?.addListener(this.followStorage);
+    }
+
+    // The page can be left while load() waits for the storage: unload() then ran before follow()
+    isOnPage() {
+        if (this.modes.isConnected) return true;
+        this.unload();
+        return false;
+    }
+
+    async save(values) {
+        Object.assign(this.settings, values);
+        this.renderMode();
+        await StorageSync.set(values);
+    }
+
+    renderAll() {
+        this.fillCoordinates();
+        const { themeSwitchLocationLatitude: latitude, themeSwitchLocationLongitude: longitude } = this.settings;
+        this.renderPlace(findPlace(latitude, longitude)?.name ?? '');
+        for (const { id, key } of TIME_FIELDS) document.getElementById(id).value = this.settings[key];
+        this.renderMode();
+    }
+
+    renderMode() {
+        const mode = this.settings.themeSwitchMode;
+        setChoice(this.modes, mode);
+        document.getElementById('joorney-ts-location').hidden = mode !== 'dynamicLocation';
+        document.getElementById('joorney-ts-time').hidden = mode !== 'dynamicTime';
     }
 
     renderPlace(name) {
@@ -87,10 +120,10 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
         }
     }
 
-    fillCoordinates(coords) {
-        for (const { id, coord } of COORDINATE_FIELDS) {
+    fillCoordinates() {
+        for (const { id, key } of COORDINATE_FIELDS) {
             const input = document.getElementById(id);
-            input.value = coords[coord];
+            input.value = this.settings[key];
             input.setAttribute('aria-invalid', 'false');
         }
     }
@@ -98,23 +131,18 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
     async selectPlace(event) {
         const place = getPlace(event.target.value);
         this.renderPlace(place?.name ?? '');
-        if (!place) return;
-
-        this.fillCoordinates(place);
-        await StorageSync.set({
-            themeSwitchLocationLatitude: place.latitude,
-            themeSwitchLocationLongitude: place.longitude,
-        });
+        if (place) await this.saveCoordinates(place);
     }
 
     async updateLocation() {
         const coords = await getUserLocation();
         this.renderPlace('');
-        this.fillCoordinates(coords);
+        await this.saveCoordinates(coords);
+    }
 
-        await StorageSync.set({
-            themeSwitchLocationLatitude: coords.latitude,
-            themeSwitchLocationLongitude: coords.longitude,
-        });
+    async saveCoordinates(coords) {
+        const saved = this.save(Object.fromEntries(COORDINATE_FIELDS.map(({ key, coord }) => [key, coords[coord]])));
+        this.fillCoordinates();
+        await saved;
     }
 }

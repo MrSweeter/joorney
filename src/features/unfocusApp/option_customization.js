@@ -18,6 +18,8 @@ const STATE_BUTTONS = [
 // An open host lists its superfocused apps first, then the unfocused ones, each by name
 const LIST_ORDER = [UNFOCUS_STATE.SUPER, UNFOCUS_STATE.UNFOCUS];
 
+const IMAGE_FILE = /\.(jpe?g|png|gif|bmp|svg)$/i;
+
 function compareApps(a, b) {
     return LIST_ORDER.indexOf(a.state) - LIST_ORDER.indexOf(b.state) || a.name.localeCompare(b.name);
 }
@@ -36,7 +38,7 @@ function listRank(origin) {
 
 function hostLabel(origin) {
     if (origin === SHARED_ORIGIN) return t('optionsUnfocus_sharedHost');
-    return origin === RUNBOT_BUILDS_ORIGIN ? t('optionsUnfocus_runbotHost') : origin;
+    return origin === RUNBOT_BUILDS_ORIGIN ? t('optionsUnfocus_runbotHost') : origin.replace(/^https:\/\//, '');
 }
 
 // "hr_expense.menu_hr_expense_root" -> "Hr Expense", for an app never seen on a home menu with this browser
@@ -144,7 +146,7 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         // The pressed button moved (other group) or became the Undo line
         const host = this.hostElement(origin);
         const target = this.restoredApp
-            ? host?.querySelector('.joorney-unfocus-undo')
+            ? host?.querySelector('[data-action="undo"]')
             : host?.querySelector(`[data-app="${CSS.escape(app)}"] [aria-checked="true"]`);
         target?.focus();
     }
@@ -212,9 +214,7 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
 
         if (this.shareEnabled) {
             container.appendChild(
-                stringToHTML(`
-                    <p class="joorney-unfocus-note">${iconHTML('share')}<span>${escapeHTML(t('optionsUnfocus_sharingNote'))}</span></p>
-                `)
+                stringToHTML(`<p class="joorney-help is-small">${escapeHTML(t('optionsUnfocus_sharingNote'))}</p>`)
             );
         }
 
@@ -238,23 +238,24 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
             ? t('optionsUnfocus_usedOnlyWhileSharing')
             : t('optionsUnfocus_notUsedWhileSharing');
         const panelId = `joorney_unfocus_app_apps_${index}`;
-        const superfocusCount = apps.filter(({ state }) => state === UNFOCUS_STATE.SUPER).length;
-        const unfocusCount = apps.filter(({ state }) => state === UNFOCUS_STATE.UNFOCUS).length;
+        const count = (wanted) => apps.filter(({ state }) => state === wanted).length;
+        const superfocusCount = count(UNFOCUS_STATE.SUPER);
+        const unfocusCount = count(UNFOCUS_STATE.UNFOCUS);
+        const counts = [
+            superfocusCount && t('optionsUnfocus_superfocused', String(superfocusCount)),
+            unfocusCount && t('optionsUnfocus_unfocused', String(unfocusCount)),
+        ];
+        const facts = [isIgnored && `${ignoredLabel}.`, counts.filter(Boolean).join(', ')];
         const forgetLabel = escapeHTML(t('optionsUnfocus_forgetHost', hostName));
 
         const element = stringToHTML(`
-            <div class="joorney-unfocus-host${isOpen ? ' is-open' : ''}${isIgnored ? ' is-ignored' : ''}">
+            <div class="joorney-unfocus-host${isIgnored ? ' is-ignored' : ''}">
                 <div class="joorney-unfocus-hostrow">
-                    <button type="button" class="joorney-disclosure joorney-unfocus-disclosure" aria-expanded="${isOpen}" aria-controls="${panelId}">
-                        ${iconHTML('expand_more')}<span class="joorney-unfocus-name">${escapeHTML(hostName)}</span>
+                    <button type="button" class="joorney-disclosure" aria-expanded="${isOpen}" aria-controls="${panelId}">
+                        ${iconHTML('chevron_right')}<span>${escapeHTML(hostName)}</span>
                     </button>
-                    <span class="joorney-chips">
-                        ${isShared ? `<span class="joorney-chip is-shared">${iconHTML('share')}${escapeHTML(t('optionsUnfocus_sharedChip'))}</span>` : ''}
-                        ${isIgnored ? `<span class="joorney-chip is-ignored">${escapeHTML(ignoredLabel)}</span>` : ''}
-                        ${superfocusCount ? `<span class="joorney-chip is-superfocus">${escapeHTML(t('optionsUnfocus_superfocused', String(superfocusCount)))}</span>` : ''}
-                        ${unfocusCount ? `<span class="joorney-chip">${escapeHTML(t('optionsUnfocus_unfocused', String(unfocusCount)))}</span>` : ''}
-                    </span>
-                    <button type="button" class="joorney-icon-btn is-small" data-action="forget" title="${forgetLabel}" aria-label="${forgetLabel}">
+                    <small>${escapeHTML(facts.filter(Boolean).join(' '))}</small>
+                    <button type="button" class="joorney-icon-btn" data-action="forget" title="${forgetLabel}" aria-label="${forgetLabel}">
                         ${iconHTML('delete')}
                     </button>
                 </div>
@@ -263,11 +264,11 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         element.dataset.origin = origin;
         if (isOpen) element.appendChild(this.renderApps(origin, apps, panelId));
 
-        element.querySelector('.joorney-unfocus-disclosure').onclick = () => {
+        element.querySelector('.joorney-disclosure').onclick = () => {
             if (isOpen) this.openOrigins.delete(origin);
             else this.openOrigins.add(origin);
             this.renderOrigins();
-            this.hostElement(origin)?.querySelector('.joorney-unfocus-disclosure').focus();
+            this.hostElement(origin)?.querySelector('.joorney-disclosure').focus();
         };
         element.querySelector('[data-action="forget"]').onclick = () => {
             this.pendingOrigin = origin;
@@ -280,11 +281,11 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
     renderOriginConfirm(origin, hostName) {
         const question = escapeHTML(t('optionsUnfocus_confirmForget', hostName));
         const element = stringToHTML(`
-            <div class="joorney-unfocus-host is-confirm">
-                <div class="joorney-ask joorney-unfocus-ask" role="group" aria-label="${question}">
+            <div class="joorney-unfocus-host">
+                <div class="joorney-ask" role="group" aria-label="${question}">
                     <span>${question}</span>
-                    <button type="button" class="joorney-btn is-secondary" data-action="cancel">${escapeHTML(t('optionsUnfocus_cancel'))}</button>
-                    <button type="button" class="joorney-btn" data-action="forget">${escapeHTML(t('optionsUnfocus_forget'))}</button>
+                    <button type="button" class="joorney-btn is-secondary is-small" data-action="cancel">${escapeHTML(t('optionsUnfocus_cancel'))}</button>
+                    <button type="button" class="joorney-btn is-small" data-action="forget">${escapeHTML(t('optionsUnfocus_forget'))}</button>
                 </div>
             </div>
         `);
@@ -299,7 +300,7 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
     }
 
     renderApps(origin, apps, panelId) {
-        const panel = stringToHTML(`<div class="joorney-unfocus-apps" id="${panelId}"></div>`);
+        const panel = stringToHTML(`<ul class="joorney-unfocus-apps" id="${panelId}"></ul>`);
         const rows = [...apps];
         // The Undo line stays where the app was
         if (this.restoredApp?.origin === origin) {
@@ -327,15 +328,12 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         }).join('');
 
         const element = stringToHTML(`
-            <div class="joorney-unfocus-app">
-                <span class="joorney-unfocus-appname">
-                    <span class="joorney-unfocus-applabel">${escapeHTML(name)}</span>
-                    <code title="${escapeHTML(app)}">${escapeHTML(app)}</code>
-                </span>
+            <li>
+                <span>${escapeHTML(name)} <code class="joorney-mono">${escapeHTML(app)}</code></span>
                 <span class="joorney-unfocus-modes" role="radiogroup" aria-label="${escapeHTML(t('optionsUnfocus_focusOf', name))}">
                     ${buttons}
                 </span>
-            </div>
+            </li>
         `);
         element.dataset.app = app;
 
@@ -359,14 +357,14 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
 
     renderRestoredApp({ app }) {
         const element = stringToHTML(`
-            <div class="joorney-unfocus-app is-restored">
-                <p class="joorney-unfocus-restored" role="status">
-                    ${iconHTML('check_circle')}<span>${escapeHTML(t('optionsUnfocus_backToNormal', this.appName(app)))}</span>
-                    <button type="button" class="joorney-unfocus-undo">${escapeHTML(t('optionsUnfocus_undo'))}</button>
-                </p>
-            </div>
+            <li>
+                <span role="status">
+                    ${escapeHTML(t('optionsUnfocus_backToNormal', this.appName(app)))}
+                    <button type="button" class="joorney-link-btn" data-action="undo">${escapeHTML(t('optionsUnfocus_undo'))}</button>
+                </span>
+            </li>
         `);
-        element.querySelector('.joorney-unfocus-undo').onclick = () => this.undoRestoredApp();
+        element.querySelector('[data-action="undo"]').onclick = () => this.undoRestoredApp();
         return element;
     }
     //#endregion
@@ -401,9 +399,9 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
         const showImage = (url) => {
             const isDefault = url === defaultImage;
+            image.hidden = false;
             image.src = url;
             label.textContent = isDefault ? t('optionsUnfocus_defaultImage') : t('optionsUnfocus_customImage');
-            label.classList.toggle('is-custom', !isDefault);
         };
         // message: '' hides it; invalid: the typed URL is the problem (not a storage failure)
         const showError = (message, invalid = false) => {
@@ -426,23 +424,21 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
         const apply = async (text) => {
             const typed = text.trim().replace(/\s/g, '');
-            let imageUrl;
-            try {
-                imageUrl = new URL(typed.length === 0 ? defaultImage : typed);
-                // Odoo is served over https: an http image is blocked as mixed content, other schemes never load
-                if (imageUrl.protocol !== 'https:') throw new Error('The image url must use https');
-                if (!this.isImageUrlPath(imageUrl.pathname)) throw new Error('Invalid image extension in the url path');
-            } catch (ex) {
-                Console.warn(ex);
+            const imageUrl = this.parseImageUrl(typed || defaultImage);
+            if (!imageUrl) {
                 showError(t('optionsUnfocus_invalidImage'), true);
                 showReset();
                 return;
             }
             showError('');
-            await save(`${imageUrl}`);
+            await save(imageUrl);
             showReset();
         };
 
+        // Only the app is drawn then, not its broken image
+        image.onerror = () => {
+            image.hidden = true;
+        };
         imageInput.value = value;
         showImage(value);
         showError('');
@@ -473,11 +469,14 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
     }
 
-    isImageUrlPath(path) {
-        const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg']; // Add more extensions if needed
-        const lowercaseUrl = path.toLowerCase();
-
-        return imageExtensions.some((extension) => lowercaseUrl.endsWith(extension));
+    // Odoo is served over https: an http image is blocked as mixed content, other schemes never load
+    parseImageUrl(text) {
+        try {
+            const url = new URL(text);
+            return url.protocol === 'https:' && IMAGE_FILE.test(url.pathname) ? url.href : undefined;
+        } catch {
+            return undefined;
+        }
     }
     //#endregion
 }

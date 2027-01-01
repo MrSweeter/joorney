@@ -36,7 +36,8 @@
     --joorney-state-off-tint: #eceef2;
 
     --joorney-switch-on: #13213c;
-    --joorney-switch-off: #c4c9d2;
+    /* 3:1 on white: an off switch must be seen */
+    --joorney-switch-off: #8a93a3;
 
     --joorney-warn-text: #5c3700;
     --joorney-error-text: #8a1c1c;

@@ -1,0 +1,790 @@
+/* Settings blocks of the features: options/pages/feature/settings.js */
+
+/*#region Shared parts */
+.joorney-fpage-set .joorney-opt:first-child {
+    border-top: 0;
+}
+
+.joorney-fpage-set .joorney-opt-label {
+    cursor: pointer;
+}
+
+.joorney-fpage-set .joorney-panel-subtitle {
+    margin: 32px 0 0;
+}
+
+.joorney-panel-subtitle + .joorney-help {
+    margin-bottom: 12px;
+}
+
+.joorney-help.joorney-set-note {
+    margin-top: 16px;
+}
+
+.joorney-fpage-set .joorney-error {
+    margin-top: 8px;
+}
+
+.joorney-fpage-set .joorney-input[aria-invalid="true"] {
+    border-color: var(--joorney-error-text);
+}
+
+/* Opens what is under it */
+.joorney-fpage-set .joorney-disclosure > .joorney-icon {
+    flex: none;
+    font-size: 16px;
+    color: var(--joorney-text-muted);
+    transition: transform 0.15s;
+}
+
+.joorney-fpage-set .joorney-disclosure[aria-expanded="true"] > .joorney-icon {
+    transform: rotate(90deg);
+}
+/*#endregion */
+
+/*#region Theme Switch */
+.joorney-tiles.joorney-ts-modes {
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    margin-top: 0;
+}
+
+/* As on .joorney-tiles, one ring at a time */
+.joorney-loader > [role="radio"]:focus-visible {
+    outline: none;
+}
+
+.joorney-loader > [role="radio"]:focus-visible > .joorney-loader-art {
+    outline: 2px solid var(--joorney-focus);
+    outline-offset: 2px;
+}
+
+.joorney-ts-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-top: 20px;
+}
+
+.joorney-ts-fields > div {
+    flex: 1 1 120px;
+}
+
+.joorney-ts-fields > .is-place {
+    flex: 2 1 200px;
+}
+
+.joorney-ts-fields .joorney-input {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.joorney-ts-fields .joorney-input[readonly] {
+    color: var(--joorney-text-muted);
+    background: var(--joorney-surface-soft);
+}
+
+.joorney-help.joorney-ts-credit {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+.joorney-ts-credit a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+/*#endregion */
+
+/*#region Awesome Style */
+.joorney-style-css {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    font:
+        13px / 1.5 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+    resize: vertical;
+}
+
+.joorney-style-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.joorney-style-bar > span {
+    flex: 1;
+}
+
+.joorney-style-bar > small {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--joorney-text-muted);
+}
+/*#endregion */
+
+/*#region Awesome Loading */
+.joorney-loaders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    gap: 20px 16px;
+    align-items: start;
+}
+
+.joorney-loader {
+    position: relative;
+    min-width: 0;
+}
+
+.joorney-loader > [role="radio"] {
+    display: block;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    color: var(--joorney-text);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.joorney-loader-art {
+    display: grid;
+    place-items: center;
+    height: 104px;
+    margin-bottom: 8px;
+    font-size: 24px;
+    color: var(--joorney-text-muted);
+    background: #f8f9fa;
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: 4px;
+}
+
+[aria-checked="true"] > .joorney-loader-art {
+    outline: 2px solid var(--joorney-navy);
+    outline-offset: 2px;
+}
+
+.joorney-loader-art img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+/* Odoo's own spinner */
+.joorney-loader-ring {
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dfe3ea;
+    border-top-color: var(--joorney-odoo-primary);
+    border-radius: 50%;
+    animation: joorney-loader-spin 1s linear infinite;
+}
+
+@keyframes joorney-loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .joorney-loader-ring {
+        animation: none;
+    }
+}
+
+.joorney-loader :is(b, small) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.joorney-loader b {
+    font-weight: 500;
+}
+
+.joorney-loader small {
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-loader > .joorney-icon-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--joorney-surface);
+}
+
+.joorney-loader > .joorney-icon-btn:hover {
+    background: var(--joorney-hover);
+}
+
+.joorney-loader-add {
+    margin-top: 16px;
+}
+
+.joorney-loader-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.joorney-loader-form .joorney-input {
+    box-sizing: border-box;
+    flex: 1 1 240px;
+}
+/*#endregion */
+
+/*#region Unfocus App */
+.joorney-unfocus-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 24px;
+}
+
+.joorney-unfocus-image {
+    min-width: 0;
+}
+
+/* A piece of the Odoo home menu, on its ground */
+.joorney-unfocus-art {
+    display: grid;
+    place-items: center;
+    height: 136px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.joorney-unfocus-art.is-light {
+    background: #eceff5;
+}
+
+.joorney-unfocus-art.is-dark {
+    color: #fff;
+    background: #262a36;
+}
+
+/* As big as an app of Odoo, icon and name: the image has the size and the place src/features/unfocusApp/content.js
+   gives it */
+.joorney-unfocus-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 140px;
+    height: 108px;
+}
+
+.joorney-unfocus-cell img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+}
+
+.joorney-unfocus-cell > span {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    font-size: 13px;
+}
+
+.joorney-unfocus-cell .joorney-icon {
+    font-size: 32px;
+}
+
+.joorney-unfocus-image-head {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.joorney-unfocus-image-head small {
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-unfocus-image > .joorney-input {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.joorney-unfocus-image > :is(.joorney-link-btn, [role="status"]) {
+    margin: 8px 0 0;
+    font-size: 13px;
+}
+
+.joorney-unfocus-hosts {
+    border-bottom: 1px solid var(--joorney-border);
+}
+
+.joorney-unfocus-host {
+    border-top: 1px solid var(--joorney-border);
+}
+
+.joorney-unfocus-hostrow {
+    display: flex;
+    gap: 0 12px;
+    align-items: center;
+    min-height: 48px;
+}
+
+.joorney-unfocus-hostrow > .joorney-disclosure {
+    flex: 1;
+    gap: 12px;
+    min-height: 40px;
+    font-weight: 500;
+}
+
+.joorney-unfocus-hostrow > .joorney-disclosure > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.joorney-unfocus-hostrow > small {
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+/* Kept, but not in use with the current "Share between hosts" */
+.joorney-unfocus-host.is-ignored .joorney-disclosure {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-unfocus-apps {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.joorney-unfocus-apps li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 4px 44px 4px 28px;
+    border-top: 1px solid var(--joorney-border);
+}
+
+.joorney-unfocus-apps li > span:first-child {
+    min-width: 0;
+}
+
+.joorney-unfocus-apps code {
+    margin-left: 8px;
+    color: var(--joorney-text-muted);
+}
+
+/* Unfocused, Normal, Superfocused */
+.joorney-unfocus-modes {
+    display: inline-flex;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: var(--joorney-radius-control);
+}
+
+.joorney-unfocus-modes button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    font-size: 16px;
+    color: var(--joorney-text-soft);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--joorney-border);
+}
+
+.joorney-unfocus-modes button:first-child {
+    border-left: 0;
+}
+
+.joorney-unfocus-modes button:hover {
+    background: var(--joorney-hover);
+}
+
+.joorney-unfocus-modes button[aria-checked="true"] {
+    color: #fff;
+    background: var(--joorney-navy);
+}
+
+/* The box cuts what is outside */
+.joorney-fpage-set .joorney-unfocus-modes button:focus-visible {
+    outline-offset: -3px;
+}
+
+.joorney-unfocus-modes button[aria-checked="true"]:focus-visible {
+    box-shadow: inset 0 0 0 4px #fff;
+}
+
+@media (max-width: 640px) {
+    .joorney-unfocus-hostrow {
+        flex-wrap: wrap;
+    }
+
+    .joorney-unfocus-hostrow > .joorney-disclosure {
+        flex-basis: 100%;
+    }
+
+    .joorney-unfocus-hostrow > small {
+        flex: 1;
+    }
+
+    .joorney-unfocus-apps li {
+        padding-right: 0;
+    }
+}
+/*#endregion */
+
+/*#region Context Odoo Menus */
+.joorney-cm-main {
+    max-width: 760px;
+}
+
+.joorney-cm-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.joorney-cm-add .joorney-input {
+    box-sizing: border-box;
+    flex: 1 1 240px;
+}
+
+.joorney-cm-main > .joorney-help {
+    margin-top: 8px;
+}
+
+.joorney-cm-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.joorney-cm-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.joorney-cm-head .joorney-search {
+    width: 240px;
+}
+
+.joorney-cm-headacts:has(.joorney-ask) {
+    flex-basis: 100%;
+}
+
+.joorney-cm-band {
+    margin: 20px 0 4px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.joorney-cm-band span {
+    margin-left: 4px;
+    font-weight: 400;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-cm-band small {
+    margin-left: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-cm-main ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+/* An app of the submenu, or the menus switched off */
+.joorney-cm-group {
+    width: 100%;
+    min-height: 44px;
+    border-top: 1px solid var(--joorney-border);
+    border-radius: 0;
+}
+
+.joorney-cm-group.is-off {
+    margin-top: 20px;
+}
+
+.joorney-cm-group b {
+    font-weight: 500;
+}
+
+.joorney-cm-group small {
+    min-width: 0;
+    font-size: 13px;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-cm-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid var(--joorney-border);
+}
+
+/* Under the name of its group */
+.joorney-cm-row:is(.is-in, .is-off) {
+    padding-left: 24px;
+}
+
+.joorney-cm-row.is-dragging {
+    opacity: 0.45;
+}
+
+/* Where the dragged menu would go */
+.joorney-cm-row.is-over {
+    box-shadow: inset 0 2px 0 var(--joorney-orange);
+}
+
+:is(.joorney-cm-band, .joorney-cm-group).is-over {
+    background: var(--joorney-hover);
+    box-shadow: inset 3px 0 0 var(--joorney-orange);
+}
+
+.joorney-cm-grip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+    color: var(--joorney-text-muted);
+    cursor: grab;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+}
+
+.joorney-cm-grip:hover {
+    color: var(--joorney-text);
+    background: var(--joorney-hover);
+}
+
+.joorney-cm-path {
+    flex: 1;
+    min-width: 0;
+    color: var(--joorney-text-soft);
+    overflow-wrap: anywhere;
+}
+
+.joorney-cm-path b {
+    font-weight: 500;
+    color: var(--joorney-text);
+}
+
+.joorney-cm-path .joorney-icon {
+    margin: 0 4px;
+    font-size: 14px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-cm-row.is-off :is(.joorney-cm-path, .joorney-cm-path b) {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-cm-row [aria-pressed="true"] {
+    color: var(--joorney-text);
+}
+
+.joorney-cm-row > .joorney-switch {
+    margin: 0 4px;
+}
+
+.joorney-cm-row.is-edit {
+    flex-wrap: wrap;
+    padding-block: 6px;
+}
+
+.joorney-cm-row.is-edit > .joorney-input {
+    box-sizing: border-box;
+    flex: 1 1 240px;
+}
+
+.joorney-cm-row.is-edit > .joorney-error {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+
+.joorney-cm-rel {
+    position: relative;
+    flex: none;
+}
+
+.joorney-cm-pop {
+    position: absolute;
+    top: 36px;
+    right: 0;
+    z-index: 5;
+    min-width: 200px;
+    padding: 4px 0;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: var(--joorney-radius-control);
+    box-shadow: var(--joorney-shadow-pop);
+}
+
+.joorney-cm-pop button {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 12px;
+    font: inherit;
+    color: var(--joorney-text);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.joorney-cm-pop button:is(:hover, :focus-visible) {
+    background: var(--joorney-hover);
+}
+
+.joorney-cm-pop .joorney-icon {
+    font-size: 18px;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-cm-pop .is-danger,
+.joorney-cm-pop .is-danger .joorney-icon {
+    color: var(--joorney-error-text);
+}
+
+.joorney-cm-view {
+    margin-top: 40px;
+}
+
+.joorney-cm-view .joorney-panel-title {
+    margin: 0;
+}
+
+/* The menus of the browser on its page, one over the other: a picture of the result, not one more list */
+.joorney-cm-cascade {
+    box-sizing: border-box;
+    max-width: 400px;
+    padding: 12px;
+    margin-top: 12px;
+    overflow: hidden;
+    font-size: 13px;
+    background: #dfe3ea;
+    border-radius: 6px;
+}
+
+.joorney-cm-cascade > div {
+    position: relative;
+    padding: 4px 0;
+    background: var(--joorney-surface);
+    border: 1px solid var(--joorney-border-strong);
+    border-radius: 6px;
+    box-shadow: var(--joorney-shadow-pop);
+}
+
+.joorney-cm-cascade > div:nth-child(1) {
+    width: 60%;
+}
+
+.joorney-cm-cascade > div:nth-child(2) {
+    margin: -6px 8px 0;
+}
+
+.joorney-cm-cascade > div:nth-child(3) {
+    margin: -6px 0 0 16px;
+}
+
+.joorney-cm-cascade > div > i {
+    display: block;
+    width: 72px;
+    height: 6px;
+    margin: 11px 12px;
+    background: var(--joorney-hover);
+    border-radius: 3px;
+}
+
+.joorney-cm-cascade hr {
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--joorney-border);
+    opacity: 1;
+}
+
+.joorney-cm-cascade span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    box-sizing: border-box;
+    line-height: 1.35;
+}
+
+.joorney-cm-cascade b {
+    flex: 1;
+    min-width: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.joorney-cm-cascade .is-open {
+    background: var(--joorney-hover);
+}
+
+.joorney-cm-cascade .is-dim {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-cm-cascade img {
+    width: 16px;
+}
+
+@media (min-width: 1080px) {
+    .joorney-cm {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 272px;
+        gap: 40px;
+        align-items: start;
+    }
+
+    .joorney-cm-view {
+        margin: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .joorney-cm-row:is(.is-in, .is-off) {
+        padding-left: 0;
+    }
+}
+/*#endregion */

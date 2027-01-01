@@ -1,63 +1,348 @@
-import { bindFeatureCards, featureCardHTML, stateHelp, stateLabel } from '../../options/src/ui/feature_card.js';
-import { FEATURE_STATE } from '../../options/src/ui/state.js';
+import { bindChoices, setChoice } from '../../options/src/ui/choices.js';
+import { UI_EVENTS } from '../../options/src/ui/events.js';
+import {
+    bindFeatureCards,
+    CATEGORY_ORDER,
+    categoryTabsHTML,
+    featureCardHTML,
+    featureFacts,
+    hostStatus,
+    modeButtonHTML,
+    switchHTML,
+} from '../../options/src/ui/feature_card.js';
+import { openModeMenu } from '../../options/src/ui/mode_menu.js';
+import {
+    FEATURE_STATE,
+    getFeatureState,
+    getListingHosts,
+    isActiveOnHost,
+    readStateSettings,
+    setHostFeature,
+    setHostFeatures,
+} from '../../options/src/ui/state.js';
 import { escapeHTML } from '../../src/html_generator.js';
-import { categoryName, featureDescription, featureName, t } from '../../src/utils/i18n.js';
+import { StorageSync } from '../../src/utils/browser.js';
+import { categoryName, featureDescription, featureDetails, featureName, t } from '../../src/utils/i18n.js';
 import { iconHTML } from '../../src/utils/icons.js';
 import { isOnByDefault } from './features.js';
 
 /**
- * Options section: three views of the options page, drawn with its own styles. Nothing is stored: what the visitor
- * moves or switches stays in 'view' until the page is left.
+ * Options section: three views of the options page, drawn with its own styles and run by its own state code, on the
+ * in-memory storage of the site: nothing is kept once the page is left.
  */
 
 const PICKS = [
+    { id: 'list', icon: 'checklist', labelKey: 'site_options_list', helpKey: 'site_options_listHelp' },
     { id: 'hosts', icon: 'home', labelKey: 'site_options_hosts', helpKey: 'site_options_hostsHelp' },
-    { id: 'board', icon: 'view_kanban', labelKey: 'site_options_board', helpKey: 'site_options_boardHelp' },
     { id: 'page', icon: 'tune', labelKey: 'site_options_page', helpKey: 'site_options_pageHelp' },
 ];
-const STATES = [FEATURE_STATE.EVERYWHERE, FEATURE_STATE.LISTED, FEATURE_STATE.DEACTIVATED];
 const ALL = 'all';
 
-const HOSTS = [
-    { name: 'mycompany.odoo.com', extra: ['assignMeTask', 'unfocusApp', 'pinMessage'] },
-    { name: 'mycompany-staging.odoo.com', extra: ['awesomeStyle'], without: ['starringPriorityEffect'] },
-    { name: 'crm.example.com', extra: ['assignMeTask', 'unfocusApp'], without: ['showMyBadge', 'contextOdooMenus'] },
+const HOSTS = ['https://mycompany.odoo.com', 'https://mycompany-staging.odoo.com', 'https://crm.example.com'];
+// A host lists its exceptions to the default of a feature: on for 'Off by default', off for 'On by default'
+const EXCEPTIONS = [
+    ['assignMeTask', 'unfocusApp'],
+    ['assignMeTask', 'starringPriorityEffect', 'ambient'],
+    ['assignMeTask', 'showMyBadge', 'contextOdooMenus'],
 ];
-const LISTED = ['assignMeTask', 'unfocusApp', 'ambient'];
-// The feature of the third view, with its two behaviour switches
+const LISTED = ['assignMeTask', 'unfocusApp', 'ambient', 'followUnfollow'];
 const SHOWN_FEATURE = 'unfocusApp';
 const BEHAVIOURS = [
-    { id: 'reorder', icon: 'swap_vert', labelKey: 'optionsUnfocus_reorder' },
-    { id: 'share', icon: 'share', labelKey: 'optionsUnfocus_share' },
+    {
+        setting: 'unfocusAppReorderEnabled',
+        icon: 'swap_vert',
+        labelKey: 'optionsUnfocus_reorder',
+        helpKey: 'optionsUnfocus_reorderHelp',
+    },
+    {
+        setting: 'unfocusAppShareEnabled',
+        icon: 'share',
+        labelKey: 'optionsUnfocus_share',
+        helpKey: 'optionsUnfocus_shareHelp',
+    },
 ];
 
 const view = {
-    pick: 'board',
-    host: 0,
+    pick: 'list',
+    host: HOSTS[0],
     category: ALL,
-    hosts: [],
-    states: new Map(),
-    shownState: FEATURE_STATE.LISTED,
-    behaviours: new Set(['reorder']),
-    dragged: undefined,
+    search: '',
+    tab: 'settings',
+    behaviours: new Set(['unfocusAppReorderEnabled']),
 };
+let features = [];
+let settings;
+let seeded;
 
-function prepare(features) {
-    if (view.hosts.length) return;
-    view.hosts = HOSTS.map(({ extra = [], without = [] }) => {
-        const defaults = features.filter((feature) => isOnByDefault(feature) && !without.includes(feature.id));
-        return new Set([...defaults.map((feature) => feature.id), ...extra]);
-    });
+const plain = (text) =>
+    text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '');
+const shortHost = (host) => host.replace(/^https:\/\//, '');
+const getRoot = () => document.getElementById('site-options');
+
+function seed() {
+    const values = {
+        originsFilterOrigins: Object.fromEntries(
+            HOSTS.map((host, index) => [host, Object.fromEntries(EXCEPTIONS[index].map((id) => [id, true]))])
+        ),
+    };
     for (const feature of features) {
-        const otherwise = LISTED.includes(feature.id) ? FEATURE_STATE.LISTED : FEATURE_STATE.DEACTIVATED;
-        view.states.set(feature.id, isOnByDefault(feature) ? FEATURE_STATE.EVERYWHERE : otherwise);
+        const listed = LISTED.includes(feature.id);
+        values[`${feature.id}Enabled`] = listed || isOnByDefault(feature);
+        values[`${feature.id}WhitelistMode`] = listed;
     }
+    return StorageSync.set(values);
 }
 
-export function renderOptions(allFeatures) {
-    const features = allFeatures.filter((feature) => !feature.limited);
-    prepare(features);
-    const root = document.getElementById('site-options');
+export async function renderOptions(allFeatures) {
+    features = allFeatures.filter((feature) => !feature.limited);
+    if (!seeded) {
+        seeded = seed();
+        bind(getRoot());
+    }
+    await seeded;
+    settings = await readStateSettings(features);
+    render();
+}
+
+//#region Views
+const categories = () => [...new Set([...CATEGORY_ORDER, ...features.map((feature) => feature.category)])];
+const stateOf = (feature) => getFeatureState(settings, feature);
+const isDeactivated = (feature) => stateOf(feature) === FEATURE_STATE.DEACTIVATED;
+const inCategory = (feature) => view.category === ALL || feature.category === view.category;
+
+function tabsHTML() {
+    const tabs = categories().map((category) => ({ value: category, label: categoryName(category) }));
+    return categoryTabsHTML([{ value: ALL, label: t('optionsHome_categoryAll') }, ...tabs], view.category);
+}
+
+function groupHTML(title, note, rows) {
+    return `
+        <section class="joorney-group" aria-label="${escapeHTML(title)}">
+            <h3 class="joorney-group-title">${escapeHTML(title)}${note ? ` <span>${escapeHTML(note)}</span>` : ''}</h3>
+            ${rows}
+        </section>
+    `;
+}
+
+function listHTML() {
+    const query = plain(view.search.trim());
+    const found = features.filter(
+        (feature) =>
+            inCategory(feature) && plain(`${featureName(feature)} ${featureDescription(feature)}`).includes(query)
+    );
+    if (!found.length) return `<p class="joorney-empty">${escapeHTML(t('optionsFeatures_none'))}</p>`;
+    return categories()
+        .map((category) => {
+            const rows = found
+                .filter((feature) => feature.category === category)
+                .map((feature) =>
+                    featureCardHTML(feature, {
+                        action: modeButtonHTML(feature, stateOf(feature)),
+                        muted: isDeactivated(feature),
+                        href: '',
+                        info: false,
+                    })
+                );
+            return rows.length ? groupHTML(categoryName(category), '', rows.join('')) : '';
+        })
+        .join('');
+}
+
+function hostRowHTML(feature) {
+    const deactivated = isDeactivated(feature);
+    const on = isActiveOnHost(settings, feature, view.host);
+    const status = hostStatus(settings, feature, view.host);
+    let note = '';
+    if (!deactivated && getListingHosts(settings, view.host, feature.id).length) {
+        note = on ? t('optionsHome_noteOnHere') : t('optionsHome_noteOffHere');
+    }
+    return featureCardHTML(feature, {
+        switchOn: deactivated ? undefined : on,
+        switchLabel: `${featureName(feature)}: ${status}`,
+        switchTitle: status,
+        action: deactivated
+            ? `<button type="button" class="joorney-link-btn" data-action="activate" aria-haspopup="menu" aria-expanded="false">${escapeHTML(t('optionsHome_activate'))}</button>`
+            : '',
+        note,
+        muted: deactivated,
+        href: '',
+        info: false,
+    });
+}
+
+function countText(list, host) {
+    const on = list.filter((feature) => isActiveOnHost(settings, feature, host));
+    return t('optionsHome_sectionCount', `${on.length}`, `${list.length}`);
+}
+
+function homeHTML() {
+    const hosts = HOSTS.map((host) => {
+        const selected = host === view.host;
+        const active = features.filter((feature) => isActiveOnHost(settings, feature, host)).length;
+        return `
+            <li class="joorney-home-host${selected ? ' is-selected' : ''}">
+                <button type="button" class="joorney-home-hostbtn" data-action="host" data-host="${host}" data-focus="host:${host}" aria-pressed="${selected}">
+                    <span class="joorney-home-hostname">${escapeHTML(shortHost(host))}</span>
+                    <span class="joorney-home-hostcount">${escapeHTML(t('optionsHome_hostsActive', `${active}`))}</span>
+                </button>
+            </li>
+        `;
+    });
+    const groups = categories().map((category) => {
+        const list = features.filter(
+            (feature) => feature.category === category && inCategory(feature) && !isDeactivated(feature)
+        );
+        if (!list.length) return '';
+        return groupHTML(categoryName(category), countText(list, view.host), list.map(hostRowHTML).join(''));
+    });
+    const off = features.filter((feature) => inCategory(feature) && isDeactivated(feature));
+    const offGroup = off.length
+        ? groupHTML(t('optionsHome_deactivatedTitle'), t('optionsHome_deactivatedNote'), off.map(hostRowHTML).join(''))
+        : '';
+    const alive = features.filter((feature) => !isDeactivated(feature));
+    return `
+        <div class="joorney-home-layout">
+            <aside class="joorney-home-side">
+                <div class="joorney-home-sidehead"><h3 class="joorney-panel-title">${escapeHTML(t('optionsHome_title'))}</h3></div>
+                <ul class="joorney-home-hostlist">${hosts.join('')}</ul>
+            </aside>
+            <div class="joorney-home-main">
+                <div class="joorney-home-head">
+                    <div class="joorney-home-heading">
+                        <h3 class="joorney-home-title">${escapeHTML(shortHost(view.host))}</h3>
+                        <p class="joorney-home-sub">${escapeHTML(countText(alive, view.host))}</p>
+                    </div>
+                    <div class="joorney-home-headbtns">
+                        <button type="button" class="joorney-btn is-secondary is-small" data-action="all" data-on="true" data-focus="all:on">${escapeHTML(t('optionsHome_allOn'))}</button>
+                        <button type="button" class="joorney-btn is-secondary is-small" data-action="all" data-on="false" data-focus="all:off">${escapeHTML(t('optionsHome_allOff'))}</button>
+                    </div>
+                </div>
+                ${tabsHTML()}
+                ${groups.join('')}${offGroup}
+            </div>
+        </div>
+    `;
+}
+
+function settingsTabHTML() {
+    return BEHAVIOURS.map(({ setting, icon, labelKey, helpKey }) => {
+        const label = t(labelKey);
+        return `
+            <div class="joorney-opt">
+                ${iconHTML(icon)}
+                <div>
+                    <span class="joorney-opt-label">${escapeHTML(label)}</span>
+                    <p class="joorney-opt-help">${escapeHTML(t(helpKey))}</p>
+                </div>
+                ${switchHTML({ on: view.behaviours.has(setting), label, attributes: `data-action="behaviour" data-setting="${setting}" data-focus="behaviour:${setting}"` })}
+            </div>
+        `;
+    }).join('');
+}
+
+function hostsTabHTML(feature) {
+    const rows = HOSTS.map((host) => {
+        const on = isActiveOnHost(settings, feature, host);
+        const status = hostStatus(settings, feature, host);
+        const exception = getListingHosts(settings, host, feature.id).length > 0;
+        const note = on ? t('optionsFeature_onHere') : t('optionsFeature_offHere');
+        return `
+            <li class="joorney-line">
+                <span class="joorney-line-text">${escapeHTML(shortHost(host))}${exception ? `<small>${escapeHTML(note)}</small>` : ''}</span>
+                ${switchHTML({
+                    on,
+                    label: `${featureName(feature)}, ${shortHost(host)}: ${status}`,
+                    title: status,
+                    disabled: isDeactivated(feature),
+                    attributes: `data-action="hostswitch" data-host="${host}" data-focus="hostswitch:${host}"`,
+                })}
+            </li>
+        `;
+    });
+    return `
+        <section class="joorney-panel is-first">
+            <h4 class="joorney-panel-title">${escapeHTML(t('optionsFeature_about'))}</h4>
+            <p class="joorney-fpage-about">${escapeHTML(featureDetails(feature) || featureDescription(feature))}</p>
+            <p class="joorney-facts">${escapeHTML(featureFacts(feature))}</p>
+        </section>
+        <section class="joorney-panel">
+            <h4 class="joorney-panel-title">${escapeHTML(t('optionsFeature_whereTitle'))}</h4>
+            <ul class="joorney-fpage-list">${rows.join('')}</ul>
+        </section>
+    `;
+}
+
+function pageHTML() {
+    const feature = features.find(({ id }) => id === SHOWN_FEATURE);
+    const name = featureName(feature);
+    const tab = (value, label) =>
+        `<button type="button" role="tab" data-value="${value}" data-focus="tab:${value}">${escapeHTML(label)}</button>`;
+    return `
+        <div class="joorney-fpage-head">
+            ${iconHTML(feature.icon, { filled: true })}
+            <div>
+                <h3 class="joorney-panel-title">${escapeHTML(name)}</h3>
+                <p>${escapeHTML(featureDescription(feature))}</p>
+            </div>
+            ${modeButtonHTML(feature, stateOf(feature))}
+        </div>
+        <div class="joorney-tabs is-line" role="tablist" aria-label="${escapeHTML(name)}">
+            ${tab('settings', t('optionsFeature_settings'))}${tab('hosts', t('optionsFeature_aboutHosts'))}
+        </div>
+        <div class="joorney-fpage-hosts" role="tabpanel">${view.tab === 'hosts' ? hostsTabHTML(feature) : settingsTabHTML()}</div>
+    `;
+}
+
+function bodyHTML() {
+    if (view.pick === 'hosts') return homeHTML();
+    if (view.pick === 'page') return pageHTML();
+    const label = escapeHTML(t('optionsFeatures_search'));
+    return `
+        <div class="joorney-features-tools">
+            <label class="joorney-search">
+                ${iconHTML('search')}
+                <input class="joorney-input" type="search" autocomplete="off" data-focus="search" value="${escapeHTML(view.search)}" placeholder="${label}" aria-label="${label}">
+            </label>
+            ${tabsHTML()}
+        </div>
+        <div data-role="list" aria-live="polite">${listHTML()}</div>
+    `;
+}
+//#endregion
+
+function pickHTML({ id, icon, labelKey, helpKey }) {
+    return `
+        <li>
+            <button type="button" data-action="pick" data-pick="${id}" data-focus="pick:${id}" aria-pressed="${view.pick === id}">
+                ${iconHTML(icon, { filled: true })}
+                <span><strong>${escapeHTML(t(labelKey))}</strong><span>${escapeHTML(t(helpKey))}</span></span>
+            </button>
+        </li>
+    `;
+}
+
+function navHTML(pick, label, active) {
+    return `<li class="joorney-nav-item"><button type="button" class="joorney-nav-link${active ? ' active' : ''}" data-action="pick" data-pick="${pick}" data-focus="nav:${pick}">${escapeHTML(label)}</button></li>`;
+}
+
+// The controls of a row or of the category tabs have no name of their own
+function focusKey(element) {
+    if (element.dataset.focus) return element.dataset.focus;
+    if (element.dataset.category) return `category:${element.dataset.category}`;
+    const card = element.closest('[data-feature-id]');
+    return card && `${card.dataset.featureId}|${element.dataset.action}`;
+}
+
+function render() {
+    const root = getRoot();
+    const active = root.contains(document.activeElement) ? document.activeElement : undefined;
+    const focus = active && focusKey(active);
+    const previous = root.querySelector('.site-window-body');
+    const scroll = previous?.dataset.pick === view.pick ? previous.scrollTop : 0;
+
     root.innerHTML = `
         <ul class="site-picks">${PICKS.map(pickHTML).join('')}</ul>
         <div class="site-window">
@@ -66,212 +351,89 @@ export function renderOptions(allFeatures) {
                     <span class="joorney-nav-logo"><img src="./images/icon_128.svg" alt=""></span><span>Joorney</span>
                 </span>
                 <ul class="joorney-nav-links">
-                    ${tabHTML('hosts', t('site_options_home'), view.pick === 'hosts')}
-                    ${tabHTML('board', t('site_nav_features'), view.pick !== 'hosts')}
+                    ${navHTML('hosts', t('options_menu_home'), view.pick === 'hosts')}
+                    ${navHTML('list', t('options_menu_features'), view.pick !== 'hosts')}
                 </ul>
             </div>
-            <div class="site-window-body">${VIEWS[view.pick](features)}</div>
+            <div class="site-window-body" data-pick="${view.pick}">${bodyHTML()}</div>
         </div>
     `;
+    root.querySelector('.site-window-body').scrollTop = scroll;
 
-    const refresh = () => {
-        const focus = document.activeElement?.closest('[data-focus]')?.dataset.focus;
-        const scroll = root.querySelector('.site-window-body').scrollTop;
-        const pick = view.pick;
-        renderOptions(allFeatures);
-        if (pick === view.pick) root.querySelector('.site-window-body').scrollTop = scroll;
-        if (focus) root.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
-    };
-    root.onclick = (event) => {
-        const button = event.target.closest('[data-set]');
-        if (!button) return;
-        const { set, value } = button.dataset;
-        if (set === 'behaviour') toggle(view.behaviours, value);
-        else view[set] = set === 'host' ? Number(value) : value;
-        refresh();
-    };
-    bindFeatureCards(root.querySelector('.site-window-body'), {
-        expandable: false,
-        onSwitch: (id) => {
-            toggle(view.hosts[view.host], id);
-            root.querySelector('[data-role="host-count"]').textContent = hostCount(features, view.host);
-            root.querySelector('.is-selected .joorney-home-hostcount').textContent = activeCount(view.host);
-        },
-    });
-    bindDragAndDrop(root, refresh);
-}
-
-function toggle(set, value) {
-    if (!set.delete(value)) set.add(value);
-}
-
-function pickHTML({ id, icon, labelKey, helpKey }) {
-    return `
-        <li>
-            <button type="button" data-set="pick" data-value="${id}" data-focus="pick:${id}" aria-pressed="${view.pick === id}">
-                <span class="joorney-icon-box">${iconHTML(icon, { filled: true })}</span>
-                <span><strong>${escapeHTML(t(labelKey))}</strong><span>${escapeHTML(t(helpKey))}</span></span>
-            </button>
-        </li>
-    `;
-}
-
-function tabHTML(pick, label, active) {
-    return `<li class="joorney-nav-item"><button type="button" class="joorney-nav-link${active ? ' active' : ''}" data-set="pick" data-value="${pick}" data-focus="tab:${pick}">${escapeHTML(label)}</button></li>`;
-}
-
-function activeCount(host) {
-    return t('optionsHome_hostsActive', `${view.hosts[host].size}`);
-}
-
-function hostCount(features, host) {
-    return t('optionsHome_sectionCount', `${view.hosts[host].size}`, `${features.length}`);
-}
-
-const VIEWS = {
-    hosts: (features) => {
-        const hosts = HOSTS.map(
-            ({ name }, index) => `
-                <li class="joorney-home-host${index === view.host ? ' is-selected' : ''}">
-                    <button type="button" class="joorney-home-hostbtn" data-set="host" data-value="${index}" data-focus="host:${index}" aria-pressed="${index === view.host}">
-                        <span class="joorney-home-hostline"><span class="joorney-home-hostname">${name}</span></span>
-                        <span class="joorney-home-hostcount">${escapeHTML(activeCount(index))}</span>
-                    </button>
-                </li>
-            `
-        );
-        const categories = [ALL, ...new Set(features.map((feature) => feature.category))];
-        const pills = categories.map((category) => {
-            const label = category === ALL ? t('site_all') : categoryName(category);
-            return `<button type="button" class="joorney-pill" data-set="category" data-value="${category}" data-focus="category:${category}" aria-pressed="${category === view.category}">${escapeHTML(label)}</button>`;
+    const tablist = root.querySelector('[role="tablist"]');
+    if (tablist) {
+        setChoice(tablist, view.tab);
+        bindChoices(tablist, (tab) => {
+            view.tab = tab;
+            render();
         });
-        const cards = features
-            .filter((feature) => view.category === ALL || feature.category === view.category)
-            .map((feature) =>
-                featureCardHTML(feature, {
-                    switchOn: view.hosts[view.host].has(feature.id),
-                    href: '',
-                    category: false,
-                    details: false,
-                    info: false,
-                })
-            );
-        return `
-            <div class="joorney-home-layout">
-                <aside class="joorney-panel joorney-home-side">
-                    <h3 class="joorney-home-panelhead">${escapeHTML(t('site_options_hostList'))}</h3>
-                    <ul class="joorney-home-hostlist">${hosts.join('')}</ul>
-                </aside>
-                <div class="joorney-home-main">
-                    <h3 class="joorney-home-title">${HOSTS[view.host].name}</h3>
-                    <p class="joorney-home-sub" data-role="host-count">${escapeHTML(hostCount(features, view.host))}</p>
-                    <div class="joorney-pills">${pills.join('')}</div>
-                    <div class="site-window-cards">${cards.join('')}</div>
-                </div>
-            </div>
-        `;
-    },
+    }
 
-    board: (features) => {
-        const zones = STATES.map((state) => {
-            const list = features.filter((feature) => view.states.get(feature.id) === state);
-            const cards = list.map((feature) =>
-                featureCardHTML(feature, {
-                    href: '',
-                    grip: true,
-                    muted: state === FEATURE_STATE.DEACTIVATED,
-                    details: false,
-                    info: false,
-                })
-            );
-            const empty = `<p class="joorney-fb-empty">${escapeHTML(t('optionsFeatures_empty'))}</p>`;
-            return `
-                <section class="joorney-fb-zone is-${state}" data-zone="${state}" aria-label="${escapeHTML(stateLabel(state))}">
-                    <div class="joorney-fb-zonehead">
-                        <div class="joorney-fb-zonetop">
-                            <h3 class="joorney-fb-zonetitle">${escapeHTML(stateLabel(state))}</h3>
-                            <span class="joorney-fb-zonecount">${list.length}</span>
-                        </div>
-                        <p class="joorney-fb-zonehelp">${escapeHTML(stateHelp(state))}</p>
-                    </div>
-                    <div class="joorney-fb-drop">${cards.join('') || empty}</div>
-                </section>
-            `;
-        });
-        return `<div class="joorney-fb-zones">${zones.join('')}</div>`;
-    },
+    if (!focus) return;
+    const controls = [...root.querySelectorAll('button, input')];
+    // Activated: the button is gone, the switch of its row takes the focus
+    const target =
+        controls.find((element) => focusKey(element) === focus) ??
+        controls.find((element) => focusKey(element) === focus.replace('|activate', '|switch'));
+    target?.focus({ preventScroll: true });
+}
 
-    page: (features) => {
+const ACTIONS = {
+    pick: ({ dataset }) => {
+        view.pick = dataset.pick;
+        render();
+    },
+    host: ({ dataset }) => {
+        view.host = dataset.host;
+        render();
+    },
+    category: ({ dataset }) => {
+        view.category = dataset.category;
+        render();
+    },
+    all: ({ dataset }) => {
+        const shown = features.filter((feature) => inCategory(feature) && !isDeactivated(feature));
+        setHostFeatures(view.host, shown, dataset.on === 'true');
+    },
+    behaviour: ({ dataset }) => {
+        if (!view.behaviours.delete(dataset.setting)) view.behaviours.add(dataset.setting);
+        render();
+    },
+    hostswitch: (button) => {
         const feature = features.find(({ id }) => id === SHOWN_FEATURE);
-        const states = STATES.map(
-            (state) => `
-                <button type="button" class="joorney-feature-opt${state === view.shownState ? ' is-selected' : ''}" data-set="shownState" data-value="${state}" data-focus="state:${state}" aria-pressed="${state === view.shownState}">
-                    <b>${escapeHTML(stateLabel(state))}</b><span>${escapeHTML(stateHelp(state))}</span>
-                </button>
-            `
-        );
-        const behaviours = BEHAVIOURS.map(({ id, icon, labelKey }) => {
-            const label = escapeHTML(t(labelKey));
-            return `
-                <div class="joorney-behaviour-row">
-                    <span class="joorney-icon-box joorney-behaviour-icon">${iconHTML(icon)}</span>
-                    <div class="joorney-behaviour-text"><span class="joorney-behaviour-label">${label}</span></div>
-                    <button type="button" role="switch" class="joorney-switch" data-set="behaviour" data-value="${id}" data-focus="behaviour:${id}" aria-checked="${view.behaviours.has(id)}" aria-label="${label}"></button>
-                </div>
-            `;
-        });
-        return `
-            <div class="joorney-feature">
-                <div class="joorney-feature-top">
-                    <span class="joorney-feature-icon">${iconHTML(feature.icon, { filled: true })}</span>
-                    <div class="joorney-feature-title">
-                        <h3 class="joorney-page-title">${escapeHTML(featureName(feature))}</h3>
-                        <p class="joorney-help">${escapeHTML(featureDescription(feature))}</p>
-                    </div>
-                </div>
-                <section class="joorney-panel">
-                    <h4 class="joorney-feature-subtitle">${escapeHTML(t('optionsFeature_whereTitle'))}</h4>
-                    <div class="joorney-feature-opts">${states.join('')}</div>
-                </section>
-                <section class="joorney-panel">
-                    <h4 class="joorney-feature-subtitle">${escapeHTML(t('optionsFeature_behaviourTitle'))}</h4>
-                    <div class="joorney-behaviour">${behaviours.join('')}</div>
-                </section>
-            </div>
-        `;
+        setHostFeature(button.dataset.host, feature, button.getAttribute('aria-checked') !== 'true');
     },
+    mode: (button) => openMenu(button),
+    activate: (button) => openMenu(button, true),
 };
 
-function bindDragAndDrop(root, refresh) {
-    const drops = [...root.querySelectorAll('.joorney-fb-drop')];
-    const mark = (target) => {
-        for (const drop of drops) drop.classList.toggle('is-over', drop === target);
-    };
-    root.ondragstart = (event) => {
-        const card = event.target.closest?.('[data-feature-id]');
-        if (!card) return;
-        view.dragged = card.dataset.featureId;
-        event.dataTransfer.effectAllowed = 'move';
-        // Firefox starts no drag without data
-        event.dataTransfer.setData('text/plain', view.dragged);
-        card.classList.add('is-dragging');
-    };
-    root.ondragover = (event) => {
-        const zone = event.target.closest('[data-zone]');
-        mark(view.dragged && zone?.querySelector('.joorney-fb-drop'));
-        if (view.dragged && zone) event.preventDefault();
-    };
-    root.ondrop = (event) => {
-        const zone = event.target.closest('[data-zone]');
-        if (!view.dragged || !zone) return;
-        event.preventDefault();
-        view.states.set(view.dragged, zone.dataset.zone);
-        view.dragged = undefined;
-        refresh();
-    };
-    root.ondragend = (event) => {
-        view.dragged = undefined;
-        mark(undefined);
-        event.target.closest?.('.is-dragging')?.classList.remove('is-dragging');
-    };
+function openMenu(trigger, activating = false) {
+    const id = trigger.closest('[data-feature-id]')?.dataset.featureId ?? SHOWN_FEATURE;
+    openModeMenu({ trigger, feature: features.find((feature) => feature.id === id), settings, activating });
+}
+
+function bind(root) {
+    root.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const action = button.dataset.category ? 'category' : button.dataset.action;
+        ACTIONS[action]?.(button);
+    });
+    root.addEventListener('input', (event) => {
+        if (event.target.type !== 'search') return;
+        view.search = event.target.value;
+        root.querySelector('[data-role="list"]').innerHTML = listHTML();
+    });
+    bindFeatureCards(root, {
+        onSwitch: (id, on) =>
+            setHostFeature(
+                view.host,
+                features.find((feature) => feature.id === id),
+                on
+            ),
+    });
+    document.addEventListener(UI_EVENTS.STATE_CHANGE, async () => {
+        settings = await readStateSettings(features);
+        render();
+    });
 }

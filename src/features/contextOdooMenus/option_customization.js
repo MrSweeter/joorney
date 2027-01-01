@@ -16,7 +16,6 @@ const HEAD_ACTIONS_ID = 'joorney_contextOdooMenus_head_actions';
 const LIST_ID = 'joorney_contextOdooMenus_list';
 const EMPTY_ID = 'joorney_contextOdooMenus_empty';
 const PREVIEW_ID = 'joorney_contextOdooMenus_preview';
-const PREVIEW_COUNTS_ID = 'joorney_contextOdooMenus_preview_counts';
 const EDIT_PATH_ID = 'joorney_contextOdooMenus_edit_path';
 const SPACE_ID = 'joorney_contextOdooMenus_space';
 // The whole list is one sync item (SYNC_ITEM_BYTES): the space note shows past SPACE_WARN
@@ -25,9 +24,6 @@ const SPACE_WARN = 0.75;
 const ALL = '*';
 // Up to this many menus in the submenu, its app groups start open
 const OPEN_APPS_MAX = 10;
-// Top of the "Joorney" item in the browser menu of the preview (skeleton rows above it), and the height of a row
-const PREVIEW_JOORNEY_TOP = 106;
-const PREVIEW_ROW = 28;
 
 function pathSegments(path) {
     // An entry without path (a hand-edited import) must not break the whole block
@@ -391,8 +387,7 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
             : t('optionsContextMenus_space', String(Math.min(100, Math.round(usage * 100))));
         document.getElementById(FILTER_NOTE_ID).hidden = !this.filterText();
         document.getElementById(LIST_ID).innerHTML = menus.length ? this.listHTML(menus, editValue) : '';
-        document.getElementById(PREVIEW_COUNTS_ID).innerHTML = this.previewCountsHTML(this.previewGroups(menus));
-        document.getElementById(PREVIEW_ID).innerHTML = this.previewHTML(menus);
+        this.renderPreview(menus);
 
         if (!focus) return;
         const block = box.closest('[data-feature-customization]');
@@ -411,15 +406,21 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
 
     headActionsHTML() {
         if (this.pendingId !== ALL) {
-            return `<button type="button" class="joorney-btn is-secondary is-small" data-action="delete-all">
-                ${iconHTML('delete')}<span>${escapeHTML(t('optionsContextMenus_deleteAll'))}</span>
-            </button>`;
+            return `<button type="button" class="joorney-link-btn" data-action="delete-all">${escapeHTML(t('optionsContextMenus_deleteAll'))}</button>`;
         }
-        const question = t('optionsContextMenus_confirmDeleteAll');
-        return `<div class="joorney-ask joorney-cm-ask" role="group" aria-label="${escapeHTML(question)}">
+        return this.askHTML(
+            t('optionsContextMenus_confirmDeleteAll'),
+            t('optionsContextMenus_deleteAll'),
+            'data-action="confirm-delete-all"'
+        );
+    }
+
+    // Asks inline (Cancel / Delete, no confirm())
+    askHTML(question, confirmLabel, attributes) {
+        return `<div class="joorney-ask" role="group" aria-label="${escapeHTML(question)}">
             <span>${escapeHTML(question)}</span>
             <button type="button" class="joorney-btn is-secondary is-small" data-action="cancel">${escapeHTML(t('optionsContextMenus_cancel'))}</button>
-            <button type="button" class="joorney-btn is-small" data-action="confirm-delete-all">${escapeHTML(t('optionsContextMenus_deleteAll'))}</button>
+            <button type="button" class="joorney-btn is-small" ${attributes}>${escapeHTML(confirmLabel)}</button>
         </div>`;
     }
 
@@ -427,33 +428,34 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
     listHTML(menus, editValue) {
         const query = this.filterText();
         const matches = (m) => !query || m.path.toLowerCase().includes(query);
-        const rows = (list, inApp) => list.map((m) => this.rowHTML(m, inApp, editValue)).join('');
+        const rows = (list, inApp) =>
+            list.length ? `<ul>${list.map((m) => this.rowHTML(m, inApp, editValue)).join('')}</ul>` : '';
 
         const { top, groups, singles, off } = sectionsOf(menus);
         const submenuCount = groups.flatMap(([, list]) => list).length + singles.length;
-        const extensionName = I18n.getMessage('ext_name') || 'Joorney';
         const html = [];
 
         const topShown = top.filter(matches);
         if (!query || topShown.length) {
             html.push(
-                this.bandHTML('top', 'star', t('optionsContextMenus_sectionTop'), top.length, `${extensionName} ›`)
+                this.bandHTML(t('optionsContextMenus_sectionTop'), top.length, t('optionsContextMenus_topPlace')),
+                rows(topShown, false)
             );
-            html.push(rows(topShown, false));
-            if (!top.length)
-                html.push(`<p class="joorney-cm-hintrow">${escapeHTML(t('optionsContextMenus_topEmpty'))}</p>`);
+            if (!top.length) {
+                html.push(`<p class="joorney-help">${escapeHTML(t('optionsContextMenus_topEmpty'))}</p>`);
+            }
         }
 
         const groupsShown = groups.map(([app, list]) => [app, list, list.filter(matches)]);
         const singlesShown = singles.filter(matches);
         if (!query || singlesShown.length || groupsShown.some(([, , shown]) => shown.length)) {
+            // Also a target of the drag: dropped there, a menu leaves the top level
             html.push(
                 this.bandHTML(
-                    'sub',
-                    'subdirectory_arrow_right',
                     t('optionsContextMenus_sectionSub'),
                     submenuCount,
-                    `${extensionName} › ${featureName(configuration)} ›`
+                    t('optionsContextMenus_subPlace'),
+                    'data-drop="sub"'
                 )
             );
             // An app with one menu is no group (a header over a single row, often of the same name, says nothing):
@@ -470,54 +472,48 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         const offShown = off.filter(matches);
         if (off.length && (!query || offShown.length)) {
             const open = query ? true : this.offOpen;
-            html.push(`
-                <button type="button" class="joorney-cm-group joorney-cm-fold${open ? ' is-open' : ''}" data-action="off" aria-expanded="${open}">
-                    ${iconHTML(open ? 'expand_more' : 'chevron_right', { classes: 'joorney-cm-chev' })}
-                    ${iconHTML('toggle_off', { classes: 'joorney-cm-foldicon' })}
-                    <span class="joorney-cm-groupname">${escapeHTML(t('optionsContextMenus_sectionOff'))}</span>
-                    <span class="joorney-chip">${off.length}</span>
-                    <span class="joorney-cm-groupnames">${escapeHTML(t('optionsContextMenus_offHelp'))}</span>
-                </button>
-            `);
+            html.push(
+                this.foldHTML(
+                    t('optionsContextMenus_sectionOff'),
+                    `${off.length}, ${t('optionsContextMenus_offHelp')}`,
+                    open,
+                    'data-action="off"',
+                    'is-off'
+                )
+            );
             if (open) html.push(rows(offShown, false));
         }
 
         if (query && !html.length) {
             html.push(
-                `<p class="joorney-cm-hintrow">${escapeHTML(t('optionsContextMenus_noMatch', this.filter.trim()))}</p>`
+                `<p class="joorney-empty">${escapeHTML(t('optionsContextMenus_noMatch', this.filter.trim()))}</p>`
             );
         }
         return html.join('');
     }
 
-    // "where" is the path to these menus in the right-click menu
-    bandHTML(kind, icon, title, count, where) {
+    // "place" is where these menus are in the right-click menu
+    bandHTML(title, count, place, attributes = '') {
+        return `<h3 class="joorney-cm-band" ${attributes}>${escapeHTML(title)} <span>${count}</span> <small>${escapeHTML(place)}</small></h3>`;
+    }
+
+    foldHTML(name, detail, open, attributes, classes = '') {
         return `
-            <div class="joorney-cm-band is-${kind}"${kind === 'sub' ? ' data-drop="sub"' : ''}>
-                ${iconHTML(icon, { filled: kind === 'top', classes: 'joorney-cm-bandicon' })}
-                <h4 class="joorney-cm-bandtitle">${escapeHTML(title)}</h4>
-                <span class="joorney-chip">${count}</span>
-                <span class="joorney-cm-where">${escapeHTML(where)}</span>
-            </div>
+            <button type="button" class="joorney-disclosure joorney-cm-group ${classes}" aria-expanded="${open}" ${attributes}>
+                ${iconHTML('chevron_right')}<b>${escapeHTML(name)}</b><small>${escapeHTML(detail)}</small>
+            </button>
         `;
     }
 
     appHTML(app, list, open) {
         // Folded: the menu names, except one that only repeats the app name (a lone "Knowledge" in "Knowledge")
-        const names = open
-            ? ''
-            : list
-                  .map((m) => pathSegments(m.path).at(-1))
-                  .filter((name) => name !== app)
-                  .join(', ');
-        return `
-            <button type="button" class="joorney-cm-group" data-action="app" data-app="${escapeHTML(app)}" data-drop="app" aria-expanded="${open}">
-                ${iconHTML(open ? 'expand_more' : 'chevron_right', { classes: 'joorney-cm-chev' })}
-                <span class="joorney-cm-groupname">${escapeHTML(app)}</span>
-                <span class="joorney-chip">${list.length}</span>
-                <span class="joorney-cm-groupnames">${escapeHTML(names)}</span>
-            </button>
-        `;
+        const names = list.map((m) => pathSegments(m.path).at(-1)).filter((name) => name !== app);
+        return this.foldHTML(
+            app,
+            open ? String(list.length) : names.join(', '),
+            open,
+            `data-action="app" data-app="${escapeHTML(app)}" data-drop="app"`
+        );
     }
 
     rowHTML(menu, inApp, editValue) {
@@ -531,15 +527,7 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         const draggable = sectionOf(menu) === 'top' && !this.filterText();
         const menuOpen = menu.id === this.menuId;
         const path = menu.path;
-        const classes = [
-            'joorney-cm-row',
-            draggable ? 'has-grip' : '',
-            inApp ? 'is-in' : '',
-            menu.active ? '' : 'is-off',
-        ]
-            .filter(Boolean)
-            .join(' ');
-        // No placeholder where there is no grip: the row padding keeps the paths aligned
+        const classes = ['joorney-cm-row', inApp ? 'is-in' : '', menu.active ? '' : 'is-off'].filter(Boolean).join(' ');
         const grip = draggable
             ? `<button type="button" class="joorney-cm-grip" data-action="grip" data-id="${escapeHTML(menu.id)}" aria-label="${escapeHTML(t('optionsContextMenus_reorder', path))}" title="${escapeHTML(t('optionsContextMenus_reorderTitle'))}">${iconHTML('drag_indicator')}</button>`
             : '';
@@ -552,70 +540,58 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
             : '';
 
         return `
-            <div class="${classes}" data-id="${escapeHTML(menu.id)}" draggable="${draggable}">
+            <li class="${classes}" data-id="${escapeHTML(menu.id)}" draggable="${draggable}">
                 ${grip}
-                <div class="joorney-cm-text">${this.pathHTML(shown)}</div>
-                <button type="button" class="joorney-icon-btn is-small joorney-cm-star${menu.favorite ? ' is-on' : ''}" data-action="favorite" data-id="${escapeHTML(menu.id)}" aria-pressed="${menu.favorite}" aria-label="${escapeHTML(t('optionsContextMenus_topLevel', path))}" title="${escapeHTML(t('optionsContextMenus_topLevelTitle'))}">
+                ${this.pathHTML(shown)}
+                <button type="button" class="joorney-icon-btn" data-action="favorite" data-id="${escapeHTML(menu.id)}" aria-pressed="${menu.favorite}" aria-label="${escapeHTML(t('optionsContextMenus_topLevel', path))}" title="${escapeHTML(t('optionsContextMenus_topLevelTitle'))}">
                     ${iconHTML('star', { filled: menu.favorite })}
                 </button>
                 <button type="button" class="joorney-switch" role="switch" data-action="toggle" data-id="${escapeHTML(menu.id)}" aria-checked="${menu.active}" aria-label="${escapeHTML(t('optionsContextMenus_on', path))}"></button>
                 <div class="joorney-cm-rel">
-                    <button type="button" class="joorney-icon-btn is-small" data-action="menu" data-id="${escapeHTML(menu.id)}" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="${escapeHTML(t('optionsContextMenus_more', path))}">
+                    <button type="button" class="joorney-icon-btn" data-action="menu" data-id="${escapeHTML(menu.id)}" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="${escapeHTML(t('optionsContextMenus_more', path))}">
                         ${iconHTML('more_vert')}
                     </button>
                     ${popover}
                 </div>
-            </div>
+            </li>
         `;
     }
 
     pathHTML(segments) {
-        return segments
-            .map((segment, index) => {
-                const cls = index === segments.length - 1 ? 'joorney-cm-name' : 'joorney-cm-parent';
-                return `<span class="${cls}">${escapeHTML(segment)}</span>`;
-            })
-            .join(iconHTML('chevron_right', { classes: 'joorney-cm-sep' }));
+        const parts = segments.map((segment, index) =>
+            index === segments.length - 1 ? `<b>${escapeHTML(segment)}</b>` : `<span>${escapeHTML(segment)}</span>`
+        );
+        return `<span class="joorney-cm-path">${parts.join(iconHTML('chevron_right'))}</span>`;
     }
 
-    // Asks inline (Cancel / Delete, no confirm()): the question takes the place of the row and names its menu
+    // The question takes the place of the row and names its menu
     askRowHTML(menu) {
-        const question = t('optionsContextMenus_confirmDelete', menu.path);
-        return `
-            <div class="joorney-cm-row is-confirm">
-                <div class="joorney-ask joorney-cm-ask" role="group" aria-label="${escapeHTML(question)}">
-                    <span>${escapeHTML(question)}</span>
-                    <button type="button" class="joorney-btn is-secondary is-small" data-action="cancel">${escapeHTML(t('optionsContextMenus_cancel'))}</button>
-                    <button type="button" class="joorney-btn is-small" data-action="confirm-delete" data-id="${escapeHTML(menu.id)}">${escapeHTML(t('optionsContextMenus_deleteButton'))}</button>
-                </div>
-            </div>
-        `;
+        const ask = this.askHTML(
+            t('optionsContextMenus_confirmDelete', menu.path),
+            t('optionsContextMenus_deleteButton'),
+            `data-action="confirm-delete" data-id="${escapeHTML(menu.id)}"`
+        );
+        return `<li class="joorney-cm-row">${ask}</li>`;
     }
 
     editRowHTML(menu, inApp, editValue) {
         const value = editValue ?? menu.path;
         const error = this.editError;
         return `
-            <div class="joorney-cm-row is-edit${inApp ? ' is-in' : ''}">
-                <div class="joorney-cm-editfield">
-                    <input type="text" class="joorney-input" id="${EDIT_PATH_ID}" value="${escapeHTML(value)}" autocomplete="off" spellcheck="false" aria-label="${escapeHTML(t('optionsContextMenus_path'))}" aria-invalid="${Boolean(error)}"${error ? ` aria-describedby="${EDIT_PATH_ID}_error"` : ''}>
-                    ${error ? `<p class="joorney-error joorney-cm-error" id="${EDIT_PATH_ID}_error" role="alert">${iconHTML('error')}${escapeHTML(error)}</p>` : ''}
-                </div>
+            <li class="joorney-cm-row is-edit${inApp ? ' is-in' : ''}">
+                <input type="text" class="joorney-input" id="${EDIT_PATH_ID}" value="${escapeHTML(value)}" autocomplete="off" spellcheck="false" aria-label="${escapeHTML(t('optionsContextMenus_path'))}" aria-invalid="${Boolean(error)}"${error ? ` aria-describedby="${EDIT_PATH_ID}_error"` : ''}>
                 <button type="button" class="joorney-btn is-secondary is-small" data-action="cancel">${escapeHTML(t('optionsContextMenus_cancel'))}</button>
-                <button type="button" class="joorney-btn is-small" data-action="save-edit" data-id="${escapeHTML(menu.id)}">${iconHTML('check')}<span>${escapeHTML(t('optionsContextMenus_save'))}</span></button>
-            </div>
+                <button type="button" class="joorney-btn is-small" data-action="save-edit" data-id="${escapeHTML(menu.id)}">${escapeHTML(t('optionsContextMenus_save'))}</button>
+                ${error ? `<p class="joorney-error" id="${EDIT_PATH_ID}_error" role="alert">${iconHTML('error')}${escapeHTML(error)}</p>` : ''}
+            </li>
         `;
     }
 
     emptyHTML() {
         const count = Object.keys(this.defaultSettings[this.menusKey]).length;
         return `
-            <div class="joorney-empty joorney-cm-empty">
-                <p>${escapeHTML(t('optionsContextMenus_empty'))}</p>
-                <button type="button" class="joorney-btn is-secondary is-small" data-action="add-defaults">
-                    ${iconHTML('settings')}<span>${escapeHTML(t('optionsContextMenus_addDefaults', String(count)))}</span>
-                </button>
-            </div>
+            <p>${escapeHTML(t('optionsContextMenus_empty'))}</p>
+            <button type="button" class="joorney-btn is-secondary" data-action="add-defaults">${escapeHTML(t('optionsContextMenus_addDefaults', String(count)))}</button>
         `;
     }
 
@@ -631,39 +607,32 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         };
     }
 
-    // The chips of the preview header, visible while the preview is collapsed
-    previewCountsHTML({ grouped, top, sub }) {
-        const subChip = grouped
-            ? `<span class="joorney-chip">${escapeHTML(t('optionsContextMenus_subCount', String(sub.length)))}</span>`
-            : '';
-        return `<span class="joorney-chip is-version">${escapeHTML(t('optionsContextMenus_topCount', String(top.length)))}</span>${subChip}`;
-    }
-
-    previewHTML(menus) {
+    renderPreview(menus) {
         const { grouped, top, sub } = this.previewGroups(menus);
-        // The star only tells the starred menus apart when the others are in the submenu
-        const item = (menu, starred) =>
-            `<div class="joorney-cm-pi">${escapeHTML(menu.path)}${starred ? iconHTML('star', { filled: true, classes: 'joorney-cm-pstar' }) : ''}</div>`;
-        const bar = '<div class="joorney-cm-pi is-skeleton" aria-hidden="true"><span></span></div>';
-        const separator = '<div class="joorney-cm-psep" aria-hidden="true"></div>';
-        const topRows = top.map((menu) => item(menu, grouped));
-        const parentTop = PREVIEW_JOORNEY_TOP + top.length * PREVIEW_ROW;
+        const preview = document.getElementById(PREVIEW_ID);
+        // One picture for a screen reader: the list has the same paths, with their buttons
+        const paths = [...top, ...sub].map((menu) => menu.path);
+        preview.setAttribute('aria-label', paths.join(', ') || t('optionsContextMenus_previewNone'));
+        const itemHTML = ({ path }) => `<span title="${escapeHTML(path)}"><b>${escapeHTML(path)}</b></span>`;
+        const openHTML = (name, logo = '') =>
+            `<span class="is-open">${logo}<b>${escapeHTML(name)}</b>${iconHTML('chevron_right')}</span>`;
+        const dimHTML = (name) => `<span class="is-dim">${escapeHTML(name)}</span>`;
         // Chrome groups the entries under the built name (dev or prod), t() reads the source messages
         const extensionName = I18n.getMessage('ext_name') || 'Joorney';
 
-        return `
-            <div class="joorney-cm-pmenu">
-                ${bar}${bar}${separator}${bar}${separator}
-                <div class="joorney-cm-pi is-open"><img class="joorney-cm-plogo" src="/images/icon_128.png" alt="">${escapeHTML(extensionName)}${iconHTML('chevron_right', { classes: 'joorney-cm-parrow' })}</div>
+        preview.innerHTML = `
+            <div>
+                <i></i><i></i><hr>
+                ${openHTML(extensionName, '<img src="/images/icon_128.png" alt="">')}
             </div>
-            <div class="joorney-cm-pmenu" style="margin-top: ${PREVIEW_JOORNEY_TOP}px">
-                ${top.length || grouped ? topRows.join('') : `<div class="joorney-cm-pi is-dim">${escapeHTML(t('optionsContextMenus_previewNone'))}</div>`}
-                ${grouped ? `<div class="joorney-cm-pi is-open">${escapeHTML(featureName(configuration))}${iconHTML('chevron_right', { classes: 'joorney-cm-parrow' })}</div>` : ''}
-                ${separator}
-                <div class="joorney-cm-pi is-dim">${escapeHTML(t('contextMenu_clearCache'))}</div>
-                <div class="joorney-cm-pi is-dim">${escapeHTML(t('contextMenu_openOptions'))}</div>
+            <div>
+                ${top.map(itemHTML).join('')}
+                ${grouped ? openHTML(featureName(configuration)) : ''}
+                ${top.length || grouped ? '' : dimHTML(t('optionsContextMenus_previewNone'))}
+                <hr>
+                ${dimHTML(t('contextMenu_clearCache'))}${dimHTML(t('contextMenu_openOptions'))}
             </div>
-            ${grouped ? `<div class="joorney-cm-pmenu" style="margin-top: ${parentTop}px">${sub.map((menu) => item(menu, false)).join('')}</div>` : ''}
+            ${grouped ? `<div>${sub.map(itemHTML).join('')}</div>` : ''}
         `;
     }
 

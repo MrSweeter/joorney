@@ -78,13 +78,13 @@
         "message": "Désactivé sur ce site"
     },
     "popup_disabledHelp": {
-        "message": "Joorney est désactivé sur ce site, aucune fonctionnalité ne tourne ici. Les autres sites ne sont pas concernés."
+        "message": "Aucune fonctionnalité ne tourne ici. Les autres sites ne sont pas concernés."
     },
     "popup_enable": {
         "message": "Réactiver"
     },
     "popup_enableReload": {
-        "message": "Le réactiver recharge la page."
+        "message": "Recharge la page"
     },
     "popup_manageDisabled": {
         "message": "Voir tous les sites désactivés"
@@ -110,14 +110,11 @@
             }
         }
     },
-    "popup_settings": {
-        "message": "Réglages"
-    },
     "popup_settingsOff": {
         "message": "Désactivée sur ce site. Ces réglages s'appliquent là où elle tourne."
     },
     "popup_reloadHelp": {
-        "message": "Les onglets Odoo prennent un changement en compte au prochain chargement."
+        "message": "Les changements s'appliquent au prochain chargement"
     },
     "popup_reload": {
         "message": "Recharger l'onglet"
@@ -631,7 +628,7 @@
         }
     },
     "contextOdooMenus_error_noAction": {
-        "message": "Le menu '$path$' n’ouvre aucune action : choisissez un de ses sous-menus.",
+        "message": "Le menu '$path$' n'ouvre aucune action : choisissez un de ses sous-menus.",
         "placeholders": {
             "path": {
                 "content": "$1",
@@ -652,7 +649,8 @@
         "message": "Chemin du menu"
     },
     "optionsContextMenus_addHint": {
-        "message": "Appuyez sur Entrée pour ajouter. Les nouveaux menus vont dans le sous-menu, sous leur app, activés. Écrivez les noms des menus en anglais : le même chemin fonctionne alors quelle que soit la langue d'Odoo."
+        "message": "Les noms des menus affichés dans Odoo, séparés par /. Écrivez-les en anglais : le chemin fonctionne alors quelle que soit la langue d'Odoo. Un nouveau menu va dans le sous-menu.",
+        "description": "Under the field that adds a menu path"
     },
     "optionsContextMenus_errorMissing": {
         "message": "Saisissez un chemin de menu."
@@ -670,7 +668,7 @@
         }
     },
     "optionsContextMenus_errorSave": {
-        "message": "Impossible d’enregistrer les menus, la liste montre ce qui est enregistré : $error$",
+        "message": "Impossible d'enregistrer les menus, la liste montre ce qui est enregistré : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -679,16 +677,13 @@
         }
     },
     "optionsContextMenus_space": {
-        "message": "La liste utilise $percent$ % de l’espace que Chrome sync lui accorde : les menus désactivés dont vous n’avez plus besoin peuvent être supprimés.",
+        "message": "La liste utilise $percent$ % de l'espace que Chrome sync lui accorde : les menus désactivés dont vous n'avez plus besoin peuvent être supprimés.",
         "placeholders": {
             "percent": {
                 "content": "$1",
                 "example": "82"
             }
         }
-    },
-    "optionsContextMenus_listTitle": {
-        "message": "Menus"
     },
     "optionsContextMenus_countOne": {
         "message": "1 menu"
@@ -702,29 +697,8 @@
             }
         }
     },
-    "optionsContextMenus_topCount": {
-        "message": "$count$ au premier niveau",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "2"
-            }
-        }
-    },
-    "optionsContextMenus_subCount": {
-        "message": "$count$ dans le sous-menu",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "2"
-            }
-        }
-    },
     "optionsContextMenus_deleteAll": {
         "message": "Tout supprimer"
-    },
-    "optionsContextMenus_filter": {
-        "message": "Filtrer"
     },
     "optionsContextMenus_filterLabel": {
         "message": "Filtrer les menus"
@@ -744,8 +718,16 @@
     "optionsContextMenus_sectionTop": {
         "message": "Premier niveau"
     },
+    "optionsContextMenus_topPlace": {
+        "message": "à côté des autres entrées de Joorney",
+        "description": "After 'Top level' and its count: where these menus are in the right-click menu"
+    },
     "optionsContextMenus_sectionSub": {
         "message": "Sous-menu"
+    },
+    "optionsContextMenus_subPlace": {
+        "message": "groupés par app",
+        "description": "After 'Submenu' and its count"
     },
     "optionsContextMenus_sectionOff": {
         "message": "Désactivés"
@@ -754,7 +736,7 @@
         "message": "gardés ici, absents du menu du clic droit"
     },
     "optionsContextMenus_topEmpty": {
-        "message": "Étoilez un menu pour l’afficher à côté des autres entrées de Joorney."
+        "message": "Étoilez un menu pour l'afficher à côté des autres entrées de Joorney."
     },
     "optionsContextMenus_reorder": {
         "message": "Réordonner $path$ (flèches haut et bas)",
@@ -769,7 +751,7 @@
         "message": "Glisser pour réordonner"
     },
     "optionsContextMenus_more": {
-        "message": "Plus d’actions pour $path$",
+        "message": "Plus d'actions pour $path$",
         "placeholders": {
             "path": {
                 "content": "$1",
@@ -829,7 +811,7 @@
         "message": "Enregistrer"
     },
     "optionsContextMenus_empty": {
-        "message": "Aucun menu pour l’instant. Ajoutez un chemin de menu ci-dessus, ou repartez des menus techniques par défaut."
+        "message": "Aucun menu pour l'instant. Ajoutez un chemin de menu ci-dessus, ou repartez des menus techniques par défaut."
     },
     "optionsContextMenus_addDefaults": {
         "message": "Ajouter les $count$ menus par défaut",
@@ -844,7 +826,8 @@
         "message": "Aperçu du menu du clic droit"
     },
     "optionsContextMenus_previewHelp": {
-        "message": "Ce qu’affiche un clic droit sur une page Odoo avec ces réglages. Les menus étoilés sont à côté des autres entrées de Joorney, les autres sont regroupés dans un sous-menu. Les menus désactivés n’apparaissent pas."
+        "message": "Ce que montre un clic droit sur une page d'Odoo.",
+        "description": "Under the title of the preview"
     },
     "optionsContextMenus_previewNone": {
         "message": "Aucun menu actif"
@@ -960,16 +943,10 @@
     "optionsUi_state_everywhere": {
         "message": "Active par défaut"
     },
-    "optionsUi_state_everywhereShort": {
-        "message": "Active par défaut"
-    },
     "optionsUi_state_everywhereHelp": {
         "message": "Fonctionne sur tous les hôtes Odoo, sauf là où vous la désactivez."
     },
     "optionsUi_state_listed": {
-        "message": "Inactive par défaut"
-    },
-    "optionsUi_state_listedShort": {
         "message": "Inactive par défaut"
     },
     "optionsUi_state_listedHelp": {
@@ -981,14 +958,11 @@
     "optionsUi_state_deactivatedHelp": {
         "message": "Ne fonctionne jamais."
     },
-    "optionsUi_state_active": {
-        "message": "Active"
-    },
     "optionsUi_state_limited": {
         "message": "Active sur ses hôtes runbot"
     },
     "optionsUi_versionAll": {
-        "message": "Toutes les versions"
+        "message": "Toutes les versions d'Odoo"
     },
     "optionsUi_versionBefore": {
         "message": "avant $version$",
@@ -999,8 +973,18 @@
             }
         }
     },
+    "optionsUi_versionFrom": {
+        "message": "$version$ et suivantes",
+        "description": "Supported Odoo versions of a feature: from a version, with no end. Follows 'Odoo'",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "17.0"
+            }
+        }
+    },
     "optionsUi_versionRange": {
-        "message": "$from$ à $to$ (exclue)",
+        "message": "$from$ à $to$",
         "placeholders": {
             "from": {
                 "content": "$1",
@@ -1010,7 +994,8 @@
                 "content": "$2",
                 "example": "19.0"
             }
-        }
+        },
+        "description": "Supported Odoo versions of a feature: from a version up to another one, both included"
     },
     "optionsUi_versionChip": {
         "message": "Odoo $versions$",
@@ -1019,7 +1004,8 @@
                 "content": "$1",
                 "example": "16.0+"
             }
-        }
+        },
+        "description": "Supported Odoo versions of a feature, or an Odoo version"
     },
     "optionsUi_switchOnHere": {
         "message": "$feature$ : active ici",
@@ -1048,9 +1034,6 @@
             }
         }
     },
-    "optionsUi_dragHandle": {
-        "message": "Glisser pour déplacer"
-    },
     "optionsUi_action_openPage": {
         "message": "Ouvrir la page de la fonctionnalité"
     },
@@ -1063,9 +1046,6 @@
             }
         }
     },
-    "optionsUi_videoSoon": {
-        "message": "Vidéo bientôt disponible"
-    },
     "optionsUi_done": {
         "message": "Terminé"
     },
@@ -1073,32 +1053,26 @@
         "message": "Fonctionnalités"
     },
     "optionsFeatures_subtitle": {
-        "message": "Choisissez où chaque fonctionnalité s'exécute. Les choix par hôte sont sur l'accueil."
+        "message": "Choisissez le défaut de chaque fonctionnalité. Les exceptions d'un hôte sont sur l'accueil."
     },
     "optionsFeatures_search": {
         "message": "Rechercher une fonctionnalité"
     },
-    "optionsFeatures_searchPlaceholder": {
-        "message": "Nom ou description"
+    "optionsFeatures_none": {
+        "message": "Aucune fonctionnalité ne correspond.",
+        "description": "Features, when the search and category show nothing"
     },
-    "optionsFeatures_empty": {
-        "message": "Rien ici. Déposez des fonctionnalités pour les déplacer."
+    "optionsFeatures_showAll": {
+        "message": "Afficher toutes les fonctionnalités",
+        "description": "Features, link clearing the search and category"
     },
-    "optionsFeatures_count": {
-        "message": "$count$ fonctionnalité(s)",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "4"
-            }
-        }
-    },
-    "optionsFeatures_moved": {
-        "message": "$feature$ déplacée vers $state$",
+    "optionsFeatures_changed": {
+        "message": "$feature$ : $state$",
+        "description": "Features, announced to screen readers after the default of a feature changed",
         "placeholders": {
             "feature": {
                 "content": "$1",
-                "example": "Booster"
+                "example": "Ambient"
             },
             "state": {
                 "content": "$2",
@@ -1107,7 +1081,7 @@
         }
     },
     "optionsFeatures_runbotNote": {
-        "message": "Les fonctionnalités Runbot ne s'exécutent que sur les origines runbot et n'ont pas d'exception par hôte."
+        "message": "seulement sur les adresses runbot, sans exception par hôte"
     },
     "optionsImportExport_title": {
         "message": "Import et export"
@@ -1339,16 +1313,16 @@
         "message": "Origine invalide, utilisez une URL comme https://www.odoo.com"
     },
     "options_warning_regexAnchors": {
-        "message": "Sans ^ au début et $ à la fin, cette regex correspond aussi à des noms d’hôte plus longs : odoo\\.com correspondrait aussi à odoo.com.example.net."
+        "message": "Sans ^ au début et $ à la fin, cette regex correspond aussi à des noms d'hôte plus longs : odoo\\.com correspondrait aussi à odoo.com.example.net."
     },
     "options_anchorRegex": {
-        "message": "L’ancrer"
+        "message": "L'ancrer"
     },
     "options_unanchoredChip": {
         "message": "sans ^ $"
     },
     "options_unanchoredTitle": {
-        "message": "Sans ^ et $, cette regex correspond aussi à des noms d’hôte plus longs."
+        "message": "Sans ^ et $, cette regex correspond aussi à des noms d'hôte plus longs."
     },
     "options_anchorHost": {
         "message": "Ancrer $host$ avec ^ et $ (ses fonctionnalités sont conservées)",
@@ -1360,7 +1334,7 @@
         }
     },
     "options_error_pageLoad": {
-        "message": "Cette page n’a pas pu être chargée, rechargez les options pour réessayer : $error$",
+        "message": "Cette page n'a pas pu être chargée, rechargez les options pour réessayer : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -1378,13 +1352,13 @@
         "message": "Accueil : hôtes"
     },
     "checklist_tourHome_description": {
-        "message": "Gérez les fonctionnalités par hôte !"
+        "message": "Choisissez les fonctionnalités de chaque hôte."
     },
     "checklist_tourFeatures_title": {
-        "message": "Tableau des fonctionnalités"
+        "message": "Fonctionnalités"
     },
     "checklist_tourFeatures_description": {
-        "message": "Trouvez, déplacez et changez l'état des fonctionnalités."
+        "message": "Choisissez le défaut de chaque fonctionnalité."
     },
     "checklist_tourFeature_title": {
         "message": "Page d'une fonctionnalité"
@@ -1408,13 +1382,13 @@
         "message": "Changer une fonctionnalité pour cet hôte"
     },
     "checklist_home_switchFeature_description": {
-        "message": "Utilisez l'interrupteur d'une carte pour activer ou couper une fonctionnalité pour l'hôte sélectionné uniquement. Le réglage global ne change pas."
+        "message": "Utilisez l'interrupteur au bout d'une ligne pour activer ou couper une fonctionnalité pour l'hôte sélectionné uniquement. Le réglage global ne change pas."
     },
     "checklist_home_bulk_name": {
         "message": "Actions groupées"
     },
     "checklist_home_bulk_description": {
-        "message": "Activez ou coupez toutes les fonctionnalités de l'hôte en un clic, au lieu de changer chaque interrupteur."
+        "message": "Activez ou coupez toutes les fonctionnalités de l'hôte en un clic."
     },
     "checklist_home_runbot_name": {
         "message": "Fonctionnalités Runbot"
@@ -1422,41 +1396,44 @@
     "checklist_home_runbot_description": {
         "message": "Les fonctionnalités Runbot ne s'exécutent que sur les origines runbot : un seul interrupteur global, pas d'exception par hôte. Elles sont dans la ligne Runbot épinglée, ou dans le bloc Runbot au-dessus de la grille en vue avancée. Cliquez dessus pour continuer."
     },
-    "checklist_features_zones_name": {
-        "message": "Trois zones"
+    "checklist_features_find_name": {
+        "message": "Trouvez une fonctionnalité",
+        "description": "Features tour, title of the first step"
     },
-    "checklist_features_zones_description": {
-        "message": "Chaque fonctionnalité se trouve dans une zone : active par défaut (tourne sur chaque hôte sauf ses exceptions), inactive par défaut (tourne uniquement sur ses exceptions), ou désactivée. Cochez cette étape une fois lue."
+    "checklist_features_find_description": {
+        "message": "Cherchez par nom ou description, ou choisissez une catégorie.",
+        "description": "Features tour, text of the first step"
     },
-    "checklist_features_expand_name": {
-        "message": "Lire une carte"
+    "checklist_features_default_name": {
+        "message": "Choisissez son défaut",
+        "description": "Features tour, title of the second step"
     },
-    "checklist_features_expand_description": {
-        "message": "Cliquez sur une carte pour afficher sa description complète, ses tags et ses versions supportées. Recliquez pour la replier."
-    },
-    "checklist_features_drag_name": {
-        "message": "Glisser pour déplacer"
-    },
-    "checklist_features_drag_description": {
-        "message": "Glissez une carte vers une autre zone pour changer son état."
+    "checklist_features_default_description": {
+        "message": "Ouvrez le menu au bout d'une ligne : active par défaut, inactive par défaut ou désactivée.",
+        "description": "Features tour, text of the second step"
     },
     "checklist_feature_active_name": {
-        "message": "Interrupteur Actif"
+        "message": "Défaut",
+        "description": "Onboarding checklist: step title"
     },
     "checklist_feature_active_description": {
-        "message": "Activez ou désactivez la fonctionnalité avec cet interrupteur. L'activer demande son défaut : active ou inactive sur vos hôtes."
+        "message": "Choisissez ici si la fonctionnalité est active ou inactive par défaut sur vos hôtes, ou désactivée.",
+        "description": "Onboarding checklist: step description"
     },
     "checklist_feature_where_name": {
         "message": "Où elle s'exécute"
     },
     "checklist_feature_where_description": {
-        "message": "Choisissez si elle est active ou inactive par défaut, puis gérez les hôtes qui font exception."
+        "message": "Ouvrez À propos et hôtes, puis activez ou désactivez la fonctionnalité pour un hôte, ou ajoutez-en un.",
+        "description": "Onboarding checklist: step description"
     },
     "checklist_feature_settings_name": {
-        "message": "Carte Réglages"
+        "message": "Onglet Réglages",
+        "description": "Onboarding checklist: step title"
     },
     "checklist_feature_settings_description": {
-        "message": "Personnalisez la fonctionnalité ici. Seules les fonctionnalités avec options ont cette carte : ouvrez Theme Switch pour essayer, ou cochez cette étape à la main."
+        "message": "Personnalisez la fonctionnalité ici. Seules les fonctionnalités avec options ont cet onglet : ouvrez Theme Switch pour essayer, ou marquez cette étape comme faite.",
+        "description": "Onboarding checklist: step description"
     },
     "checklist_tourVersions_title": {
         "message": "Versions"
@@ -1828,9 +1805,6 @@
     "optionsPreferences_imageUrl": {
         "message": "URL de l'image"
     },
-    "optionsPreferences_deleteImage": {
-        "message": "Supprimer l'image"
-    },
     "optionsPreferences_error_missingUrl": {
         "message": "URL manquante"
     },
@@ -1838,7 +1812,7 @@
         "message": "URL invalide : utilisez une adresse https complète"
     },
     "optionsPreferences_error_syncQuota": {
-        "message": "Trop volumineux pour la synchronisation : $size$ octets, la limite est de $limit$ octets. Rien n’a été enregistré.",
+        "message": "Trop volumineux pour la synchronisation : $size$ octets, la limite est de $limit$ octets. Rien n'a été enregistré.",
         "placeholders": {
             "size": {
                 "content": "$1",
@@ -1851,7 +1825,7 @@
         }
     },
     "optionsPreferences_error_save": {
-        "message": "Impossible d’enregistrer : $error$",
+        "message": "Impossible d'enregistrer : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -1859,8 +1833,41 @@
             }
         }
     },
-    "optionsPreferences_saveShortcut": {
-        "message": "Enregistrer (Ctrl+S)"
+    "optionsAwesomeStyle_css": {
+        "message": "Votre CSS",
+        "description": "Label of the CSS field"
+    },
+    "optionsAwesomeStyle_saved": {
+        "message": "Enregistré. S'applique au prochain chargement de la page.",
+        "description": "Next to the Save button of the CSS field"
+    },
+    "optionsAwesomeStyle_unsaved": {
+        "message": "Pas encore enregistré. Ctrl+S enregistre aussi.",
+        "description": "Next to the Save button of the CSS field"
+    },
+    "optionsAwesomeStyle_size": {
+        "message": "$size$ octets sur $limit$",
+        "description": "Size of the CSS typed, and the most Chrome sync accepts",
+        "placeholders": {
+            "size": {
+                "content": "$1",
+                "example": "77"
+            },
+            "limit": {
+                "content": "$2",
+                "example": "8,192"
+            }
+        }
+    },
+    "optionsAwesomeStyle_tooLarge": {
+        "message": "Trop grand pour la synchronisation de Chrome : retirez $size$ octets.",
+        "description": "Error under the CSS field",
+        "placeholders": {
+            "size": {
+                "content": "$1",
+                "example": "120"
+            }
+        }
     },
     "optionsPreferences_lightImageAlt": {
         "message": "Image de mise en avant du thème clair"
@@ -1869,7 +1876,8 @@
         "message": "Image de mise en avant du thème sombre"
     },
     "optionsPreferences_getLocation": {
-        "message": "Utiliser la position actuelle"
+        "message": "Utiliser ma position",
+        "description": "Button that fills the coordinates with the position of the computer"
     },
     "optionsThemeSwitch_modeLabel": {
         "message": "Mode"
@@ -1893,19 +1901,18 @@
         "message": "Toujours le thème sombre."
     },
     "optionsThemeSwitch_modeLocation": {
-        "message": "Position"
+        "message": "Lever et coucher du soleil",
+        "description": "Mode of Theme Switch: dark between sunset and sunrise"
     },
     "optionsThemeSwitch_modeLocationHelp": {
         "message": "Sombre entre le coucher et le lever du soleil."
     },
     "optionsThemeSwitch_modeTime": {
-        "message": "Plage horaire"
+        "message": "Heures fixes",
+        "description": "Mode of Theme Switch: dark between two times"
     },
     "optionsThemeSwitch_modeTimeHelp": {
         "message": "Sombre entre deux heures."
-    },
-    "optionsThemeSwitch_noSetting": {
-        "message": "Aucun autre réglage pour ce mode."
     },
     "optionsThemeSwitch_latitude": {
         "message": "Latitude"
@@ -2343,51 +2350,67 @@
     "optionsAmbient_none": {
         "message": "Aucun"
     },
+    "optionsAmbient_count": {
+        "message": "$on$ sur $total$ actifs",
+        "description": "Options Ambient: effects turned on in a group, more than one",
+        "placeholders": {
+            "on": {
+                "content": "$1",
+                "example": "5"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsAmbient_countOne": {
+        "message": "$on$ sur $total$ actif",
+        "description": "Options Ambient: effects turned on in a group, none or one",
+        "placeholders": {
+            "on": {
+                "content": "$1",
+                "example": "5"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsAmbient_playsToday": {
+        "message": "$name$ joue aujourd'hui.",
+        "description": "Options Ambient: on the line of a folded group, the effect of today",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "New Year's Eve"
+            }
+        }
+    },
+    "optionsAmbient_activeToday": {
+        "message": "Actif aujourd'hui.",
+        "description": "Options Ambient: after the date of the effect of today"
+    },
+    "optionsAmbient_noDate": {
+        "message": "Pas encore de date",
+        "description": "Options Ambient: effect whose dates are not known"
+    },
+    "optionsAmbient_computedHelp": {
+        "message": "Dates lues sur odoo.com.",
+        "description": "Options Ambient: help of the group of computed events"
+    },
     "optionsAmbient_preview": {
         "message": "Aperçu"
     },
     "optionsAmbient_stop": {
         "message": "Arrêter l'aperçu"
     },
-    "optionsAmbient_light": {
-        "message": "Clair"
-    },
-    "optionsAmbient_dark": {
-        "message": "Sombre"
-    },
-    "optionsFeature_settingsHelpThemeSwitch": {
-        "message": "Où et quand le thème sombre s'applique automatiquement : selon la position (lever et coucher du soleil) ou une plage horaire. Le mode du thème se choisit dans la popup."
-    },
-    "optionsAmbient_active": {
-        "message": "actif"
-    },
-    "optionsAmbient_activeTitle": {
-        "message": "Cet effet est actif aujourd'hui"
-    },
-    "optionsAmbient_enable": {
-        "message": "Activé"
-    },
-    "optionsAmbient_playingInfo": {
-        "message": "Ambiance : « $name$ » - Durée : $duration$ ms",
-        "placeholders": {
-            "name": {
-                "content": "$1",
-                "example": "New Year"
-            },
-            "duration": {
-                "content": "$2",
-                "example": "3000"
-            }
-        }
-    },
     "optionsHome_title": {
         "message": "Hôtes"
     },
-    "optionsHome_subtitleSimple": {
-        "message": "Choisissez quelles fonctionnalités tournent sur chaque hôte."
-    },
     "optionsHome_subtitleAdvanced": {
-        "message": "Vue avancée : tous les hôtes et toutes les fonctionnalités d'un coup d'œil."
+        "message": "Tous les hôtes et toutes les fonctionnalités d'un coup d'œil."
     },
     "optionsHome_viewAdvanced": {
         "message": "Vue avancée"
@@ -2397,15 +2420,6 @@
     },
     "optionsHome_hosts": {
         "message": "Hôtes"
-    },
-    "optionsHome_hostsOn": {
-        "message": "$count$ actives",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "3"
-            }
-        }
     },
     "optionsHome_addHost": {
         "message": "Ajouter un hôte"
@@ -2443,12 +2457,6 @@
     "optionsHome_removeCancel": {
         "message": "Annuler"
     },
-    "optionsHome_noHostSelected": {
-        "message": "Aucun hôte sélectionné"
-    },
-    "optionsHome_hostSubtitle": {
-        "message": "Choisissez les fonctionnalités actives sur cet hôte"
-    },
     "optionsHome_allOn": {
         "message": "Tout activer ici"
     },
@@ -2474,9 +2482,6 @@
             }
         }
     },
-    "optionsHome_noFeatures": {
-        "message": "Aucune fonctionnalité dans cette catégorie."
-    },
     "optionsHome_status_everywhereOn": {
         "message": "Active : suit son défaut (active)"
     },
@@ -2489,11 +2494,16 @@
     "optionsHome_status_listedOff": {
         "message": "Inactive : suit son défaut (inactive)"
     },
+    "optionsHome_status_patternOff": {
+        "message": "Inactive ici : un modèle de votre liste d'hôtes la désactive",
+        "description": "Feature on by default, off on this host because of a pattern (regular expression) in the host list"
+    },
+    "optionsHome_status_patternOn": {
+        "message": "Active ici : un modèle de votre liste d'hôtes l'active",
+        "description": "Feature off by default, on for this host because of a pattern (regular expression) in the host list"
+    },
     "optionsHome_status_deactivated": {
         "message": "Désactivée partout"
-    },
-    "optionsHome_status_regexNote": {
-        "message": "Aussi actif ici via une entrée regex"
     },
     "optionsHome_activate": {
         "message": "Activer"
@@ -2510,11 +2520,33 @@
     "optionsHome_runsNowhere": {
         "message": "Ne tourne sur aucun hôte"
     },
-    "optionsHome_runbotBuilds": {
-        "message": "Builds runbot"
+    "optionsHome_onlyRunbotBuilds": {
+        "message": "Seulement sur les builds runbot",
+        "description": "Home, note under a Runbot feature"
     },
-    "optionsHome_runbotBuildsNote": {
-        "message": "Builds runbot : toute adresse correspondant à"
+    "optionsHome_onlyOn": {
+        "message": "Seulement sur $hosts$",
+        "description": "Home, note under a Runbot feature",
+        "placeholders": {
+            "hosts": {
+                "content": "$1",
+                "example": "runbot.odoo.com"
+            }
+        }
+    },
+    "optionsHome_runbotHelp": {
+        "message": "Ces fonctionnalités ignorent la liste d'hôtes. Elles tournent sur $hosts$ et sur toute adresse correspondant à",
+        "description": "Home, under the Runbot features, followed by a regular expression",
+        "placeholders": {
+            "hosts": {
+                "content": "$1",
+                "example": "runbot.odoo.com"
+            }
+        }
+    },
+    "optionsHome_runbotOnly": {
+        "message": "Seulement sur les adresses runbot, quels que soient les hôtes ci-dessous.",
+        "description": "Home advanced view, help of the Runbot block"
     },
     "optionsHome_emptyTitle": {
         "message": "Ajoutez votre premier hôte"
@@ -2523,7 +2555,7 @@
         "message": "Un hôte est une adresse Odoo, comme https://www.odoo.com. Les fonctionnalités se règlent par hôte : choisissez celles qui y tournent, ou utilisez regex://... pour viser plusieurs bases à la fois."
     },
     "optionsHome_hostCount": {
-        "message": "$hosts$ hôtes x $features$ fonctionnalités",
+        "message": "$hosts$ hôtes, $features$ fonctionnalités",
         "placeholders": {
             "hosts": {
                 "content": "$1",
@@ -2551,6 +2583,34 @@
             }
         }
     },
+    "optionsHome_modeNow": {
+        "message": "Active sur $count$ hôtes sur $total$.",
+        "description": "Default menu of a feature: how many hosts it runs on with its current default",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsHome_modeWould": {
+        "message": "Serait active sur $count$ hôtes sur $total$.",
+        "description": "Default menu of a feature: how many hosts it would run on with this default",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
     "optionsHome_cellLabel": {
         "message": "$feature$ sur $host$",
         "placeholders": {
@@ -2565,35 +2625,13 @@
         }
     },
     "optionsHome_legendOn": {
-        "message": "Actif pour cet hôte"
+        "message": "Active"
     },
     "optionsHome_legendOff": {
-        "message": "Inactif pour cet hôte"
+        "message": "Inactive"
     },
     "optionsHome_legendException": {
-        "message": "Exception : diffère du défaut de la colonne"
-    },
-    "optionsHome_modeOnCount": {
-        "message": "Active sur $count$ hôtes sur $total$",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "3"
-            },
-            "total": {
-                "content": "$2",
-                "example": "4"
-            }
-        }
-    },
-    "optionsHome_modeOnNone": {
-        "message": "Active sur aucun hôte"
-    },
-    "optionsHome_modeNewOn": {
-        "message": "Nouveaux hôtes : active"
-    },
-    "optionsHome_modeNewOff": {
-        "message": "Nouveaux hôtes : inactive"
+        "message": "Exception : diffère de son défaut"
     },
     "optionsHome_modeFlip": {
         "message": "Les exceptions sont gardées quand le défaut change, elles s'inversent donc."
@@ -2601,17 +2639,11 @@
     "optionsHome_addHint": {
         "message": "Un nouvel hôte n'a pas d'exception : il suit le défaut de chaque colonne."
     },
-    "optionsHome_hostsHeader": {
-        "message": "Hôtes"
-    },
     "optionsHome_setting_title": {
         "message": "Vue avancée des hôtes"
     },
     "optionsHome_setting_text": {
         "message": "Affiche l'accueil sous forme d'une grille de tous les hôtes et de toutes les fonctionnalités, pour relire et modifier rapidement. Désactivé : un tableau de bord par hôte."
-    },
-    "optionsFeature_breadcrumb": {
-        "message": "Fil d'Ariane"
     },
     "optionsFeature_notFound": {
         "message": "Fonctionnalité introuvable"
@@ -2620,61 +2652,68 @@
         "message": "Aucune fonctionnalité ne correspond à ce lien."
     },
     "optionsFeature_back": {
-        "message": "Retour à toutes les fonctionnalités"
+        "message": "Toutes les fonctionnalités",
+        "description": "Options feature page: link back to the Features list"
     },
-    "optionsFeature_alsoPopup": {
-        "message": "Aussi dans la popup"
+    "optionsFeature_about": {
+        "message": "À propos",
+        "description": "Options feature page: heading of the description"
     },
-    "optionsFeature_alsoPopupTitle": {
-        "message": "Cette fonctionnalité a aussi des options rapides dans la popup de la barre d'outils"
+    "optionsFeature_aboutHosts": {
+        "message": "À propos et hôtes",
+        "description": "Options feature page: second tab"
     },
-    "optionsFeature_active": {
-        "message": "Active"
-    },
-    "optionsFeature_activateMenu": {
-        "message": "L'activer demande son défaut"
+    "optionsFeature_cancel": {
+        "message": "Annuler",
+        "description": "Options feature page: close the form that adds a host"
     },
     "optionsFeature_whereTitle": {
         "message": "Où elle s'exécute"
     },
-    "optionsFeature_whereHelp": {
-        "message": "Choisissez sur quels hôtes Odoo cette fonctionnalité est active."
-    },
     "optionsFeature_limitedHelp": {
         "message": "Cette fonctionnalité ne s'exécute que sur ces hôtes runbot. Ils sont fixes."
     },
-    "optionsFeature_deactivatedBanner": {
-        "message": "Désactivée : elle ne s'exécute nulle part"
-    },
-    "optionsFeature_modeLabel": {
-        "message": "Où la fonctionnalité s'exécute"
-    },
-    "optionsFeature_hostsTitle": {
-        "message": "Exceptions"
-    },
-    "optionsFeature_noHosts": {
-        "message": "Aucune exception : elle suit le défaut sur chaque hôte."
-    },
-    "optionsFeature_regexChip": {
-        "message": "regex"
-    },
     "optionsFeature_onHere": {
-        "message": "Active ici"
+        "message": "Active ici, inactive par défaut",
+        "description": "Options feature page: note under a host that is an exception"
     },
     "optionsFeature_offHere": {
-        "message": "Inactive ici"
+        "message": "Inactive ici, active par défaut",
+        "description": "Options feature page: note under a host that is an exception"
+    },
+    "optionsFeature_onCount": {
+        "message": "Active sur $count$ hôtes sur $total$.",
+        "description": "Options feature page: number of hosts the feature runs on, more than one",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "1"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsFeature_onCountOne": {
+        "message": "Active sur $count$ hôte sur $total$.",
+        "description": "Options feature page: number of hosts the feature runs on, none or one",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "1"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
     },
     "optionsFeature_settings": {
         "message": "Réglages"
     },
-    "optionsFeature_settingsHelp": {
-        "message": "Options de cette fonctionnalité, enregistrées au fur et à mesure."
-    },
     "optionsFeature_settingsMissing": {
         "message": "Cette fonctionnalité a des paramètres, mais cette version de Joorney ne peut pas encore les afficher."
-    },
-    "optionsFeature_sync": {
-        "message": "Le dernier changement se synchronise sur votre profil Chrome."
     },
     "optionsFeature_ambientSlider": {
         "message": "Comparer les thèmes clair et sombre"
@@ -2842,8 +2881,15 @@
     "optionsHome_runbotName": {
         "message": "Runbot"
     },
-    "optionsHome_builtIn": {
-        "message": "intégré"
+    "optionsHome_builtInActive": {
+        "message": "Intégré, actives : $count$",
+        "description": "Home, line under the pinned Runbot row of the host list",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
     },
     "optionsHome_exceptionOff": {
         "message": "Inactive ici : exception, elle est active par défaut. Cliquez pour suivre le défaut."
@@ -2893,11 +2939,8 @@
     "optionsNotifications_close": {
         "message": "Fermer"
     },
-    "optionsFeature_settingsHelpAmbient": {
-        "message": "Quelles ambiances peuvent se jouer sur le menu d'accueil d'Odoo, et un aperçu de chacune."
-    },
     "optionsHome_hostsActive": {
-        "message": "$count$ actives",
+        "message": "actives : $count$",
         "placeholders": {
             "count": {
                 "content": "$1",
@@ -2905,20 +2948,44 @@
             }
         }
     },
+    "optionsHome_patternActive": {
+        "message": "Modèle, actives : $count$",
+        "description": "Home, line under a regex host of the host list",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "4"
+            }
+        }
+    },
+    "optionsHome_noteOnHere": {
+        "message": "Active ici, inactive par défaut",
+        "description": "Home, note under a feature that differs from its default on the selected host"
+    },
+    "optionsHome_noteOffHere": {
+        "message": "Inactive ici, active par défaut",
+        "description": "Home, note under a feature that differs from its default on the selected host"
+    },
+    "optionsHome_deactivatedTitle": {
+        "message": "Désactivées",
+        "description": "Home, title of the group of deactivated features"
+    },
+    "optionsHome_deactivatedNote": {
+        "message": "ne tournent sur aucun hôte",
+        "description": "Home, after the title of the group of deactivated features"
+    },
     "optionsHome_status_runbotOn": {
         "message": "Activée : tourne sur les builds runbot"
     },
     "optionsAwl_group": {
         "message": "Loader"
     },
-    "optionsAwl_default": {
-        "message": "Par défaut (spinner d'Odoo)"
-    },
     "optionsAwl_builtIn": {
         "message": "Intégré"
     },
-    "optionsAwl_inUse": {
-        "message": "Utilisé"
+    "optionsAwl_odoo": {
+        "message": "Celui d'Odoo",
+        "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
     },
     "optionsAwl_deleteLabel": {
         "message": "Supprimer l'image $url$",
@@ -2956,8 +3023,9 @@
     "optionsAwl_errorDuplicate": {
         "message": "Cette image est déjà dans la liste"
     },
-    "optionsFeature_settingsHelpAwesomeLoading": {
-        "message": "Choisissez le chargeur affiché pendant que Odoo charge. La popup propose le même choix."
+    "optionsAwl_help": {
+        "message": "Aussi dans la popup.",
+        "description": "Under the loaders: the same choice is in the toolbar popup"
     },
     "optionsNotifications_loggedHint": {
         "message": "Écrit dans la console des outils de développement (F12)."
@@ -3005,20 +3073,11 @@
     "optionsTechnical_add": {
         "message": "Ajouter"
     },
-    "optionsFeature_settingsHelpUnfocusApp": {
-        "message": "Choisissez le comportement des apps masquées, l'image derrière les apps mises en avant, et consultez les apps que Joorney retient pour chaque hôte Odoo."
-    },
-    "optionsFeature_settingsHelpContextOdooMenus": {
-        "message": "Chaque entrée est le chemin d’un menu Odoo : les noms de menu affichés dans Odoo, séparés par /. Joorney trouve le menu sur la base où vous faites le clic droit, un même chemin fonctionne donc sur toutes les versions."
-    },
     "optionsUnfocus_lightTitle": {
         "message": "Thème clair"
     },
     "optionsUnfocus_darkTitle": {
         "message": "Thème sombre"
-    },
-    "optionsUnfocus_imageUrl": {
-        "message": "URL de l'image"
     },
     "optionsUnfocus_defaultImage": {
         "message": "Image par défaut"
@@ -3045,7 +3104,7 @@
         "message": "Ce n'est pas l'URL d'une image : utilisez une adresse https:// terminée par .jpg, .png, .gif, .svg..."
     },
     "optionsUnfocus_imageSaveError": {
-        "message": "Impossible d’enregistrer l’image : $error$",
+        "message": "Impossible d'enregistrer l'image : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -3057,7 +3116,7 @@
         "message": "Apps retenues par hôte"
     },
     "optionsUnfocus_superfocused": {
-        "message": "$count$ mises en avant",
+        "message": "mises en avant : $count$",
         "placeholders": {
             "count": {
                 "content": "$1",
@@ -3066,7 +3125,7 @@
         }
     },
     "optionsUnfocus_unfocused": {
-        "message": "$count$ masquées",
+        "message": "masquées : $count$",
         "placeholders": {
             "count": {
                 "content": "$1",
@@ -3102,7 +3161,7 @@
         "message": "Aucune app masquée pour l'instant. Masquez une app depuis le menu d'accueil d'Odoo pour la voir ici."
     },
     "optionsUnfocus_errorSave": {
-        "message": "Impossible d’enregistrer les applications mémorisées, elles sont affichées telles qu’enregistrées : $error$",
+        "message": "Impossible d'enregistrer les applications mémorisées, elles sont affichées telles qu'enregistrées : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -3152,9 +3211,6 @@
     "optionsUnfocus_runbotHost": {
         "message": "Builds runbot"
     },
-    "optionsUnfocus_sharedChip": {
-        "message": "Partagée"
-    },
     "optionsUnfocus_notUsedWhileSharing": {
         "message": "Inutilisée pendant le partage"
     },
@@ -3164,14 +3220,9 @@
     "optionsUnfocus_sharingNote": {
         "message": "Partage activé : tous les hôtes utilisent la liste partagée. Les listes par hôte sont conservées, sans fusion, et reviennent quand le partage est désactivé."
     },
-    "optionsFeature_settingsHelpPinMessage": {
-        "message": "Choisissez les messages que vous pouvez épingler, et si les enregistrements s'ouvrent avec la section épinglée affichée."
-    },
-    "optionsFeature_behaviourTitle": {
-        "message": "Comportement"
-    },
     "optionsFeature_behaviourHelp": {
-        "message": "Aussi dans la popup de la barre d'outils. Les onglets Odoo prennent un changement en compte au prochain chargement de la page."
+        "message": "Aussi dans la popup. Les onglets Odoo prennent un changement en compte au prochain chargement de la page.",
+        "description": "Under the switches of a feature that are also in the toolbar popup"
     },
     "optionsFeature_behaviourOff": {
         "message": "Cette fonctionnalité est désactivée. Ces réglages s'appliquent dès qu'elle est active."

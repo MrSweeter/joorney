@@ -21,15 +21,13 @@ export default class ThemeSwitchPopupFeature extends PopupCustomizableFeature {
     blockHTML() {
         const options = MODES.map((m) => `<option value="${m.value}">${escapeHTML(t(m.labelKey))}</option>`).join('');
         return `
-            <div class="joorney-ts-popup">
-                <div class="joorney-popup-field">
-                    <label class="joorney-popup-setting-label" for="joorney_theme_switch_mode_switcher">${escapeHTML(t('optionsThemeSwitch_modeLabel'))}</label>
-                    <select id="joorney_theme_switch_mode_switcher" class="joorney-input">${options}</select>
-                </div>
-                <div class="joorney-popup-field" data-role="place" hidden>
-                    <label class="joorney-popup-setting-label" for="joorney_theme_switch_place_switcher">${escapeHTML(t('optionsThemeSwitch_place'))}</label>
-                    <select id="joorney_theme_switch_place_switcher" class="joorney-input"></select>
-                </div>
+            <div class="joorney-popup-field">
+                <label for="joorney_theme_switch_mode_switcher">${escapeHTML(t('optionsThemeSwitch_modeLabel'))}</label>
+                <select id="joorney_theme_switch_mode_switcher" class="joorney-input">${options}</select>
+            </div>
+            <div class="joorney-popup-field" data-role="place" hidden>
+                <label for="joorney_theme_switch_place_switcher">${escapeHTML(t('optionsThemeSwitch_place'))}</label>
+                <select id="joorney_theme_switch_place_switcher" class="joorney-input"></select>
             </div>
         `;
     }

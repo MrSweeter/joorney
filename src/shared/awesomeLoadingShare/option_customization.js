@@ -1,3 +1,4 @@
+import { bindChoices } from '../../../options/src/ui/choices.js';
 import OptionCustomizationFeature from '../../generic/option_customization.js';
 import { escapeHTML } from '../../html_generator.js';
 import { Console, StorageSync, SYNC_ITEM_BYTES, sendTabMessage, syncItemBytes, Tabs } from '../../utils/browser.js';
@@ -10,7 +11,7 @@ import { JOORNEY_LOADER, JOORNEY_LOADER_LABEL, resolveLoaderImage, withBuiltInLo
 const DEFAULT_LOADER = '';
 
 /**
- * Loader tiles of the feature page: one tile per loader (Joorney, Odoo's default, the stored images), the
+ * Loaders of the feature page: one drawing per loader (Joorney, Odoo's default, the stored images), the
  * selected one is written in `<id>Image` and pushed to the open Odoo tabs like the popup does.
  */
 export default class AwesomeLoadingShareOptionCustomizationFeature extends OptionCustomizationFeature {
@@ -23,9 +24,9 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         this.newUrl = '';
         this.error = '';
         this.tilesEl = undefined;
-        // data-action of the tile buttons -> handler, called with the button's data-value
+        this.addEl = undefined;
+        // data-action of the buttons -> handler, called with the button's data-value
         this.actions = {
-            select: (value) => this.pick(value),
             'ask-delete': (value) => this.askDelete(value),
             keep: (value) => this.keepImage(value),
             remove: (value) => this.deleteImage(value),
@@ -41,10 +42,12 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         container.classList.remove('d-none');
 
         this.tilesEl = document.getElementById('joorney_awe_loading_tiles');
-        this.tilesEl.onclick = (e) => this.onClick(e);
-        this.tilesEl.onkeydown = (e) => this.onKeydown(e);
-        this.tilesEl.oninput = (e) => {
-            if (e.target.matches('.joorney-awl-input')) this.newUrl = e.target.value;
+        this.addEl = document.getElementById('joorney_awe_loading_add');
+        bindChoices(this.tilesEl, (value) => this.pick(value));
+        for (const element of [this.tilesEl, this.addEl]) element.onclick = (e) => this.onClick(e);
+        this.addEl.onkeydown = (e) => this.onKeydown(e);
+        this.addEl.oninput = (e) => {
+            if (e.target.matches('input')) this.newUrl = e.target.value;
         };
 
         const configuration = await StorageSync.get(this.configuration.defaultSettings);
@@ -135,12 +138,12 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         this.newUrl = '';
         this.error = '';
         await this.select(href);
-        this.render(() => this.find('.joorney-awl-radio', href));
+        this.render(() => this.findLoader(href));
     }
 
     fail(error) {
         this.error = error;
-        this.render(() => this.tilesEl.querySelector('.joorney-awl-input'));
+        this.render(() => this.addEl.querySelector('input'));
     }
 
     async deleteImage(image) {
@@ -148,7 +151,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         await this.saveImages(images.filter((img) => img !== image));
         this.confirming = undefined;
         if (this.selected === image) await this.select(JOORNEY_LOADER);
-        this.render(() => this.find('.joorney-awl-radio', this.selected));
+        this.render(() => this.findLoader(this.selected));
     }
     //#endregion
 
@@ -157,16 +160,19 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         return Array.from(this.tilesEl.querySelectorAll(selector)).find((el) => el.dataset.value === value);
     }
 
+    findLoader(value) {
+        return this.find('[role="radio"]', value);
+    }
+
     async onClick(event) {
         const el = event.target.closest('button[data-action]');
-        if (!el || !this.tilesEl.contains(el)) return;
-        await this.actions[el.dataset.action]?.(el.dataset.value);
+        if (el) await this.actions[el.dataset.action]?.(el.dataset.value);
     }
 
     async pick(value) {
         this.confirming = undefined;
-        if (value !== this.selected) await this.select(value);
-        this.render(() => this.find('.joorney-awl-radio', value));
+        await this.select(value);
+        this.render(() => this.findLoader(value));
     }
 
     askDelete(value) {
@@ -183,141 +189,104 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         this.adding = true;
         this.error = '';
         this.newUrl = '';
-        this.render(() => this.tilesEl.querySelector('.joorney-awl-input'));
+        this.render(() => this.addEl.querySelector('input'));
     }
 
     cancelAdd() {
         this.adding = false;
         this.error = '';
         this.newUrl = '';
-        this.render(() => this.tilesEl.querySelector('[data-action="start-add"]'));
+        this.render(() => this.addEl.querySelector('[data-action="start-add"]'));
     }
 
     async onKeydown(event) {
-        if (event.target.matches('.joorney-awl-input')) {
-            const handler = { Enter: () => this.addImage(), Escape: () => this.cancelAdd() }[event.key];
-            if (handler) {
-                event.preventDefault();
-                await handler();
-            }
-            return;
-        }
-        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-        if (!step || !event.target.matches('.joorney-awl-radio')) return;
+        if (!event.target.matches('input')) return;
+        const handler = { Enter: () => this.addImage(), Escape: () => this.cancelAdd() }[event.key];
+        if (!handler) return;
         event.preventDefault();
-        const radios = Array.from(this.tilesEl.querySelectorAll('.joorney-awl-radio'));
-        const next = radios[(radios.indexOf(event.target) + step + radios.length) % radios.length];
-        await this.select(next.dataset.value);
-        this.render(() => this.find('.joorney-awl-radio', next.dataset.value));
+        await handler();
     }
     //#endregion
 
     //#region UI
+    // name and detail of a loader: the file and the host of an image
     describe(value) {
+        if (value === JOORNEY_LOADER) return { name: JOORNEY_LOADER_LABEL, detail: t('optionsAwl_builtIn') };
+        if (value === DEFAULT_LOADER) return { name: t('common_default'), detail: t('optionsAwl_odoo') };
         try {
             const url = new URL(value);
-            const file = url.pathname.split('/').filter(Boolean).pop();
-            return { host: url.host, label: file ? `${url.host}/${file}` : url.host };
+            return { name: url.pathname.split('/').filter(Boolean).pop() ?? url.host, detail: url.host, full: value };
         } catch {
-            return { host: value, label: value };
+            return { name: value, detail: '' };
         }
     }
 
-    tileInfo(value) {
-        if (value === JOORNEY_LOADER) return { label: JOORNEY_LOADER_LABEL, full: JOORNEY_LOADER_LABEL };
-        if (value === DEFAULT_LOADER) {
-            const label = t('optionsAwl_default');
-            return { label, full: label };
-        }
-        return { label: this.describe(value).label, full: value };
+    previewHTML(value) {
+        if (value === DEFAULT_LOADER) return '<span class="joorney-loader-ring"></span>';
+        return `<img src="${escapeHTML(resolveLoaderImage(value))}" alt="" loading="lazy">`;
     }
 
-    previewHTML(value, label) {
-        if (value === DEFAULT_LOADER) return `<span class="joorney-awl-ring" aria-hidden="true"></span>`;
-        return `<img src="${escapeHTML(resolveLoaderImage(value))}" alt="${escapeHTML(label)}" loading="lazy">`;
-    }
-
-    tileHTML(value, selected, tabbable) {
-        const builtIn = value === JOORNEY_LOADER;
-        const custom = !builtIn && value !== DEFAULT_LOADER;
-        const { label, full } = this.tileInfo(value);
+    loaderHTML(value, tabbable) {
+        const { name, detail, full = `${name}. ${detail}` } = this.describe(value);
         const attr = escapeHTML(value);
-        const chips = [
-            selected ? `<span class="joorney-chip is-selected">${escapeHTML(t('optionsAwl_inUse'))}</span>` : '',
-            builtIn ? `<span class="joorney-chip">${escapeHTML(t('optionsAwl_builtIn'))}</span>` : '',
-        ].join('');
-        const confirming = custom && this.confirming === value;
+        const label = escapeHTML(full);
+        const isOwn = value !== JOORNEY_LOADER && value !== DEFAULT_LOADER;
+        const deleteLabel = escapeHTML(t('optionsAwl_deleteLabel', full));
+        let actions = '';
+        if (isOwn && this.confirming === value) {
+            actions = `
+                <div class="joorney-ask" role="alert">
+                    <span>${escapeHTML(t('optionsAwl_confirmRemove'))}</span>
+                    <button type="button" class="joorney-btn is-secondary is-small" data-action="keep" data-value="${attr}">${escapeHTML(t('optionsAwl_keep'))}</button>
+                    <button type="button" class="joorney-btn is-small" data-action="remove" data-value="${attr}"
+                        aria-label="${escapeHTML(t('optionsAwl_removeLabel', full))}">${escapeHTML(t('optionsAwl_remove'))}</button>
+                </div>
+            `;
+        } else if (isOwn) {
+            actions = `<button type="button" class="joorney-icon-btn" data-action="ask-delete" data-value="${attr}" title="${deleteLabel}" aria-label="${deleteLabel}">${iconHTML('delete')}</button>`;
+        }
         return `
-            <div class="joorney-awl-tile${selected ? ' is-selected' : ''}">
-                <button type="button" class="joorney-awl-radio" role="radio" aria-checked="${selected}" data-action="select"
-                    tabindex="${tabbable ? 0 : -1}" data-value="${attr}" title="${escapeHTML(full)}" aria-label="${escapeHTML(full)}">
-                    <span class="joorney-awl-pv">${this.previewHTML(value, label)}</span>
-                    <span class="joorney-awl-name">${escapeHTML(label)}</span>
-                    <span class="joorney-awl-chips">${chips}</span>
+            <div class="joorney-loader">
+                <button type="button" role="radio" aria-checked="${value === this.selected}" tabindex="${tabbable ? 0 : -1}"
+                    data-value="${attr}" title="${label}" aria-label="${label}">
+                    <span class="joorney-loader-art">${this.previewHTML(value)}</span>
+                    <b>${escapeHTML(name)}</b>
+                    <small>${escapeHTML(detail)}</small>
                 </button>
-                ${
-                    custom && !confirming
-                        ? `<button type="button" class="joorney-awl-del" data-action="ask-delete" data-value="${attr}"
-                            title="${escapeHTML(t('optionsPreferences_deleteImage'))}"
-                            aria-label="${escapeHTML(t('optionsAwl_deleteLabel', full))}">${iconHTML('delete')}</button>`
-                        : ''
-                }
-                ${
-                    confirming
-                        ? `<div class="joorney-awl-confirm" role="alert">
-                            <span>${escapeHTML(t('optionsAwl_confirmRemove'))}</span>
-                            <button type="button" class="joorney-btn is-secondary is-small" data-action="remove" data-value="${attr}"
-                                aria-label="${escapeHTML(t('optionsAwl_removeLabel', full))}">${escapeHTML(t('optionsAwl_remove'))}</button>
-                            <button type="button" class="joorney-btn is-secondary is-small" data-action="keep" data-value="${attr}">${escapeHTML(t('optionsAwl_keep'))}</button>
-                        </div>`
-                        : ''
-                }
+                ${actions}
             </div>
         `;
     }
 
     addHTML() {
         if (!this.adding) {
-            return `<div class="joorney-awl-add"><button type="button" class="joorney-awl-addbtn" data-action="start-add">
-                ${iconHTML('add_photo_alternate')}<span>${escapeHTML(t('optionsAwl_add'))}</span></button></div>`;
+            return `<button type="button" class="joorney-btn is-secondary" data-action="start-add">${iconHTML('add')}${escapeHTML(t('optionsAwl_add'))}</button>`;
         }
         return `
-            <div class="joorney-awl-add"><div class="joorney-awl-addform">
-                <label class="joorney-fs-label" for="joorney_awe_loading_new_image">${escapeHTML(t('optionsPreferences_imageUrl'))}</label>
-                <input id="joorney_awe_loading_new_image" class="joorney-input joorney-awl-input" type="text" inputmode="url"
+            <label class="joorney-label" for="joorney_awe_loading_new_image">${escapeHTML(t('optionsPreferences_imageUrl'))}</label>
+            <div class="joorney-loader-form">
+                <input id="joorney_awe_loading_new_image" class="joorney-input" type="text" inputmode="url"
                     autocomplete="off" placeholder="https://example.com/loader.gif" value="${escapeHTML(this.newUrl)}"
                     ${this.error ? 'aria-invalid="true" aria-describedby="joorney_awe_loading_error"' : ''}>
-                ${this.error ? `<p class="joorney-error joorney-awl-error" id="joorney_awe_loading_error" role="alert">${iconHTML('error')}<span>${escapeHTML(this.error)}</span></p>` : ''}
-                <div class="joorney-awl-addactions">
-                    <button type="button" class="joorney-btn is-small" data-action="add">${escapeHTML(t('options_add'))}</button>
-                    <button type="button" class="joorney-btn is-secondary is-small" data-action="cancel-add">${escapeHTML(t('optionsAwl_cancel'))}</button>
-                </div>
-            </div></div>
+                <button type="button" class="joorney-btn" data-action="add">${escapeHTML(t('options_add'))}</button>
+                <button type="button" class="joorney-btn is-secondary" data-action="cancel-add">${escapeHTML(t('optionsAwl_cancel'))}</button>
+            </div>
+            ${this.error ? `<p class="joorney-error" id="joorney_awe_loading_error" role="alert">${iconHTML('error')}<span>${escapeHTML(this.error)}</span></p>` : ''}
         `;
     }
 
     render(focus) {
         const [builtIn, ...stored] = withBuiltInLoader(this.images);
         const all = [builtIn, DEFAULT_LOADER, ...stored];
-        const hasSelected = all.includes(this.selected);
-        this.tilesEl.innerHTML =
-            all
-                .map((value, idx) =>
-                    this.tileHTML(
-                        value,
-                        value === this.selected,
-                        value === this.selected || (!hasSelected && idx === 0)
-                    )
-                )
-                .join('') + this.addHTML();
+        // Nothing chosen: the first one still takes the focus
+        const tabbable = all.includes(this.selected) ? this.selected : builtIn;
+        this.tilesEl.innerHTML = all.map((value) => this.loaderHTML(value, value === tabbable)).join('');
+        this.addEl.innerHTML = this.addHTML();
 
         // A remote image that does not load must not leave an empty box
-        for (const img of this.tilesEl.querySelectorAll('.joorney-awl-pv img')) {
+        for (const img of this.tilesEl.querySelectorAll('.joorney-loader-art img')) {
             img.onerror = () => {
-                const broken = document.createElement('span');
-                broken.className = 'joorney-awl-broken';
-                broken.innerHTML = iconHTML('image');
-                img.replaceWith(broken);
+                img.parentElement.innerHTML = iconHTML('image');
             };
         }
         focus?.()?.focus({ preventScroll: true });

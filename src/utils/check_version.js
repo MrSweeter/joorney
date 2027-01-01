@@ -71,7 +71,7 @@ const ANNOUNCE_KINDS = ['release', 'info', 'warning'];
 const ANNOUNCE_MAX_ITEMS = 8;
 const ANNOUNCE_ICON = /^[a-z0-9_]{1,40}$/;
 // Route of the options page only
-const ANNOUNCE_LINK = /^\?page=page-[a-z]+(&feature=[a-zA-Z]+)?$/;
+const ANNOUNCE_LINK = /^\?page=page-[a-z]+(&feature=[a-zA-Z]+(&tab=hosts)?)?$/;
 
 function text(value, max = 600) {
     return typeof value === 'string' ? value.trim().slice(0, max) : '';

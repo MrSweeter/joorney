@@ -18,8 +18,8 @@ export default class AwesomeLoadingSharePopupFeature extends PopupCustomizableFe
     blockHTML() {
         const id = `joorney_popup_${this.imageSetting}`;
         return `
-            <div class="joorney-popup-field joorney-popup-loader">
-                <label class="joorney-popup-setting-label" for="${id}">${escapeHTML(t('optionsAwl_group'))}</label>
+            <div class="joorney-popup-field">
+                <label for="${id}">${escapeHTML(t('optionsAwl_group'))}</label>
                 <select id="${id}" class="joorney-input" data-role="image"></select>
                 <img class="joorney-popup-loader-preview" data-role="preview" alt="${escapeHTML(t('popup_loadingPreviewAlt'))}" hidden>
             </div>

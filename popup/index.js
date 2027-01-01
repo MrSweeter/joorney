@@ -26,10 +26,12 @@ import { MESSAGE_ACTION } from '../src/utils/messaging.js';
  * options/src/ui/state.js and the popup re-renders on its STATE_CHANGE event.
  */
 
-// Per browser convenience, not a setting: which categories are open (all start closed)
+// Per browser convenience, not a setting: which categories are open (categories start closed)
 const OPEN_CATEGORIES_KEY = 'joorney_popup_open_categories';
-// Folds like a category, its open state kept with theirs: no category id starts with "_"
+// These fold like a category and are kept with them: no category id starts with "_"
 const UNSUPPORTED_SECTION = '_unsupported';
+// Open unless folded: it is only listed where it is wanted, so what is kept is that it was folded
+const RUNBOT_SECTION = '_runbot_folded';
 
 window.onload = async () => {
     const [tab] = await Tabs.query({ active: true, currentWindow: true });
@@ -77,7 +79,7 @@ function renderNotWebsite() {
     document.getElementById('joorney-popup-hostinfo').textContent = t('popup_invalidWebsite');
     const root = document.getElementById('joorney-popup');
     root.innerHTML = `
-        <div class="joorney-empty joorney-popup-empty">
+        <div class="joorney-popup-message">
             <p>${escapeHTML(t('popup_invalidHelp'))}</p>
             <button type="button" class="joorney-btn is-secondary" data-action="options">${iconHTML('settings')}${escapeHTML(t('popup_openOptions'))}</button>
         </div>
@@ -101,12 +103,12 @@ function renderDisabled(tab, origin) {
     document.getElementById('joorney-popup-hostinfo').textContent = t('popup_disabled');
     const root = document.getElementById('joorney-popup');
     root.innerHTML = `
-        <div class="joorney-empty joorney-popup-empty joorney-popup-disabled">
-            <span class="joorney-popup-disabled-icon">${iconHTML('power_settings_new')}</span>
-            <p class="joorney-popup-disabled-title">${escapeHTML(t('popup_disabled'))}</p>
+        <div class="joorney-popup-message">
             <p>${escapeHTML(t('popup_disabledHelp'))}</p>
-            <button type="button" class="joorney-btn" data-action="enable">${iconHTML('power_settings_new')}${escapeHTML(t('popup_enable'))}</button>
-            <p class="joorney-popup-disabled-note">${escapeHTML(t('popup_enableReload'))}</p>
+            <p>
+                <button type="button" class="joorney-btn" data-action="enable">${escapeHTML(t('popup_enable'))}</button>
+                <small>${escapeHTML(t('popup_enableReload'))}</small>
+            </p>
             <button type="button" class="joorney-link-btn" data-action="manage">${escapeHTML(t('popup_manageDisabled'))}</button>
         </div>
     `;
@@ -192,8 +194,8 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
                     frame.id = `joorney-popup-settings-${feature.id}`;
                     frame.className = 'joorney-popup-settings';
                     frame.innerHTML = `
-                        <p class="joorney-popup-settings-off">${iconHTML('info')}<span>${escapeHTML(t('popup_settingsOff'))}</span></p>
                         <div data-role="block"></div>
+                        <p class="joorney-help is-small joorney-popup-settings-off">${escapeHTML(t('popup_settingsOff'))}</p>
                     `;
                     await module.load({
                         container: frame.querySelector('[data-role="block"]'),
@@ -204,7 +206,7 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
                     customizable.set(feature.id, module);
                     frames.set(feature.id, frame);
                 } catch (ex) {
-                    // The card and its switch still work without its settings
+                    // The row and its switch still work without its settings
                     Console.warn(ex);
                 }
             })
@@ -218,46 +220,39 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         hostEl.textContent = name;
         hostEl.title = origin;
         const info = document.getElementById('joorney-popup-hostinfo');
+        info.classList.toggle('is-warn', !odoo.versionOn);
+        info.title = odoo.versionOn ? '' : t('popup_versionOff', odoo.version);
         if (!view.showAll && !runbot.length) {
             info.textContent = t('popup_notOdoo');
             return;
         }
         const count = (view.showAll ? shown() : runbot).filter(runs).length;
+        const version = odoo.isOdoo && odoo.version ? `${t('optionsUi_versionChip', odoo.version)}, ` : '';
         const via =
             view.host === origin
                 ? ''
-                : `<span class="joorney-chip" title="${escapeHTML(t('popup_viaRegex', view.host))}">${escapeHTML(t('optionsHome_regexChip'))}</span>`;
-        // The bare version shows ("Odoo" goes without saying here), the full name is read and in the tooltip.
-        // Turned off on the Versions page: orange, as the toolbar badge on such a page
-        let versionChip = '';
-        if (odoo.isOdoo && odoo.version) {
-            const full = t('optionsUi_versionChip', odoo.version);
-            const title = odoo.versionOn ? full : t('popup_versionOff', odoo.version);
-            versionChip = `<span class="joorney-chip ${odoo.versionOn ? 'is-version' : 'is-warning'}" title="${escapeHTML(title)}"><span aria-hidden="true">${escapeHTML(odoo.version)}</span><span class="joorney-visually-hidden">${escapeHTML(full)}</span></span>`;
-        }
-        info.innerHTML = `${versionChip}<span>${escapeHTML(t('optionsHome_hostsActive', `${count}`))}</span>${via}`;
+                : `, <span title="${escapeHTML(t('popup_viaRegex', view.host))}">${escapeHTML(t('optionsHome_regexChip'))}</span>`;
+        info.innerHTML = `${escapeHTML(`${version}${t('optionsHome_hostsActive', `${count}`)}`)}${via}`;
     }
 
     function settingsToggleHTML(feature) {
         if (!frames.has(feature.id)) return '';
         const id = escapeHTML(feature.id);
         const expanded = view.expanded.has(feature.id);
-        return `<button type="button" class="joorney-popup-settings-btn" data-action="settings" data-feature="${id}" data-focus="settings:${id}" aria-expanded="${expanded}" aria-controls="joorney-popup-settings-${id}">${iconHTML('tune')}<span>${escapeHTML(t('popup_settings'))}</span>${iconHTML('expand_more', { classes: 'joorney-popup-chevron' })}</button>`;
+        const label = escapeHTML(t('optionsUi_featureSettings', featureName(feature)));
+        return `<button type="button" class="joorney-icon-btn" data-action="settings" data-feature="${id}" data-focus="settings:${id}" aria-expanded="${expanded}" aria-controls="joorney-popup-settings-${id}" aria-label="${label}" title="${label}">${iconHTML('tune')}</button>`;
     }
 
     function cardHTML(feature) {
-        const settings = settingsToggleHTML(feature);
+        const aside = settingsToggleHTML(feature);
         if (feature.limited) {
             const status = on(feature) ? t('optionsHome_status_runbotOn') : t('optionsHome_status_deactivated');
             return featureCardHTML(feature, {
                 switchOn: on(feature),
                 switchLabel: `${featureName(feature)}: ${status}`,
                 switchTitle: status,
-                muted: !on(feature),
-                category: false,
-                details: false,
                 info: false,
-                chips: settings,
+                aside,
             });
         }
         const deactivated = getFeatureState(view.settings, feature) === FEATURE_STATE.DEACTIVATED;
@@ -271,44 +266,28 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
             switchTitle: status,
             // Deactivated: no host to switch it on for, Activate takes the switch's place (as on Home)
             action: deactivated
-                ? `<button type="button" class="joorney-link-btn is-strong" data-action="activate" data-feature="${id}" data-focus="activate:${id}" aria-haspopup="menu" aria-expanded="false">${escapeHTML(t('optionsHome_activate'))}</button>`
+                ? `<button type="button" class="joorney-link-btn" data-action="activate" data-feature="${id}" data-focus="activate:${id}" aria-haspopup="menu" aria-expanded="false">${escapeHTML(t('optionsHome_activate'))}</button>`
                 : '',
-            muted: deactivated || Boolean(versionNote),
-            category: false,
-            details: false,
+            muted: deactivated || Boolean(versionNote) || !odoo.versionOn,
             info: false,
-            chips: settings,
+            aside,
         });
     }
 
-    function itemHTML(feature) {
-        const slot = frames.has(feature.id) ? `<div data-settings-slot="${escapeHTML(feature.id)}"></div>` : '';
-        return `<div class="joorney-popup-item">${cardHTML(feature)}${slot}</div>`;
-    }
-
-    // A category folds (its count stays in the heading), the Runbot section does not: it is short and only shown
-    // where it is wanted
-    function sectionHTML(title, list, { extra = '', category = undefined, counted = runs } = {}) {
-        const count = `<span class="joorney-popup-seccount">${escapeHTML(t('optionsHome_sectionCount', `${list.filter(counted).length}`, `${list.length}`))}</span>`;
-        const items = list.map(itemHTML).join('');
-        if (!category) {
-            return `
-                <section class="joorney-popup-section" aria-label="${escapeHTML(title)}">
-                    <div class="joorney-popup-sechead"><h2>${escapeHTML(title)}</h2>${extra}${count}</div>
-                    <div class="joorney-popup-list">${items}</div>
-                </section>
-            `;
-        }
-        const id = escapeHTML(category);
-        const collapsed = !view.openCategories.has(category);
+    // counted: whether the heading tells how many are on here
+    function sectionHTML(title, list, { id, collapsed, counted = true }) {
+        const count = counted
+            ? `<span class="joorney-popup-seccount">${escapeHTML(t('optionsHome_sectionCount', `${list.filter(on).length}`, `${list.length}`))}</span>`
+            : '';
+        const key = escapeHTML(id);
         return `
             <section class="joorney-popup-section" aria-label="${escapeHTML(title)}">
-                <h2 class="joorney-popup-sechead is-toggle">
-                    <button type="button" class="joorney-popup-secbtn" data-action="section" data-category="${id}" data-focus="section:${id}" aria-expanded="${!collapsed}" aria-controls="joorney-popup-list-${id}">
-                        <span class="joorney-popup-sectitle">${escapeHTML(title)}</span>${count}${iconHTML('expand_more', { classes: 'joorney-popup-chevron' })}
+                <h2 class="joorney-popup-sechead">
+                    <button type="button" class="joorney-popup-secbtn" data-action="section" data-category="${key}" data-focus="section:${key}" aria-expanded="${!collapsed}" aria-controls="joorney-popup-list-${key}">
+                        <span class="joorney-popup-sectitle">${escapeHTML(title)}</span>${count}${iconHTML('chevron_right', { classes: 'joorney-popup-chevron' })}
                     </button>
                 </h2>
-                <div id="joorney-popup-list-${id}" class="joorney-popup-list"${collapsed ? ' hidden' : ''}>${items}</div>
+                <div id="joorney-popup-list-${key}"${collapsed ? ' hidden' : ''}>${list.map(cardHTML).join('')}</div>
             </section>
         `;
     }
@@ -316,7 +295,8 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
     function html() {
         const runbotSection = runbot.length
             ? sectionHTML(t('optionsHome_runbotName'), runbot, {
-                  extra: `<span class="joorney-chip">${escapeHTML(t('optionsHome_builtIn'))}</span>`,
+                  id: RUNBOT_SECTION,
+                  collapsed: view.openCategories.has(RUNBOT_SECTION),
               })
             : '';
         const sections = categories
@@ -324,15 +304,15 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
                 sectionHTML(
                     categoryName(category),
                     fitting.filter((f) => f.category === category),
-                    { category }
+                    { id: category, collapsed: !view.openCategories.has(category), counted: odoo.versionOn }
                 )
             )
             .join('');
-        // None of them runs here: the count tells the switches, what the page gets on its other versions
         const unsupportedSection = unsupported.length
             ? sectionHTML(t('popup_notForVersion', odoo.version), unsupported, {
-                  category: UNSUPPORTED_SECTION,
-                  counted: on,
+                  id: UNSUPPORTED_SECTION,
+                  collapsed: !view.openCategories.has(UNSUPPORTED_SECTION),
+                  counted: false,
               })
             : '';
         if (!view.showAll) return `${runbotSection}${notOdooHTML()}`;
@@ -342,7 +322,7 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
 
     function notOdooHTML() {
         return `
-            <div class="joorney-empty joorney-popup-empty">
+            <div class="joorney-popup-message">
                 <p>${escapeHTML(t('popup_notOdooHelp'))}</p>
                 <button type="button" class="joorney-link-btn" data-action="show-all" data-focus="show-all">${escapeHTML(t('popup_showAnyway'))}</button>
             </div>
@@ -360,7 +340,7 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
     }
 
     function render() {
-        // Re-rendering replaces the cards: keep the focus (card controls are found again by card and action)
+        // Re-rendering replaces the rows: keep the focus (their controls are found again by row and action)
         const active = document.activeElement;
         const card = active?.closest?.('.joorney-fcard');
         const inFrame = [...frames.values()].some((frame) => frame.contains(active));
@@ -375,9 +355,20 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         for (const frame of frames.values()) frame.remove();
         root.innerHTML = html();
         for (const [id, frame] of frames) {
-            root.querySelector(`[data-settings-slot="${CSS.escape(id)}"]`)?.replaceWith(frame);
+            root.querySelector(`.joorney-fcard[data-feature-id="${CSS.escape(id)}"]`)?.append(frame);
             frame.hidden = !view.expanded.has(id);
             frame.classList.toggle('is-inactive', !on(byID(id)));
+        }
+        // One line each in the popup: the whole text is in the tooltip
+        for (const description of root.querySelectorAll('.joorney-fcard-desc')) {
+            description.title = description.textContent;
+        }
+        // Their section already says Runbot
+        for (const feature of runbot) {
+            const name = root.querySelector(
+                `.joorney-fcard[data-feature-id="${CSS.escape(feature.id)}"] .joorney-fcard-name`
+            );
+            name.textContent = featureName(feature).replace(/^\[Runbot\]\s*/, '');
         }
         headerRender();
 
@@ -387,10 +378,10 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         if (focus.startsWith('card:')) {
             const [, id, action] = focus.split(':');
             const found = root.querySelector(`.joorney-fcard[data-feature-id="${CSS.escape(id)}"]`);
-            target = action ? found?.querySelector(`[data-action="${action}"]`) : found;
+            target = found?.querySelector(action ? `[data-action="${action}"]` : '.joorney-fcard-name');
         } else {
             target = [...root.querySelectorAll('[data-focus]')].find((e) => e.dataset.focus === focus);
-            // Activated: the button is gone, its card's switch takes the focus
+            // Activated: the button is gone, its row's switch takes the focus
             if (!target && focus.startsWith('activate:')) {
                 target = root.querySelector(
                     `.joorney-fcard[data-feature-id="${CSS.escape(focus.slice(9))}"] [data-action="switch"]`
@@ -413,7 +404,13 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
 
     //#region Actions
     const ACTIONS = {
-        activate: (el) => openModeMenu({ trigger: el, feature: byID(el.dataset.feature), settings: view.settings }),
+        activate: (el) =>
+            openModeMenu({
+                trigger: el,
+                feature: byID(el.dataset.feature),
+                settings: view.settings,
+                activating: true,
+            }),
         settings: (el) => {
             const id = el.dataset.feature;
             const open = !view.expanded.has(id);
@@ -428,12 +425,12 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         },
         section: (el) => {
             const category = el.dataset.category;
-            const fold = view.openCategories.has(category);
-            if (fold) view.openCategories.delete(category);
+            const open = el.getAttribute('aria-expanded') !== 'true';
+            if (view.openCategories.has(category)) view.openCategories.delete(category);
             else view.openCategories.add(category);
             saveSet(OPEN_CATEGORIES_KEY, view.openCategories);
-            el.setAttribute('aria-expanded', `${!fold}`);
-            document.getElementById(`joorney-popup-list-${category}`).hidden = fold;
+            el.setAttribute('aria-expanded', `${open}`);
+            document.getElementById(`joorney-popup-list-${category}`).hidden = !open;
         },
     };
 
@@ -447,9 +444,7 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         const el = event.target.closest('[data-action]');
         if (el && root.contains(el) && ACTIONS[el.dataset.action]) ACTIONS[el.dataset.action](el);
     });
-    // The popup keeps each card on one line: no expanded description
     bindFeatureCards(root, {
-        expandable: false,
         onSwitch: (id, value) => {
             const feature = byID(id);
             return feature.limited ? setFeatureActive(feature, value) : setHostFeature(view.host, feature, value);
