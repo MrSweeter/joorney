@@ -235,8 +235,16 @@
         "message": "Material Symbols, icons",
         "description": "Credit in the footer"
     },
+    "site_footer_confetti": {
+        "message": "canvas-confetti, effects",
+        "description": "Credit in the footer"
+    },
+    "site_footer_fonts": {
+        "message": "Google Fonts, Roboto and Caveat",
+        "description": "Credit in the footer, the names of two fonts"
+    },
     "site_footer_thanksPhone": {
-        "message": "Thanks to SunriseSunset.io and Material Symbols",
+        "message": "Thanks to SunriseSunset.io, Material Symbols, canvas-confetti and Google Fonts",
         "description": "Credits in the footer of a phone"
     },
     "site_footer_license": {
@@ -248,7 +256,7 @@
         "description": "License in the footer of a phone"
     },
     "site_footer_trademark": {
-        "message": "Odoo is a trademark of Odoo S.A.",
+        "message": "Odoo is a trademark of Odoo S.A. Joorney is not an official Odoo product.",
         "description": "Last line of the footer"
     },
     "site_feature_previous": {

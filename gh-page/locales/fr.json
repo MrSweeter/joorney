@@ -182,8 +182,14 @@
     "site_footer_icons": {
         "message": "Material Symbols, icônes"
     },
+    "site_footer_confetti": {
+        "message": "canvas-confetti, effets"
+    },
+    "site_footer_fonts": {
+        "message": "Google Fonts, Roboto et Caveat"
+    },
     "site_footer_thanksPhone": {
-        "message": "Merci à SunriseSunset.io et Material Symbols"
+        "message": "Merci à SunriseSunset.io, Material Symbols, canvas-confetti et Google Fonts"
     },
     "site_footer_license": {
         "message": "Licence MIT, 2023 - $1, Gaëtan Vanden Bergh (MrSweeter)"
@@ -192,7 +198,7 @@
         "message": "Licence MIT"
     },
     "site_footer_trademark": {
-        "message": "Odoo est une marque d'Odoo S.A."
+        "message": "Odoo est une marque d'Odoo S.A. Joorney n'est pas un produit officiel d'Odoo."
     },
     "site_feature_previous": {
         "message": "Précédente"
