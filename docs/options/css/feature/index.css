@@ -50,8 +50,14 @@
     opacity: 1;
 }
 
-/* Two columns, or the lists and the tiles of Ambient: the rest reads better narrow */
-.joorney-fpage-set:not(.is-awesomeStyle, .is-contextOdooMenus, .is-ambient),
+/* Two columns, or tiles: the rest reads better narrow */
+.joorney-fpage-set:not(
+    .is-awesomeStyle,
+    .is-contextOdooMenus,
+    .is-ambient,
+    .is-awesomeLoadingSmall,
+    .is-awesomeLoadingLarge
+),
 .joorney-fpage-add > div {
     max-width: 760px;
 }
