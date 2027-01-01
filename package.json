@@ -13,7 +13,8 @@
         "clean-build": "rm -rf ./bundle && rm -rf ./docs",
         "cloc": "cloc --exclude-dir=node_modules,bundle,docs,lib .",
         "i18n-check": "node scripts/i18n_check.js",
-        "examples-check": "node scripts/examples_check.js"
+        "examples-check": "node scripts/examples_check.js",
+        "options-check": "node scripts/options_check/index.js"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.4",
