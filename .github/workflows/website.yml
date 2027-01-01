@@ -1,0 +1,60 @@
+name: Website
+
+on:
+    # The release tags (RELEASING.md), not the archive/* ones
+    push:
+        tags: ["[0-9]+.[0-9]+.[0-9]+"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: website
+    # Never cut a deployment half way
+    cancel-in-progress: false
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The whole history, to find the tag in master
+                  fetch-depth: 0
+            - name: The tag is on master
+              if: github.ref_type == 'tag'
+              run: |
+                  if ! git merge-base --is-ancestor HEAD origin/master; then
+                      echo "::error::$GITHUB_REF_NAME is not on master"
+                      exit 1
+                  fi
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: "24"
+                  cache: npm
+            - run: npm ci
+            # Not `npm run prod`: it would also zip into store/artefacts, which only a release changes.
+            - run: npm run build
+              env:
+                  NODE_ENV: production
+            - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+              with:
+                  path: docs
+
+    deploy:
+        needs: build
+        # By hand from master: a fix of the website that can't wait for a release. Other branches only build.
+        if: github.ref_type == 'tag' || github.ref == 'refs/heads/master'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

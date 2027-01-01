@@ -35,6 +35,8 @@ Thank you for considering contributing to this project! Below is a guide on how 
 2. **Load the Extension**: Follow [this guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) to load the unpacked extension.
 3. **Reload if Needed**: Depending on the changes, you might need to reload the extension. See [here](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#reload) for instructions.
 
+`npm run build` (and `npm run dev`) also writes the website to `docs/`. Don't commit this folder: the `Website` workflow builds and deploys the website when a release is tagged on `master`, or when it is run by hand from `master`.
+
 ## Preparing for Release
 
 1. **Update Files**:

@@ -65,6 +65,7 @@ The zip on the store must always come from the tagged commit on `master`.
     - `git tag X.Y.Z`
     - `git push origin X.Y.Z` (only this tag, not local helper tags)
 3. **Check the links of the listing**
+    - The `Website` workflow of the tag is green in the Actions tab: it deploys the website
     - The privacy policy URL loads and matches [PRIVACY.md](./PRIVACY.md)
     - The homepage and support URLs load
 4. **Chrome Web Store**
