@@ -72,10 +72,11 @@ export const ambients = {
                 name: 'New Year, Countdown',
                 nameKey: 'ambient_newYearCountdown',
                 id: 'new-year-evt',
-                // Not once a day: a page loaded again during its only minute must not stop it
+                // Not once a day: a page loaded again during its few seconds must not stop it
                 modes: ['every', 'still', 'off'],
-                date_from: `${new Date().getFullYear()}-12-31T23:59:30`,
-                date_to: `${new Date().getFullYear() + 1}-01-01T00:00:30`,
+                // The last 10 seconds of the year, then the time to end its show
+                date_from: `${new Date().getFullYear()}-12-31T23:59:50`,
+                date_to: `${new Date().getFullYear() + 1}-01-01T00:00:10`,
             },
         ],
     },

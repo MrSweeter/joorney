@@ -1,7 +1,7 @@
 import { addStamp } from './stamps.js';
 
-// A countdown long enough to see the two sizes of digits
-const PREVIEW_LEFT = 12;
+// The whole countdown, as on a home menu already open (date_from of the ambient)
+const PREVIEW_LEFT = 10;
 
 /**
  * What the scene of an ambient needs to know (FESTIVE_SCENES create)

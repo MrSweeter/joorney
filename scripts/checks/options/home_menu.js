@@ -159,6 +159,9 @@ export async function findHomeMenuProblems() {
     check(!findLayer('.is-over'), 'the day before: the countdown plays');
     odoo.setTime(`${YEAR}-12-31T23:59:40`);
     await pause(150);
+    check(findLayer() && !findLayer('.is-over'), '20 seconds before midnight: not the effect of the day');
+    odoo.setTime(`${YEAR}-12-31T23:59:52`);
+    await pause(150);
     check(findLayer('.is-over'), 'left open since the day before: no countdown');
     feature.unload();
 
