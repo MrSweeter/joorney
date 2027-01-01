@@ -637,6 +637,12 @@ export const ACTIONS = [
             const isChosen = (design) =>
                 document.querySelector(`#joorney-ambient-snow [data-value="${design}"]`).ariaChecked === 'true';
             await expect(() => isChosen('globe'), 'the snow globe is the default');
+            await press('#joorney-ambient-snow [data-value="globe"]', 'ArrowRight');
+            await expectStored('ambientSnow', 'ball');
+            await expect(() => {
+                const icon = document.querySelector('#joorney-ambient-snow [data-value="ball"] .o_app_icon');
+                return getComputedStyle(icon).clipPath.startsWith('circle(');
+            }, 'the app icons are round in their globe');
             await click('#joorney-ambient-snow [data-value="cap"]');
             await expectStored('ambientSnow', 'cap');
             await press('#joorney-ambient-snow [data-value="cap"]', 'ArrowRight');

@@ -2995,6 +2995,10 @@
         "message": "Snow globe",
         "description": "Ambient options page: design of the snow on the app icons, snow falling inside the icon"
     },
+    "optionsAmbient_snowBall": {
+        "message": "Globe on its stand",
+        "description": "Ambient options page: design of the snow on the app icons, each icon becomes a round snow globe with a small stand"
+    },
     "optionsAmbient_snowCap": {
         "message": "Snow cap",
         "description": "Ambient options page: design of the snow on the app icons, snow lying on top of the icon"
