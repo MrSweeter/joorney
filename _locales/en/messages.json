@@ -1735,14 +1735,6 @@
         "message": "Switch a feature, choose where it runs, customize it.",
         "description": "Onboarding checklist: tour subtitle (a feature page)"
     },
-    "checklist_tourSettings_title": {
-        "message": "Settings",
-        "description": "Onboarding checklist: tour title (Settings page)"
-    },
-    "checklist_tourSettings_description": {
-        "message": "Language, Home page and sites where Joorney is disabled.",
-        "description": "Onboarding checklist: tour subtitle (Settings page)"
-    },
     "checklist_home_addHost_name": {
         "message": "Add a host",
         "description": "Onboarding checklist: step title"
@@ -1831,22 +1823,6 @@
         "message": "Customize the feature here. Only features with options have this card: open Theme Switch to try it, or tick this step by hand.",
         "description": "Onboarding checklist: step description"
     },
-    "checklist_settings_language_name": {
-        "message": "Language",
-        "description": "Onboarding checklist: step title"
-    },
-    "checklist_settings_language_description": {
-        "message": "Choose the language of Joorney: system, Odoo or a fixed one. The page reloads.",
-        "description": "Onboarding checklist: step description"
-    },
-    "checklist_settings_hostsView_name": {
-        "message": "Home page view",
-        "description": "Onboarding checklist: step title"
-    },
-    "checklist_settings_hostsView_description": {
-        "message": "Switch the Home page between the simple view and the advanced matrix.",
-        "description": "Onboarding checklist: step description"
-    },
     "checklist_tourVersions_title": {
         "message": "Versions",
         "description": "Onboarding checklist: tour title (Versions page)"
@@ -1863,14 +1839,6 @@
         "message": "Set up your notification preferences!",
         "description": "Onboarding checklist: tour subtitle (Notifications page)"
     },
-    "checklist_tourTechnical_title": {
-        "message": "Technical / Developers",
-        "description": "Onboarding checklist: tour title (Technical/Developers page)"
-    },
-    "checklist_tourTechnical_description": {
-        "message": "Welcome to the dark side, we have cookies!",
-        "description": "Onboarding checklist: tour subtitle (Developers page), Star Wars joke"
-    },
     "checklist_markAllDone_tooltip": {
         "message": "Wave a magic wand and deem all steps magically done!",
         "description": "Onboarding checklist: tooltip of the icon marking all steps of the tour as done"
@@ -1878,46 +1846,6 @@
     "checklist_restart": {
         "message": "Restart",
         "description": "Onboarding checklist: button to restart the current tour"
-    },
-    "checklist_technical_experimentalOption_name": {
-        "message": "Experimental / Advanced",
-        "description": "Onboarding checklist step title"
-    },
-    "checklist_technical_experimentalOption_description": {
-        "message": "Advanced options for informed users.",
-        "description": "Onboarding checklist step description"
-    },
-    "checklist_technical_addWAFallback_name": {
-        "message": "Window Actions - No access",
-        "description": "Onboarding checklist step title (Odoo 'Window Action' records)"
-    },
-    "checklist_technical_addWAFallback_description": {
-        "message": "You don't have access to 'Window Action' records? Add a model fallback here.",
-        "description": "Onboarding checklist step description"
-    },
-    "checklist_technical_removeWAFallback_name": {
-        "message": "Window Actions - Removal",
-        "description": "Onboarding checklist step title"
-    },
-    "checklist_technical_removeWAFallback_description": {
-        "message": "Revoke or adjust the fallback for 'Window Action' records as needed.",
-        "description": "Onboarding checklist step description"
-    },
-    "checklist_technical_extensionState_name": {
-        "message": "Extension State",
-        "description": "Onboarding checklist step title"
-    },
-    "checklist_technical_onboardingProgress_name": {
-        "message": "Onboarding progression",
-        "description": "Onboarding checklist step title"
-    },
-    "checklist_technical_extensionFeaturesConfiguration_name": {
-        "message": "Feature Setup",
-        "description": "Onboarding checklist step title"
-    },
-    "checklist_technical_extensionConfiguration_name": {
-        "message": "User Configuration",
-        "description": "Onboarding checklist step title"
     },
     "checklist_toast_showMe_name": {
         "message": "Notification Look",

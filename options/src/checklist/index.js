@@ -2,8 +2,6 @@ import { StorageLocal } from '../../../src/utils/browser';
 import { store as featureStore } from './steps/feature.js';
 import { store as featuresStore } from './steps/features.js';
 import { store as homeStore } from './steps/home.js';
-import { store as settingsStore } from './steps/settings.js';
-import { store as technicalStore } from './steps/technical.js';
 import { store as toastsStore } from './steps/toast.js';
 import { store as versionsStore } from './steps/versions.js';
 
@@ -15,25 +13,16 @@ export class Checklist {
     static guide = undefined;
 }
 
-// Tours offered in turn (the technical one is debug only and not part of the walk), in the order of the menu
-export const TOUR_ORDER = [
-    'tour_hostControls',
-    'tour_features',
-    'tour_preferences',
-    'tour_settings',
-    'tour_versions',
-    'tour_toasts',
-];
+// Tours in the order of the menu
+export const TOUR_ORDER = ['tour_hostControls', 'tour_features', 'tour_preferences', 'tour_versions', 'tour_toasts'];
 
 export async function getOnboardingProgressData() {
     const progress = await StorageLocal.get({
         ...homeStore,
         ...featuresStore,
         ...featureStore,
-        ...settingsStore,
         ...versionsStore,
         ...toastsStore,
-        ...technicalStore,
     });
     return progress;
 }

@@ -106,7 +106,7 @@ async function loadDisabledSites() {
 // Options menu entry, see options/menu.js
 export const PAGE = {
     id: 'page-configuration',
-    tour: 'tour_settings',
+    tour: undefined,
     labelKey: 'options_menu_settings',
     path: './pages/configuration/index.html',
     loader: loadPage,

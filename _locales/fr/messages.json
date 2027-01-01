@@ -1392,12 +1392,6 @@
     "checklist_tourFeature_description": {
         "message": "Activez une fonctionnalité, choisissez où elle s'exécute, personnalisez-la."
     },
-    "checklist_tourSettings_title": {
-        "message": "Paramètres"
-    },
-    "checklist_tourSettings_description": {
-        "message": "Langue, page d'accueil et sites désactivés."
-    },
     "checklist_home_addHost_name": {
         "message": "Ajouter un hôte"
     },
@@ -1464,18 +1458,6 @@
     "checklist_feature_settings_description": {
         "message": "Personnalisez la fonctionnalité ici. Seules les fonctionnalités avec options ont cette carte : ouvrez Theme Switch pour essayer, ou cochez cette étape à la main."
     },
-    "checklist_settings_language_name": {
-        "message": "Langue"
-    },
-    "checklist_settings_language_description": {
-        "message": "Choisissez la langue de Joorney : système, Odoo ou une langue fixe. La page se recharge."
-    },
-    "checklist_settings_hostsView_name": {
-        "message": "Vue de la page d'accueil"
-    },
-    "checklist_settings_hostsView_description": {
-        "message": "Faites passer la page Accueil de la vue simple à la matrice avancée."
-    },
     "checklist_tourVersions_title": {
         "message": "Versions"
     },
@@ -1488,47 +1470,11 @@
     "checklist_tourToasts_description": {
         "message": "Configurez vos préférences de notification !"
     },
-    "checklist_tourTechnical_title": {
-        "message": "Technique / Développeurs"
-    },
-    "checklist_tourTechnical_description": {
-        "message": "Bienvenue du côté obscur, nous avons des cookies !"
-    },
     "checklist_markAllDone_tooltip": {
         "message": "Agitez une baguette magique et considérez toutes les étapes comme terminées !"
     },
     "checklist_restart": {
         "message": "Recommencer"
-    },
-    "checklist_technical_experimentalOption_name": {
-        "message": "Expérimental / Avancé"
-    },
-    "checklist_technical_experimentalOption_description": {
-        "message": "Options avancées pour utilisateurs avertis."
-    },
-    "checklist_technical_addWAFallback_name": {
-        "message": "Actions de fenêtre - Pas d'accès"
-    },
-    "checklist_technical_addWAFallback_description": {
-        "message": "Vous n'avez pas accès aux enregistrements « Action de fenêtre » ? Ajoutez un modèle de repli ici."
-    },
-    "checklist_technical_removeWAFallback_name": {
-        "message": "Actions de fenêtre - Suppression"
-    },
-    "checklist_technical_removeWAFallback_description": {
-        "message": "Révoquez ou ajustez le repli pour les enregistrements « Action de fenêtre » selon vos besoins."
-    },
-    "checklist_technical_extensionState_name": {
-        "message": "État de l'extension"
-    },
-    "checklist_technical_onboardingProgress_name": {
-        "message": "Progression de la découverte"
-    },
-    "checklist_technical_extensionFeaturesConfiguration_name": {
-        "message": "Configuration des fonctionnalités"
-    },
-    "checklist_technical_extensionConfiguration_name": {
-        "message": "Configuration utilisateur"
     },
     "checklist_toast_showMe_name": {
         "message": "Apparence des notifications"
