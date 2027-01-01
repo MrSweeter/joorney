@@ -1,0 +1,706 @@
+const MENUS = 'contextOdooMenusContextMenu';
+const isMenu = (menus, path, active, favorite) =>
+    Object.values(menus).some((menu) => menu.path === path && menu.active === active && menu.favorite === favorite);
+
+// The coordinates of each place tried must not leave the computer (PRIVACY.md)
+function countRequests() {
+    const counter = { requests: 0 };
+    globalThis.fetch = async () => {
+        counter.requests++;
+        return Response.json({});
+    };
+    return counter;
+}
+
+/**
+ * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
+ * - page, feature, with: the options page, as in index.js; situation: the popup instead
+ * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
+ */
+export const ACTIONS = [
+    {
+        name: 'announcement-toggle',
+        page: 'home',
+        run: async ({ click, expect, expectStored }) => {
+            await click('[data-announce="close"]');
+            await expect(() => document.getElementById('joorney-announcement').hidden, 'the announcement is hidden');
+            await expectStored('journey_announces', (closed) => Object.keys(closed).length === 1, 'local');
+            await click('#joorney-announce-toggle');
+            await expect(() => !document.getElementById('joorney-announcement').hidden, 'the announcement is back');
+            await expectStored('journey_announces', (closed) => Object.keys(closed).length === 0, 'local');
+        },
+    },
+    {
+        name: 'home-switch-feature',
+        page: 'home',
+        run: async ({ click, expectStored }) => {
+            await click('[data-feature-id="assignMeTask"] [data-action="switch"]');
+            await expectStored(
+                'originsFilterOrigins',
+                (hosts) => hosts['https://mycompany.odoo.com'].assignMeTask === undefined
+            );
+        },
+    },
+    // Settings of the features
+    {
+        name: 'settings-theme-hours',
+        page: 'feature',
+        feature: 'themeSwitch',
+        run: async ({ click, type, expect, expectStored }) => {
+            for (const mode of ['autoDark', 'autoLight', 'system', 'dynamicTime']) {
+                await click(`#joorney_theme_switch_mode [data-value="${mode}"]`);
+                await expectStored('themeSwitchMode', mode);
+            }
+            await type('#joorney_theme_switch_dark_start', '21:15');
+            await expectStored('themeSwitchDarkStartTime', '21:15');
+            await type('#joorney_theme_switch_dark_stop', '06:45');
+            await expectStored('themeSwitchDarkStopTime', '06:45');
+            await chrome.storage.sync.set({ themeSwitchMode: 'autoDark' });
+            const dark = document.querySelector('#joorney_theme_switch_mode [data-value="autoDark"]');
+            await expect(() => dark.getAttribute('aria-checked') === 'true', 'a mode chosen in the popup is shown');
+        },
+    },
+    {
+        name: 'settings-theme-place',
+        page: 'feature',
+        feature: 'themeSwitch',
+        run: async ({ click, type, expect, expectStored }) => {
+            const counter = countRequests();
+            await click('#joorney_theme_switch_mode [data-value="dynamicLocation"]');
+            await expectStored('themeSwitchMode', 'dynamicLocation');
+            await type('#joorney_theme_switch_place', 'Paris');
+            await expectStored('themeSwitchLocationLatitude', 48.8566);
+            await expectStored('themeSwitchLocationLongitude', 2.3522);
+            await type('#joorney_theme_switch_place', '');
+            const latitude = document.getElementById('joorney_theme_switch_latitude');
+            await expect(() => !latitude.readOnly, 'custom coordinates can be typed');
+            await type('#joorney_theme_switch_latitude', '95');
+            await expect(() => latitude.getAttribute('aria-invalid') === 'true', '95 is refused');
+            await expectStored('themeSwitchLocationLatitude', 48.8566);
+            await type('#joorney_theme_switch_latitude', '51,5');
+            await expectStored('themeSwitchLocationLatitude', 51.5);
+            navigator.geolocation.getCurrentPosition = (done) => done({ coords: { latitude: 40.7, longitude: -74 } });
+            await click('#joorney_theme_switch_get_location_button');
+            await expectStored('themeSwitchLocationLatitude', 40.7);
+            await expectStored('themeSwitchLocationLongitude', -74);
+            const day = document.getElementById('joorney_theme_switch_day');
+            await expect(() => day.textContent.trim(), 'the text in place of the times');
+            const today = new Date();
+            await chrome.storage.local.set({
+                joorney_sunrise: 524,
+                joorney_sunset: 1003,
+                joorney_date: `${today.getMonth() + 1}-${today.getDate()}-${today.getFullYear()}`,
+                joorney_latitude: 40.7,
+                joorney_longitude: -74,
+                joorney_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            });
+            await expect(() => day.querySelector('.joorney-ts-day'), 'the times an Odoo page asked');
+            await expect(() => counter.requests === 0, 'no coordinates sent from the options page');
+        },
+    },
+    {
+        name: 'settings-keys',
+        page: 'feature',
+        feature: 'themeSwitch',
+        run: async ({ click, press, expect, expectStored }) => {
+            await click('#joorney_theme_switch_mode [data-value="autoDark"]');
+            await expectStored('themeSwitchMode', 'autoDark');
+            const dark = '#joorney_theme_switch_mode [data-value="autoDark"]';
+            await expect(() => press(dark, 'ArrowLeft', { altKey: true }), 'Alt+Left is for the browser');
+            await press(dark, 'ArrowLeft');
+            await expectStored('themeSwitchMode', (mode) => mode !== 'autoDark');
+        },
+    },
+    {
+        name: 'settings-pin-message',
+        page: 'feature',
+        feature: 'pinMessage',
+        run: async ({ click, expectStored }) => {
+            await click('[data-setting="pinMessageSelfAuthorEnabled"]');
+            await expectStored('pinMessageSelfAuthorEnabled', false);
+            await click('[data-setting="pinMessageDefaultShown"]');
+            await expectStored('pinMessageDefaultShown', true);
+        },
+    },
+    {
+        name: 'settings-loader-choice',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, press, expectStored }) => {
+            await click('#joorney_awe_loading_tiles [role="radio"][data-value=""]');
+            await expectStored('awesomeLoadingSmallImage', '');
+            await press('#joorney_awe_loading_tiles [role="radio"][data-value=""]', 'ArrowLeft');
+            await expectStored('awesomeLoadingSmallImage', 'joorney://loader');
+        },
+    },
+    {
+        name: 'settings-loader-own-image',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, type, find, expectStored }) => {
+            const image = 'https://example.com/my-loader.gif';
+            await click('[data-action="start-add"]');
+            await type('#joorney_awe_loading_new_image', 'http://example.com/no.gif');
+            await click('[data-action="add"]');
+            await find('#joorney_awe_loading_error');
+            await type('#joorney_awe_loading_new_image', image);
+            await click('[data-action="add"]');
+            await expectStored('awesomeLoadingImages', (images) => images.includes(image) && images.length === 4);
+            await expectStored('awesomeLoadingSmallImage', image);
+            await click(`[data-action="ask-delete"][data-value="${image}"]`);
+            await click(`[data-action="remove"][data-value="${image}"]`);
+            await expectStored('awesomeLoadingImages', (images) => !images.includes(image) && images.length === 3);
+            await expectStored('awesomeLoadingSmallImage', 'joorney://loader');
+        },
+    },
+    {
+        name: 'settings-style',
+        page: 'feature',
+        feature: 'awesomeStyle',
+        run: async ({ click, type, find, expect, expectStored }) => {
+            await type('#joorney_awe_style_css', '.o_nav { color: red; }');
+            await click('#joorney_awe_style_save');
+            await expectStored('awesomeStyleCSS', '.o_nav { color: red; }');
+            await type('#joorney_awe_style_css', '.o_nav { color: blue; }');
+            const saveKeys = { key: 's', ctrlKey: true, bubbles: true, cancelable: true };
+            const field = document.getElementById('joorney_awe_style_css');
+            await expect(() => !field.readOnly, 'the field is usable after a save');
+            field.dispatchEvent(new KeyboardEvent('keydown', saveKeys));
+            await expectStored('awesomeStyleCSS', '.o_nav { color: blue; }');
+            await expect(() => !field.readOnly, 'the field is usable after a save');
+            await type('#joorney_awe_style_css', 'a'.repeat(9000));
+            await click('#joorney_awe_style_save');
+            await find('#joorney_awe_style_error');
+            await expectStored('awesomeStyleCSS', '.o_nav { color: blue; }');
+        },
+    },
+    {
+        name: 'settings-unfocus-switches',
+        page: 'feature',
+        feature: 'unfocusApp',
+        run: async ({ click, expectStored }) => {
+            await click('[data-setting="unfocusAppReorderEnabled"]');
+            await expectStored('unfocusAppReorderEnabled', true);
+            await click('[data-setting="unfocusAppShareEnabled"]');
+            await expectStored('unfocusAppShareEnabled', true);
+        },
+    },
+    {
+        name: 'settings-unfocus-images',
+        page: 'feature',
+        feature: 'unfocusApp',
+        run: async ({ click, type, find, expectStored }) => {
+            const image = 'https://example.com/sky.png';
+            for (const [side, key, original] of [
+                ['light', 'unfocusAppLightImageURL', 'https://i.imgur.com/AkTvOga.png'],
+                ['dark', 'unfocusAppDarkImageURL', 'https://i.imgur.com/YzShNtH.png'],
+            ]) {
+                const field = `#joorney_unfocus_app_${side}_image`;
+                await type(`${field}_input`, image);
+                await expectStored(key, image);
+                await type(`${field}_input`, 'http://example.com/sky.png');
+                await find(`${field}_error`);
+                await expectStored(key, image);
+                await click(`${field}_reset`);
+                await expectStored(key, original);
+                await type(`${field}_input`, image);
+                await click(`${field}_reset`);
+                await click(`${field}_undo`);
+                await expectStored(key, image);
+            }
+        },
+    },
+    {
+        name: 'settings-unfocus-apps',
+        page: 'feature',
+        feature: 'unfocusApp',
+        run: async ({ click, press, expectStored }) => {
+            const host = 'https://mycompany.odoo.com';
+            const inHost = (selector) => `#joorney_unfocus_app_hosts [data-origin="${host}"] ${selector}`;
+            await click(inHost('[aria-expanded="false"]'));
+            await click(inHost('[data-app="fleet.menu_root"] [data-state="2"]'));
+            await expectStored('unfocusAppOrigins', (hosts) => hosts[host]['fleet.menu_root'] === 2);
+            await press(inHost('[data-app="crm.crm_menu_root"] [data-state="2"]'), 'ArrowRight');
+            await expectStored('unfocusAppOrigins', (hosts) => hosts[host]['crm.crm_menu_root'] === 0);
+            await click(inHost('[data-app="crm.crm_menu_root"] [data-state="1"]'));
+            await expectStored('unfocusAppOrigins', (hosts) => !('crm.crm_menu_root' in hosts[host]));
+            await click(inHost('[data-action="undo"]'));
+            await expectStored('unfocusAppOrigins', (hosts) => hosts[host]['crm.crm_menu_root'] === 0);
+            await click(inHost('[data-action="forget"]'));
+            await click(inHost('[data-action="cancel"]'));
+            await click(inHost('[data-action="forget"]'));
+            await click(inHost('.joorney-ask [data-action="forget"]'));
+            await expectStored('unfocusAppOrigins', (hosts) => Object.keys(hosts).join() === 'http://localhost:8069');
+        },
+    },
+    {
+        name: 'settings-menus-add',
+        page: 'feature',
+        feature: 'contextOdooMenus',
+        run: async ({ click, type, press, find, expectStored }) => {
+            await type('#joorney_contextOdooMenus_new_path', 'Technical/Actions/Actions');
+            await click('#joorney_contextOdooMenus_new_save');
+            await find('#joorney_contextOdooMenus_new_error');
+            await expectStored(MENUS, (menus) => Object.keys(menus).length === 8);
+            await type('#joorney_contextOdooMenus_new_path', 'Sales/Orders/Quotations');
+            await click('#joorney_contextOdooMenus_new_save');
+            await expectStored(MENUS, (menus) => isMenu(menus, 'Sales/Orders/Quotations', true, false));
+            await type('#joorney_contextOdooMenus_new_path', 'Lunch / My Lunch');
+            await press('#joorney_contextOdooMenus_new_path', 'Enter');
+            await expectStored(MENUS, (menus) => isMenu(menus, 'Lunch / My Lunch', true, false));
+        },
+    },
+    {
+        name: 'settings-menus-star-and-move',
+        page: 'feature',
+        feature: 'contextOdooMenus',
+        run: async ({ click, press, find, expect, expectStored }) => {
+            const paths = ['Settings/General Settings', 'Technical/User Interface/Views', 'Users & Companies/Users'];
+            const isOrder = (order) => (menus) =>
+                Object.values(menus)
+                    .filter(({ favorite }) => favorite)
+                    .sort((a, b) => a.order - b.order)
+                    .map(({ path }) => paths.indexOf(path))
+                    .join('') === order;
+            const inRow = (id, action) => `[data-action="${action}"][data-id="${id}"]`;
+            // Drawn again once saved: the next click is on the new row, like the one of a user
+            await click(inRow('default_settings', 'favorite'));
+            await find(inRow('default_settings', 'grip'));
+            await click(inRow('default_technical_views', 'favorite'));
+            await find(inRow('default_technical_views', 'grip'));
+            await click(inRow('default_users', 'menu'));
+            await click(inRow('default_users', 'move'));
+            await find(inRow('default_users', 'grip'));
+            await expectStored(MENUS, isOrder('012'));
+            await press(inRow('default_users', 'grip'), 'ArrowUp');
+            await expect(() => document.activeElement.dataset.action === 'grip', 'the focus stays on the grip');
+            await expectStored(MENUS, isOrder('021'));
+            const dataTransfer = new DataTransfer();
+            const drag = async (type, id) =>
+                (await find(`[data-id="${id}"][draggable="true"]`)).dispatchEvent(
+                    new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true })
+                );
+            await drag('dragstart', 'default_technical_views');
+            await drag('dragover', 'default_settings');
+            await drag('drop', 'default_settings');
+            await expectStored(MENUS, isOrder('102'));
+            await click(inRow('default_users', 'favorite'));
+            await expectStored(MENUS, isOrder('10'));
+        },
+    },
+    {
+        name: 'settings-menus-off-edit-delete',
+        page: 'feature',
+        feature: 'contextOdooMenus',
+        run: async ({ click, type, press, find, expectStored }) => {
+            await click('[data-action="toggle"][data-id="default_settings"]');
+            await find('[data-action="toggle"][data-id="default_settings"][aria-checked="false"]');
+            await expectStored(MENUS, (menus) => isMenu(menus, 'Settings/General Settings', false, false));
+            await click('[data-action="menu"][data-id="default_users"]');
+            await click('[data-action="edit"][data-id="default_users"]');
+            await type('#joorney_contextOdooMenus_edit_path', 'Users & Companies/Groups');
+            await click('[data-action="save-edit"][data-id="default_users"]');
+            await find('[data-action="menu"][data-id="default_users"]');
+            await expectStored(MENUS, (menus) => menus.default_users.path === 'Users & Companies/Groups');
+            await click('[data-action="menu"][data-id="default_users"]');
+            await click('[data-action="edit"][data-id="default_users"]');
+            await type('#joorney_contextOdooMenus_edit_path', 'Users & Companies/Companies');
+            await press('#joorney_contextOdooMenus_edit_path', 'Enter');
+            await find('[data-action="menu"][data-id="default_users"]');
+            await expectStored(MENUS, (menus) => menus.default_users.path === 'Users & Companies/Companies');
+            await click('[data-action="menu"][data-id="default_users"]');
+            await click('[data-action="delete"][data-id="default_users"]');
+            await click('[data-action="confirm-delete"][data-id="default_users"]');
+            await expectStored(MENUS, (menus) => !menus.default_users && Object.keys(menus).length === 7);
+            await click('[data-action="delete-all"]');
+            await click('[data-action="confirm-delete-all"]');
+            await expectStored(MENUS, {});
+            await click('[data-action="add-defaults"]');
+            await expectStored(MENUS, (menus) => Object.keys(menus).length === 8);
+        },
+    },
+
+    // Popup
+    {
+        name: 'popup-switch-feature',
+        situation: 'ok',
+        run: async ({ click, find, expectStored }) => {
+            const section = await find('[data-category="productivity"]');
+            if (section.getAttribute('aria-expanded') === 'false') section.click();
+            await click('[data-feature-id="assignMeTask"] [data-action="switch"]');
+            await expectStored(
+                'originsFilterOrigins',
+                (hosts) => hosts['https://mycompany.odoo.com'].assignMeTask === undefined
+            );
+        },
+    },
+    {
+        name: 'popup-switch-nested',
+        situation: 'ok',
+        run: async ({ click, find, expectStored }) => {
+            const section = await find('[data-category="ui"]');
+            if (section.getAttribute('aria-expanded') === 'false') section.click();
+            await click('[data-action="settings"][data-feature="unfocusApp"]');
+            const option = await find('[data-setting="unfocusAppShareEnabled"]');
+            const next = option.getAttribute('aria-checked') !== 'true';
+            option.click();
+            await expectStored('unfocusAppShareEnabled', next);
+        },
+    },
+    {
+        name: 'popup-theme-mode',
+        situation: 'ok',
+        run: async ({ click, find, type, expectStored }) => {
+            // Theme Switch stops before 19.0: it is listed with the features not for this page
+            const section = await find('[data-category="_unsupported"]');
+            if (section.getAttribute('aria-expanded') === 'false') section.click();
+            await click('[data-action="settings"][data-feature="themeSwitch"]');
+            await type('#joorney_theme_switch_mode_switcher', 'dynamicLocation');
+            await expectStored('themeSwitchMode', 'dynamicLocation');
+            await find('#joorney_theme_switch_place_switcher');
+        },
+    },
+    {
+        name: 'popup-loader',
+        situation: 'ok',
+        run: async ({ click, find, type, expectStored }) => {
+            const section = await find('[data-category="ui"]');
+            if (section.getAttribute('aria-expanded') === 'false') section.click();
+            await click('[data-action="settings"][data-feature="awesomeLoadingSmall"]');
+            const list = await find('#joorney_popup_awesomeLoadingSmallImage');
+            const { value } = list.options[1];
+            await type('#joorney_popup_awesomeLoadingSmallImage', value);
+            await expectStored('awesomeLoadingSmallImage', value);
+        },
+    },
+    {
+        name: 'popup-power',
+        situation: 'ok',
+        run: async ({ click, expectStored }) => {
+            // The popup closes itself: the check still needs its page
+            window.close = () => {};
+            await click('#joorney-popup-power');
+            await expectStored('offs', ['https://mycompany.odoo.com'], 'local');
+        },
+    },
+    // Settings
+    {
+        name: 'settings-language',
+        page: 'configuration',
+        run: async ({ click, expectStored }) => {
+            // The choice reloads the page, under the feet of the check
+            window.navigation.addEventListener('navigate', (event) => event.preventDefault());
+            await click('#joorney_language_card [data-value="static"]');
+            await expectStored('languageMode', 'static');
+        },
+    },
+    {
+        name: 'settings-advanced-view',
+        page: 'configuration',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney_advanced_host_view');
+            await expectStored('optionsAdvancedHostView', true);
+        },
+    },
+    {
+        name: 'settings-enable-site',
+        page: 'configuration',
+        run: async ({ click, find, expect, expectStored }) => {
+            await chrome.storage.local.set({ offs: ['https://crm.example.com'] });
+            // The list is read when the page opens
+            document.getElementById('page-home').click();
+            await find('#joorney-home');
+            document.getElementById('page-configuration').click();
+            await click('#joorney_disabledsites_list button');
+            await expectStored('offs', [], 'local');
+            await expect(() => !document.getElementById('joorney_disabledsites_empty').hidden, 'no site left');
+        },
+    },
+    // Notifications
+    {
+        name: 'notifications-display',
+        page: 'toast',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney-toast-mode-large');
+            await expectStored('toastMode', 'large-ui');
+        },
+    },
+    {
+        name: 'notifications-type',
+        page: 'toast',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney-toast-mode-success');
+            await expectStored('toastType', (types) => JSON.parse(types).success === true);
+        },
+    },
+    // Import & export
+    {
+        name: 'backup-create',
+        page: 'importexport',
+        run: async ({ click, type, find, expectStored }) => {
+            await click('#joorney-backup-create');
+            await type('#joorney-backup-note', 'check');
+            await click('#joorney-backup-save');
+            await expectStored('settingsBackups', (backups) => backups?.[0]?.note === 'check', 'local');
+            await find('[data-backup-id] .joorney-ie-backup-title');
+        },
+    },
+    // Tours
+    {
+        name: 'tour-tick-step',
+        page: 'configuration',
+        with: 'tours',
+        run: async ({ click, expect, expectStored }) => {
+            await click('#joorney_checklist_show_btn');
+            await click('.joorney-cl-tour[data-tour="tour_versions"] [data-action="start"]');
+            await click('.joorney-guide [data-action="next"]');
+            // The walk unlocks the steps it reaches: the third one is read-only
+            await click('.joorney-guide [data-action="next"]');
+            await click('.joorney-guide [data-action="next"]');
+            await click('.joorney-guide [data-action="skip"]');
+            await expect(() => !document.getElementById('joorney-guide'), 'the walk is closed');
+            await click('.joorney-cl-tour[data-tour="tour_versions"] [data-action="toggle"]');
+            await click('#step_versions_checkCompatibility [data-action="mark"]');
+            await expectStored('step_versions_checkCompatibility', true, 'local');
+        },
+    },
+    {
+        name: 'tour-restart',
+        page: 'version',
+        run: async ({ click, expect, expectStored }) => {
+            const step = () => document.querySelector('#joorney-guide [data-role="title"]')?.textContent;
+            await click('#joorney_checklist_show_btn');
+            await click('[data-tour="tour_versions"] [data-action="toggle"]');
+            await click('[data-tour="tour_versions"] [data-action="restart"]');
+            await expect(step, 'the walk starts again');
+            const first = step();
+            for (const time of ['once', 'twice']) {
+                for (let i = 0; i < 4; i++) await click('#joorney-guide [data-action="next"]');
+                await expectStored('tour_versions', true, 'local');
+                await expect(() => !step(), 'the walk is over');
+                await click('[data-tour="tour_versions"] [data-action="start"]');
+                await expect(() => step() === first, `a tour finished ${time} is replayed from its first step`);
+            }
+        },
+    },
+    {
+        name: 'tour-where-by-hand',
+        page: 'feature',
+        feature: 'themeSwitch',
+        with: 'tours',
+        run: async ({ click, expectStored }) => {
+            await chrome.storage.sync.set({ themeSwitchEnabled: false });
+            await click('.joorney-cl-tour[data-tour="tour_preferences"] [data-action="toggle"]');
+            await click('#joorney-feature [data-action="mode"]');
+            await click('#step_feature_settings [data-action="mark"]');
+            await click('#step_feature_where [data-action="mark"]');
+            await expectStored('step_feature_where', true, 'local');
+        },
+    },
+    // Feature page: default, hosts, Ambient
+    {
+        name: 'feature-anchor-pattern',
+        page: 'feature',
+        feature: 'themeSwitch',
+        tab: 'hosts',
+        run: async ({ click, type, find, expect }) => {
+            await click('#joorney-feature [data-action="add-open"]');
+            await type('#joorney-feature-new-host', 'regex://foo');
+            await click('#joorney-feature [data-action="anchor-regex"]');
+            const field = await find('#joorney-feature-new-host');
+            await expect(() => field.value === 'regex://^(?:foo)$', 'the pattern is complete');
+            const hint = document.querySelector('#joorney-feature [data-role="regex-hint"]');
+            await expect(() => !hint.checkVisibility(), 'the warning is gone');
+        },
+    },
+    {
+        name: 'feature-switch-host',
+        page: 'feature',
+        feature: 'themeSwitch',
+        run: async ({ click, expect, expectStored }) => {
+            await click('#joorney-feature [data-tab="hosts"]');
+            await expect(() => location.search.includes('tab=hosts'), 'the tab is in the address');
+            await click('#joorney-feature [data-action="host"][data-host="http://localhost:8069"]');
+            await expectStored('originsFilterOrigins', (hosts) => hosts['http://localhost:8069'].themeSwitch === true);
+        },
+    },
+    {
+        name: 'feature-default-and-add-host',
+        page: 'feature',
+        feature: 'themeSwitch',
+        tab: 'hosts',
+        run: async ({ click, type, expect, expectStored }) => {
+            await click('#joorney-feature [data-action="mode"]');
+            await click('.joorney-mode-menu [data-state="everywhere"]');
+            await expectStored('themeSwitchWhitelistMode', false);
+            await expect(() => document.querySelector('#joorney-feature .joorney-mode-btn.is-everywhere'), 'redrawn');
+            // On by default: the new host lists nothing and is saved all the same
+            await click('#joorney-feature [data-action="add-open"]');
+            await type('#joorney-feature-new-host', 'https://new.odoo.com');
+            await click('#joorney-feature-add');
+            await expectStored(
+                'originsFilterOrigins',
+                (hosts) => JSON.stringify(hosts['https://new.odoo.com']) === '{}'
+            );
+        },
+    },
+    {
+        name: 'feature-ambient-none-and-one',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, expectStored }) => {
+            await click('[data-ambient-category-id="event"] .ambient-category-none-toggle');
+            await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === false);
+            await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
+            await click('[data-ambient-id="halloween-yly"] [role="switch"]');
+            await expectStored('ambientStatus', (status) => status?.['halloween-yly'] === false);
+            await click('[data-ambient-category-id="event"] .ambient-category-all-toggle');
+            await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === true);
+        },
+    },
+    // Versions
+    {
+        name: 'version-switch-off-and-on',
+        page: 'version',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney_20_0_version');
+            await expectStored('supportedVersions', (versions) => !versions.includes('20.0'));
+            await click('#joorney_20_0_version');
+            await expectStored('supportedVersions', (versions) => versions.includes('20.0'));
+        },
+    },
+    {
+        name: 'version-hover-column',
+        page: 'version',
+        run: async ({ find, expect }) => {
+            const cell = await find('tbody [data-col="18.0"]');
+            cell.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            const head = await find('thead [data-col="18.0"]');
+            const color = (element) => getComputedStyle(element).backgroundColor;
+            await expect(() => color(head) === color(cell), 'the version of the column is highlighted too');
+            const other = await find('thead [data-col="17.0"]');
+            await expect(() => color(other) !== color(cell), 'and no other one');
+        },
+    },
+    {
+        name: 'version-switch-development',
+        page: 'version',
+        with: 'dev',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney_20_1_version');
+            await expectStored('supportedDevVersions', (versions) => versions.includes('20.1'));
+        },
+    },
+    // Developers
+    {
+        name: 'technical-flag',
+        page: 'technical',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney_experimentalSimulatedUI');
+            await expectStored('useSimulatedUI', true);
+        },
+    },
+    {
+        name: 'technical-storage-tabs',
+        page: 'technical',
+        run: async ({ click, expect }) => {
+            await click('#joorney-tech-tab-onboarding');
+            await click('#joorney-onboarding-progression .expander[aria-expanded="true"]');
+            await expect(
+                () => document.querySelector('#joorney-onboarding-progression .expander[aria-expanded="false"]'),
+                'the tree folds'
+            );
+            await click('#joorney-tech-tab-local');
+            await click('.joorney-tech-all');
+            await expect(() => document.querySelectorAll('.joorney-tech-sections li').length > 6, 'all the sections');
+        },
+    },
+    {
+        name: 'technical-add-and-remove-fallback',
+        page: 'technical',
+        run: async ({ click, type, expectStored }) => {
+            const origin = 'https://new.odoo.com';
+            await type('#joorney_window_action_fallback_new_origin', origin);
+            await type('#joorney_window_action_fallback_new_action_path', 'all-tasks');
+            await type('#joorney_window_action_fallback_new_action_model', 'project.task');
+            await click('#joorney_window_action_fallback_new_path_save');
+            await expectStored('windowActionFallbacks', (hosts) => hosts[origin]?.['all-tasks'] === 'project.task');
+            await click(`.joorney-tech-delete[data-removal="${origin}|all-tasks"]`);
+            await click('.joorney-tech-ask .joorney-tech-yes');
+            await expectStored('windowActionFallbacks', (hosts) => !hosts[origin]);
+        },
+    },
+    // Home
+    {
+        name: 'home-add-remove-host',
+        page: 'home',
+        run: async ({ click, type, expectStored }) => {
+            await type('#joorney-home-new-side', 'https://new.example.com');
+            await click('[data-focus="add-btn-side"]');
+            await expectStored('originsFilterOrigins', (hosts) => Boolean(hosts['https://new.example.com']));
+            await click('[data-action="remove-ask"][data-host="https://new.example.com"]');
+            await click('[data-action="remove-yes"]');
+            await expectStored('originsFilterOrigins', (hosts) => !hosts['https://new.example.com']);
+        },
+    },
+    {
+        name: 'home-all-off',
+        page: 'home',
+        run: async ({ click, expectStored }) => {
+            await click('[data-action="all-off"]');
+            await expectStored('originsFilterOrigins', (hosts) => {
+                const host = hosts['https://mycompany.odoo.com'];
+                return !host.assignMeTask && !host.themeSwitch && host.showMyBadge === true;
+            });
+        },
+    },
+    {
+        name: 'home-activate',
+        page: 'home',
+        run: async ({ click, expectStored }) => {
+            await click('[data-feature-id="pinMessage"] [data-action="activate"]');
+            await click('.joorney-mode-menu [data-state="everywhere"]');
+            await expectStored('pinMessageEnabled', true);
+        },
+    },
+    {
+        name: 'home-advanced-switch',
+        page: 'home',
+        with: 'advanced',
+        run: async ({ click, expectStored }) => {
+            await click('[data-action="mx-cell"][data-host="http://localhost:8069"][data-feature="assignMeTask"]');
+            await expectStored('originsFilterOrigins', (hosts) => hosts['http://localhost:8069'].assignMeTask === true);
+        },
+    },
+    {
+        name: 'home-runbot-switch',
+        page: 'home',
+        run: async ({ click, expectStored }) => {
+            await click('[data-action="select-runbot"]');
+            await click('[data-feature-id="autoOpenRunbot"] [data-action="switch"]');
+            await expectStored('autoOpenRunbotEnabled', true);
+        },
+    },
+    // Features
+    {
+        name: 'features-tour',
+        page: 'features',
+        with: 'tours',
+        run: async ({ click, expectStored }) => {
+            await click('#joorney-features [data-category="ui"]');
+            await expectStored('step_features_find', true, 'local');
+            await click('[data-feature-id="themeSwitch"] [data-action="mode"]');
+            await click('.joorney-mode-menu [data-state="everywhere"]');
+            await expectStored('tour_features_version', 2, 'local');
+        },
+    },
+    {
+        name: 'features-default',
+        page: 'features',
+        run: async ({ click, expectStored }) => {
+            await click('[data-feature-id="showMyBadge"] [data-action="mode"]');
+            await click('.joorney-mode-menu [data-state="listed"]');
+            await expectStored('showMyBadgeWhitelistMode', true);
+        },
+    },
+];
