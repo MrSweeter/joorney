@@ -4,10 +4,8 @@ import { isSupportedOdoo, originMatches } from '../../src/utils/authorize.js';
 import { Action, Console, I18n, StorageLocal, sendTabMessage, Tabs } from '../../src/utils/browser.js';
 import { resolveLanguage, translate } from '../../src/utils/i18n.js';
 import { MESSAGE_ACTION } from '../../src/utils/messaging.js';
+import { siteIcon } from '../../src/utils/site_icon.js';
 
-const ICON = '/images/icon_128.png';
-const ICON_GREY = '/images/icon_128_grey.png';
-const ICON_RED = '/images/icon_128_red.png';
 const VERSION_BADGE_TEXT = '!';
 // Joorney orange, navy text: the red badge is the update one
 const VERSION_BADGE_COLOR = '#fca311';
@@ -30,7 +28,7 @@ export async function updateToolbarState(tab, versionInfo) {
 
         if (await isWebsiteDisabled(origin)) {
             const lang = await resolveLanguage({ origin });
-            await Action.setIcon({ tabId, path: ICON_RED });
+            await Action.setIcon({ tabId, path: siteIcon({ disabled: true }) });
             // null: back to the global badge (the update one on development installs)
             await Action.setBadgeText({ tabId, text: null });
             await Action.setTitle({ tabId, title: translate(lang, 'badge_disabledTitle') });
@@ -44,7 +42,7 @@ export async function updateToolbarState(tab, versionInfo) {
         const grey = (!isOdoo || versionOff) && !runbotHere;
 
         // A tab icon has no reset value: back to the manifest default
-        await Action.setIcon({ tabId, path: grey ? ICON_GREY : ICON });
+        await Action.setIcon({ tabId, path: siteIcon({ isOdoo, versionOff, runbotHere }) });
         if (versionOff) {
             await Action.setBadgeText({ tabId, text: VERSION_BADGE_TEXT });
             await Action.setBadgeBackgroundColor({ tabId, color: VERSION_BADGE_COLOR });
