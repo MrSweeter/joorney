@@ -153,8 +153,6 @@ async function loadTileSnow() {
     bindChoices(group, (value) => enqueue(() => StorageSync.set({ ambientSnow: value })));
 }
 
-// A long group starts folded: its line still says how many of its effects are on
-const UNFOLDED_MAX = 4;
 let todayID;
 
 async function loadAmbientList() {
@@ -214,7 +212,6 @@ async function loadAmbientList() {
             `);
         }
 
-        const open = category.ambients.length <= UNFOLDED_MAX;
         let top = '';
         if (id === 'compute') top = `<p class="joorney-help">${escapeHTML(t('optionsAmbient_computedHelp'))}</p>`;
         if (id === 'season') top = hemisphereHTML(ambientHemisphere);
@@ -222,7 +219,7 @@ async function loadAmbientList() {
             stringToHTML(`
             <section class="joorney-amb-fold" data-ambient-category-id="${id}" aria-labelledby="joorney-amb-title-${id}">
                 <div class="joorney-amb-foldhead">
-                    <button type="button" class="joorney-disclosure" aria-expanded="${open}" aria-controls="joorney-amb-body-${id}">
+                    <button type="button" class="joorney-disclosure" aria-expanded="false" aria-controls="joorney-amb-body-${id}">
                         ${iconHTML('chevron_right')}
                         <b id="joorney-amb-title-${id}">${escapeHTML(ambientName(category))}</b>
                         <small></small>
@@ -232,7 +229,7 @@ async function loadAmbientList() {
                         <button type="button" class="joorney-link-btn ambient-category-none-toggle">${escapeHTML(t('optionsAmbient_none'))}</button>
                     </span>
                 </div>
-                <div class="joorney-amb-body" id="joorney-amb-body-${id}" ${open ? '' : 'hidden'}>${top}${rows.join('')}</div>
+                <div class="joorney-amb-body" id="joorney-amb-body-${id}" hidden>${top}${rows.join('')}</div>
             </section>
             `)
         );
