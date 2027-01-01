@@ -602,6 +602,18 @@ export const ACTIONS = [
             await expect(() => row.dataset.ambientName === 'Odoo Experience on Tour', 'our name');
             const help = row.querySelector('.joorney-opt-help');
             await expect(() => help.textContent.startsWith('Odoo Experience Somewhere, 08/2'), 'the title of odoo.com');
+            await expect(() => !row.title, 'no raw data over the row');
+        },
+    },
+    {
+        name: 'feature-ambient-raw-data',
+        page: 'feature',
+        feature: 'ambient',
+        with: 'dev',
+        run: async ({ click, find, expect }) => {
+            await click('[data-ambient-category-id="compute"] .joorney-disclosure');
+            const row = await find('[data-ambient-id="future-odoo-experience-cpt"]');
+            await expect(() => JSON.parse(row.title).id === row.dataset.ambientId, 'its raw data in developer mode');
         },
     },
     {

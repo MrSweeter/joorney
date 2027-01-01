@@ -5,7 +5,7 @@ import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import configuration from '../../../src/features/ambient/configuration.js';
 import { tileSnowCSS } from '../../../src/features/ambient/tile_snow.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
-import { createTitleFromJSON, StorageSync } from '../../../src/utils/browser.js';
+import { createTitleFromJSON, isDevMode, StorageSync } from '../../../src/utils/browser.js';
 import Confetti from '../../../src/utils/confetti.js';
 import { getLocaleTag, t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
@@ -166,6 +166,7 @@ async function loadAmbientList() {
         ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
         ambientStatus: {},
     });
+    const devMode = await isDevMode();
     const locale = getLocaleTag();
     const formatDate = (date) => toLocaleDateStringFormatted(date, locale);
     const formatDateTime = (date) => toLocaleDateTimeStringFormatted(date, locale);
@@ -196,9 +197,10 @@ async function loadAmbientList() {
                 description = seasonMonths(v, ambientHemisphere);
             }
             description ||= t('optionsAmbient_noDate');
+            const rawData = devMode ? ` title='${createTitleFromJSON(v)}'` : '';
 
             rows.push(`
-                <div class="joorney-opt" data-ambient-id="${escapeHTML(v.id)}" data-ambient-name="${escapeHTML(name)}" data-ambient-date="${escapeHTML(description)}" title='${createTitleFromJSON(v)}'>
+                <div class="joorney-opt" data-ambient-id="${escapeHTML(v.id)}" data-ambient-name="${escapeHTML(name)}" data-ambient-date="${escapeHTML(description)}"${rawData}>
                     ${iconHTML(AMBIENT_ICONS[v.id] ?? CATEGORY_ICONS[id] ?? 'celebration')}
                     <div>
                         <span class="joorney-opt-label">${escapeHTML(name)}</span>
