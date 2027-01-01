@@ -1,4 +1,5 @@
-/* https://github.com/callumlocke/json-formatter, scoped to the viewer of the Developers page */
+/* https://github.com/callumlocke/json-formatter, scoped to the viewer of the Developers page
+   Copyright (c) 2023, Callum Locke, BSD 3-Clause License, see lib/json-formatter/LICENSE */
 
 .joorney-tech-json .jsonEntry {
     display: block;
