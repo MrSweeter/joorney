@@ -19,9 +19,6 @@ export default class AmbientLoader {
             case 'count':
                 this.loadAmbientCount(ambientData.load, ambientData.count, ambientData.delay);
                 break;
-            case 'onetime':
-                this.loadOneTimeAmbient(ambientData.load);
-                break;
         }
     }
 
@@ -29,13 +26,6 @@ export default class AmbientLoader {
         await this.stop(0);
         this.stopped = false;
         this.loadAmbient(ambientLoader, count * delay, count);
-    }
-
-    async loadOneTimeAmbient(ambientLoader) {
-        await this.stop(0);
-        this.stopped = false;
-        const ambients = await ambientLoader();
-        this.playAmbients(ambients);
     }
 
     async loadAmbient(

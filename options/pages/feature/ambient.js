@@ -77,8 +77,6 @@ const AMBIENT_ICONS = {
     'odoo-birthday-evt': 'cake',
     'new-year-evt': 'timer',
     'new-year-yly': 'celebration',
-    'valentine-yly': 'favorite',
-    'patrick-yly': 'eco',
     'aprilfool-yly': 'theater_comedy',
     'halloween-yly': 'skull',
     'new-year-eve-yly': 'auto_awesome',

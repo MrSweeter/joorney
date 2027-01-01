@@ -2363,12 +2363,6 @@
     "ambient_newYear": {
         "message": "Nouvel An"
     },
-    "ambient_valentine": {
-        "message": "Saint-Valentin"
-    },
-    "ambient_stPatrick": {
-        "message": "Jour de chance (Saint-Patrick)"
-    },
     "ambient_aprilFool": {
         "message": "Poisson d'avril"
     },

@@ -5,6 +5,7 @@
 // Coordinates: strings when typed or left at their default, numbers from the location button. A string that is
 // not a coordinate is removed (the default applies, the pre-upgrade backup keeps it).
 // Superfocus images: an install stores the defaults, so the old ones are replaced here. An image of the user is kept.
+// Ambient: two of its effects are gone.
 
 const LEFTOVER_KEYS = ['originsFilterIsBlacklist', 'starringTaskEffectEnabled', 'starringTaskEffectWhitelistMode'];
 const LEFTOVER_HOST_KEYS = ['starringTaskEffect'];
@@ -15,6 +16,8 @@ const OLD_DEFAULT_IMAGES = {
     unfocusAppLightImageURL: { from: 'https://i.imgur.com/AkTvOga.png', to: 'joorney://superfocus-light' },
     unfocusAppDarkImageURL: { from: 'https://i.imgur.com/YzShNtH.png', to: 'joorney://superfocus-dark' },
 };
+
+const REMOVED_AMBIENTS = ['valentine-yly', 'patrick-yly'];
 
 // Same rule as the Theme Switch option page, copied: a migrator must not change when the feature does
 function parseCoordinate(text, limit) {
@@ -43,6 +46,11 @@ export default function run(configuration) {
 
     for (const [key, { from, to }] of Object.entries(OLD_DEFAULT_IMAGES)) {
         if (result[key] === from) result[key] = to;
+    }
+
+    const status = result.ambientStatus;
+    if (status && typeof status === 'object') {
+        for (const id of REMOVED_AMBIENTS) delete status[id];
     }
 
     return result;

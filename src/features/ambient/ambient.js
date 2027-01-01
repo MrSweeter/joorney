@@ -159,8 +159,6 @@ export function estimateAmbientDuration(ambient) {
             return ambient.duration;
         case 'count':
             return ambient.count * ambient.delay + (ambient.tail ?? 0);
-        case 'onetime':
-            return 1;
     }
     return 0;
 }
@@ -276,72 +274,6 @@ export const ambients = {
                 type: 'long',
                 duration: 10000,
                 load: schoolPrideLoader(['#BF7218', '#FADE98', '#F1A738', '#f9eb82', '#180D1C', '#514414']),
-            },
-            {
-                name: "Valentine's Day",
-                nameKey: 'ambient_valentine',
-                id: 'valentine-yly',
-                day: 14,
-                month: 2,
-                type: 'count',
-                count: 30,
-                delay: 1000,
-                load: floatingLoader(['♥️', '🌹']),
-            },
-            {
-                name: "Lucky Day (St. Patrick's)",
-                nameKey: 'ambient_stPatrick',
-                id: 'patrick-yly',
-                day: 17,
-                month: 3,
-                type: 'onetime',
-                load: (_ticks) => {
-                    const emojisBitmap = ['🍻', '🪙', '🍀', '🌈'].map((emoji) =>
-                        shapeFromText({ text: emoji, scalar: 4 })
-                    );
-                    return [
-                        {
-                            shapes: emojisBitmap,
-                            origin: { y: 0.7 },
-                            spread: 26,
-                            startVelocity: 55,
-                            particleCount: 50,
-                            scalar: 2,
-                        },
-                        {
-                            shapes: emojisBitmap,
-                            origin: { y: 0.7 },
-                            spread: 60,
-                            particleCount: 40,
-                            scalar: 2,
-                        },
-                        {
-                            shapes: emojisBitmap,
-                            origin: { y: 0.7 },
-                            spread: 100,
-                            decay: 0.91,
-                            scalar: 1.6,
-                            particleCount: 70,
-                        },
-                        {
-                            shapes: emojisBitmap,
-                            origin: { y: 0.7 },
-                            spread: 120,
-                            startVelocity: 25,
-                            decay: 0.92,
-                            scalar: 2.4,
-                            particleCount: 20,
-                        },
-                        {
-                            shapes: emojisBitmap,
-                            origin: { y: 0.7 },
-                            spread: 120,
-                            scalar: 2,
-                            startVelocity: 45,
-                            particleCount: 20,
-                        },
-                    ];
-                },
             },
             {
                 name: "April Fool's",

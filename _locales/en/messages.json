@@ -2889,14 +2889,6 @@
         "message": "New Year",
         "description": "Ambient effect name (options > Ambient): January 1st"
     },
-    "ambient_valentine": {
-        "message": "Valentine's Day",
-        "description": "Ambient effect name (options > Ambient): February 14th"
-    },
-    "ambient_stPatrick": {
-        "message": "Lucky Day (St. Patrick's)",
-        "description": "Ambient effect name (options > Ambient): March 17th, St. Patrick's Day"
-    },
     "ambient_aprilFool": {
         "message": "April Fool's",
         "description": "Ambient effect name (options > Ambient): April 1st, April Fools' Day (fish emojis)"
