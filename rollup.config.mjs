@@ -100,10 +100,16 @@ export default () => {
                         { src: 'gh-page/public/*.html', dest: publicOutput, transform: websitePage },
                         // The extension's own look: same folders as in the bundle, so the popup page finds them too
                         { src: 'assets/icons/*.{css,woff2}', dest: `${publicOutput}/assets/icons` },
-                        { src: 'options/css/ui/*.css', dest: `${publicOutput}/options/css/ui` },
-                        ...['home', 'features', 'feature', 'version'].map((page) => ({
-                            src: `options/css/${page}/*.css`,
-                            dest: `${publicOutput}/options/css/${page}`,
+                        // Only what the pages link: a change to the options page alone must not change the website
+                        ...[
+                            'ui/{tokens,base,navbar,feature_card,mode_menu}.css',
+                            'home/index.css',
+                            'features/index.css',
+                            'feature/index.css',
+                            'version/odoo_version.css',
+                        ].map((file) => ({
+                            src: `options/css/${file}`,
+                            dest: `${publicOutput}/options/css/${file.split('/')[0]}`,
                         })),
                         {
                             src: ['images/icon_128*', 'images/odoo_homepage_light.webp'],
