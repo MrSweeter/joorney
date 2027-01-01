@@ -93,6 +93,45 @@
     color: inherit;
     text-underline-offset: 3px;
 }
+
+/* The 24 hours: light, with the dark parts over it */
+.joorney-ts-day {
+    margin-top: 24px;
+}
+
+.joorney-ts-day > div {
+    position: relative;
+    height: 20px;
+    overflow: hidden;
+    background: #ffedcb;
+    border-radius: 4px;
+}
+
+.joorney-ts-day > div > span {
+    position: absolute;
+    inset-block: 0;
+    background: #1b1d26;
+}
+
+.joorney-ts-day i {
+    position: absolute;
+    inset-block: 0;
+    width: 3px;
+    background: var(--joorney-orange);
+    box-shadow: 0 0 0 1px #fff;
+}
+
+.joorney-ts-day > p {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+}
+
+.joorney-ts-day small {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--joorney-text-muted);
+}
 /*#endregion */
 
 /*#region Awesome Style */

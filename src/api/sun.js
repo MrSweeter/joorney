@@ -31,24 +31,34 @@ function getBrowserTimezone() {
     }
 }
 
-export async function getSunRiseSunSet(latitude, longitude) {
-    let today = new Date();
-    today = `${today.getMonth() + 1}-${today.getDate()}-${today.getFullYear()}`;
-    const timezone = getBrowserTimezone();
-    const cached = await getSunSchedule();
+function getToday() {
+    const today = new Date();
+    return `${today.getMonth() + 1}-${today.getDate()}-${today.getFullYear()}`;
+}
 
+/**
+ * The times of today already asked for this place. Sends nothing: the coordinates leave the computer only for an Odoo
+ * page, at most once a day (PRIVACY.md).
+ */
+export async function getKnownSunRiseSunSet(latitude, longitude) {
+    const cached = await getSunSchedule();
     // 0 is a valid time (midnight, polar days), so test for presence rather than truthiness
-    if (
+    const isKnown =
         cached.joorney_sunrise !== undefined &&
         cached.joorney_sunset !== undefined &&
-        cached.joorney_date === today &&
+        cached.joorney_date === getToday() &&
         cached.joorney_latitude === latitude &&
         cached.joorney_longitude === longitude &&
-        cached.joorney_timezone === timezone
-    ) {
-        return cached;
-    }
+        cached.joorney_timezone === getBrowserTimezone();
+    return isKnown ? cached : undefined;
+}
 
+export async function getSunRiseSunSet(latitude, longitude) {
+    const known = await getKnownSunRiseSunSet(latitude, longitude);
+    if (known) return known;
+
+    const today = getToday();
+    const timezone = getBrowserTimezone();
     try {
         // Without timezone, the times are local to the coordinates. "auto" is refused (INVALID_TZID): leave it out
         const params = new URLSearchParams({ lat: latitude, lng: longitude, time_format: 24 });

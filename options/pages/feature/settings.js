@@ -175,6 +175,7 @@ const themeModeHTML = ({ mode, labelKey, helpKey, svg }) => `
     </button>
 `;
 
+// The day is drawn by src/features/themeSwitch/option_customization.js
 const themeSwitch = () => `
     <div class="joorney-tiles joorney-ts-modes" id="joorney_theme_switch_mode" role="radiogroup" aria-label="${escapeHTML(t('optionsThemeSwitch_modeLabel'))}">
         ${THEME_MODES.map(themeModeHTML).join('')}
@@ -209,6 +210,7 @@ const themeSwitch = () => `
             <input id="joorney_theme_switch_dark_stop" class="joorney-input" type="time">
         </div>
     </div>
+    <div id="joorney_theme_switch_day"></div>
 `;
 //#endregion
 
