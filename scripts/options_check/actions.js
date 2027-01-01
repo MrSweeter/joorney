@@ -600,10 +600,14 @@ export const ACTIONS = [
             const group = document.querySelector('[data-ambient-category-id="season"]');
             const switches = [...group.querySelectorAll('[role="switch"]')];
             const isOff = (toggle) => toggle.getAttribute('aria-checked') === 'false';
+            const folds = [...document.querySelectorAll('#joorney-ambient-list .joorney-disclosure')];
+            await expect(() => folds.every((fold) => fold.ariaExpanded === 'false'), 'every group starts folded');
+            for (const fold of folds) fold.click();
+            // Folded, their rows are not in the check of the page
+            await expect(() => globalThis.joorneyCheck.findOverflows().length === 0, 'no text out of its row');
             await expect(() => switches.length === 4 && switches.every(isOff), 'the seasons are off by default');
             await click('[data-ambient-id="spring-ssn"] [role="switch"]');
             await expectStored('ambientStatus', (status) => status?.['spring-ssn'] === true);
-            await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
             const winter = group.querySelector('[data-ambient-id="winter-ssn"] .joorney-opt-help');
             await expect(() => winter.textContent.startsWith('December - February'), 'the northern winter');
             await type('#joorney-ambient-hemisphere', 'south');
