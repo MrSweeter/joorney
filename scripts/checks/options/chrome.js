@@ -104,10 +104,13 @@ Object.assign(chromeStub.runtime, {
             ? { features: await loadFeaturesConfiguration() }
             : undefined,
 });
+const sentToTabs = [];
 Object.assign(chromeStub.tabs, {
     query: async () => [{ id: 1, url: `${situation.origin}/odoo` }],
-    sendMessage: async (_tabId, { action }) =>
-        action === MESSAGE_ACTION.TO_CONTENT.REQUEST_ODOO_INFO ? versionInfo : undefined,
+    sendMessage: async (_tabId, message) => {
+        sentToTabs.push(message);
+        return message.action === MESSAGE_ACTION.TO_CONTENT.REQUEST_ODOO_INFO ? versionInfo : undefined;
+    },
 });
 // 'development': the announcement and the Odoo versions come from store/, not from GitHub
 chromeStub.management.getSelf = async () => ({ installType: 'development' });
@@ -193,6 +196,9 @@ const actionTools = {
         (await find(selector)).dispatchEvent(
             new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers })
         ),
+    // As the popup or another options page does, without this page
+    store: (settings) => chromeStub.storage.sync.set(settings),
+    sentToTabs,
     // expected: a value, or a function of the stored one
     expectStored: async (key, expected, area = 'sync') => {
         const read = async () => (await chromeStub.storage[area].get(key))[key];

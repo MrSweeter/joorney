@@ -3074,6 +3074,12 @@
     "optionsAwl_loaderSignal": {
         "message": "Allô la Terre"
     },
+    "optionsAwl_pill": {
+        "message": "Garder la pastille d'Odoo autour de l'image"
+    },
+    "optionsAwl_pillHelp": {
+        "message": "À partir d'Odoo saas-19.1, l'image de chargement est dans une pastille arrondie, avec une bordure et une ombre. Désactivé : l'image seule, comme dans les versions plus anciennes."
+    },
     "optionsAwl_odoo": {
         "message": "Celui d'Odoo",
         "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
@@ -3113,10 +3119,6 @@
     },
     "optionsAwl_errorDuplicate": {
         "message": "Cette image est déjà dans la liste"
-    },
-    "optionsAwl_help": {
-        "message": "Aussi dans la popup.",
-        "description": "Under the loaders: the same choice is in the toolbar popup"
     },
     "optionsNotifications_loggedHint": {
         "message": "Écrit dans la console des outils de développement (F12)."

@@ -147,6 +147,53 @@ export const ACTIONS = [
                 () => !document.querySelector('#joorney_awe_loading_tiles [data-action="ask-delete"]'),
                 'an included loader has no delete button'
             );
+            const previews = ['.is-light', '.is-dark'].map((theme) => `.joorney-loader-theme${theme} > img`);
+            const isInPill = (preview) => getComputedStyle(document.querySelector(preview)).borderTopWidth !== '0px';
+            await expect(() => previews.every(isInPill), 'the light and dark previews are in the pill');
+            await click('[data-setting="awesomeLoadingSmallPillEnabled"]');
+            await expectStored('awesomeLoadingSmallPillEnabled', false);
+            await expect(() => !previews.some(isInPill), 'the previews are without the pill');
+            await expect(() => isInPill('.joorney-loader-odoo'), "Odoo's own loader keeps its pill");
+        },
+    },
+    {
+        name: 'settings-loader-changed-elsewhere',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, find, store, sentToTabs, expect, expectStored }) => {
+            await find('[data-setting="awesomeLoadingSmallPillEnabled"][aria-checked="true"]');
+            await store({ awesomeLoadingSmallImage: 'joorney://loader-moon' });
+            await click('[data-setting="awesomeLoadingSmallPillEnabled"]');
+            await expectStored('awesomeLoadingSmallPillEnabled', false);
+            await expect(
+                () => sentToTabs.at(-1)?.awesomeLoadingSmallImage === 'joorney://loader-moon',
+                'the pill switch sends the stored loader to the tabs'
+            );
+            await find('#joorney_awe_loading_tiles [aria-checked="true"][data-value="joorney://loader-moon"]');
+        },
+    },
+    {
+        name: 'settings-loader-form',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, press, type, find, expect }) => {
+            await click('[data-action="start-add"]');
+            await press('#joorney_awe_loading_new_image', 'Escape');
+            await expect(() => document.activeElement?.dataset.action === 'start-add', 'the tile takes the focus back');
+            await click('[data-action="start-add"]');
+            await type('#joorney_awe_loading_new_image', 'https://example.com/a-loader-with-a-long-name.gif');
+            await click('[data-action="add"]');
+            const topOf = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+            const cardTop = topOf('#joorney_awe_loading_add');
+            await click('[data-action="start-add"]');
+            await expect(() => topOf('#joorney_awe_loading_add') === cardTop, 'the form takes the place of the card');
+            const previews = () => document.querySelectorAll('#joorney_awe_loading_add .joorney-loader-theme').length;
+            await type('#joorney_awe_loading_new_image', 'https://example.com/other.gif');
+            await expect(() => previews() === 2, 'the new image is shown on light and dark before it is added');
+            await type('#joorney_awe_loading_new_image', 'http://example.com/no.gif');
+            await click('[data-action="add"]');
+            await find('#joorney_awe_loading_error');
+            await expect(() => previews() === 0, 'an invalid address has no preview');
         },
     },
     {

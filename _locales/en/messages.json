@@ -3717,6 +3717,14 @@
         "message": "Calling home",
         "description": "Loader shipped with Joorney: the helmet of a space traveller, its antenna sends radio waves"
     },
+    "optionsAwl_pill": {
+        "message": "Keep Odoo's pill around the loader",
+        "description": "Options Awesome Loading: switch, the pill is the rounded white box Odoo draws around its loading indicator"
+    },
+    "optionsAwl_pillHelp": {
+        "message": "From Odoo saas-19.1, the loader is in a rounded box with a border and a shadow. Off: only the image, as in the older versions.",
+        "description": "Options Awesome Loading: help of the switch that keeps or removes the pill"
+    },
     "optionsAwl_odoo": {
         "message": "Odoo's own",
         "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
@@ -3764,10 +3772,6 @@
     "optionsAwl_errorDuplicate": {
         "message": "This image is already in the list",
         "description": "Options Awesome Loading: error when the image URL already exists"
-    },
-    "optionsAwl_help": {
-        "message": "Also in the popup.",
-        "description": "Under the loaders: the same choice is in the toolbar popup"
     },
     "optionsNotifications_loggedHint": {
         "message": "Written in the devtools console (F12).",

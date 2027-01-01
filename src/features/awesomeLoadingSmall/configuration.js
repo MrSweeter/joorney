@@ -19,6 +19,7 @@ export default {
         awesomeLoadingSmallEnabled: false,
         awesomeLoadingSmallWhitelistMode: false,
         awesomeLoadingSmallImage: 'joorney://loader',
+        awesomeLoadingSmallPillEnabled: true,
         awesomeLoadingImages: [],
     },
     supported_version: ['16+'],

@@ -49,11 +49,11 @@
 }
 
 /* As on .joorney-tiles, one ring at a time */
-.joorney-loader > [role="radio"]:focus-visible {
+.joorney-loader > :is([role="radio"], .joorney-loader-new):focus-visible {
     outline: none;
 }
 
-.joorney-loader > [role="radio"]:focus-visible > .joorney-loader-art {
+.joorney-loader > :is([role="radio"], .joorney-loader-new):focus-visible > .joorney-loader-art {
     outline: 2px solid var(--joorney-focus);
     outline-offset: 2px;
 }
@@ -171,9 +171,18 @@
 /*#region Awesome Loading */
 .joorney-loaders {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
     gap: 20px 16px;
     align-items: start;
+}
+
+/* The loaders and the tile that adds one share the grid, the tile is not one of the choices */
+.joorney-loaders > [role="radiogroup"] {
+    display: contents;
+}
+
+.joorney-opt + .joorney-loaders {
+    margin-top: 12px;
 }
 
 .joorney-loader {
@@ -181,7 +190,7 @@
     min-width: 0;
 }
 
-.joorney-loader > [role="radio"] {
+.joorney-loader > :is([role="radio"], .joorney-loader-new) {
     display: block;
     width: 100%;
     padding: 0;
@@ -195,12 +204,13 @@
 
 .joorney-loader-art {
     display: grid;
-    place-items: center;
-    height: 104px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: 120px;
     margin-bottom: 8px;
+    overflow: hidden;
     font-size: 24px;
     color: var(--joorney-text-muted);
-    background: #f8f9fa;
     border: 1px solid var(--joorney-border-strong);
     border-radius: 4px;
 }
@@ -210,21 +220,62 @@
     outline-offset: 2px;
 }
 
-.joorney-loader-art img {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
+/* The page, the pill and its border in Odoo 20.0: web_enterprise primary_variables.scss and primary_variables.dark.scss */
+.joorney-loader-theme {
+    --joorney-loader-pill: #fff;
+    --joorney-loader-border: #dee2e6;
+    --joorney-loader-shadow: rgb(0 0 0 / 17.5%);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    background: #f8f9fa;
+}
+
+.joorney-loader-theme.is-dark {
+    --joorney-loader-pill: #2c2e35;
+    --joorney-loader-border: #3e3f47;
+    --joorney-loader-shadow: rgb(0 0 0 / 30%);
+
+    color: #ced4da;
+    background: #1f1f23;
+}
+
+/* One and a half times the size in Odoo (36px high), the pill too. A wide image is reduced to fit */
+.joorney-loader-theme img {
+    max-width: calc(100% - 4px);
+    max-height: 56px;
+}
+
+/* [ODOO] saas-19.1+ The setting is for the images: Odoo's own loader always has its pill */
+.joorney-opt:has([data-setting="awesomeLoadingSmallPillEnabled"][aria-checked="true"])
+    + .joorney-loaders
+    .joorney-loader-theme
+    img,
+.joorney-opt + .joorney-loaders .joorney-loader-odoo {
+    box-sizing: content-box;
+    max-width: calc(100% - 56px);
+    padding: 6px 25px;
+    background: var(--joorney-loader-pill);
+    border: 1px solid var(--joorney-loader-border);
+    border-radius: 50rem;
+    box-shadow: 0 4px 12px var(--joorney-loader-shadow);
 }
 
 /* Odoo's own spinner */
 .joorney-loader-ring {
+    display: block;
     box-sizing: border-box;
-    width: 32px;
-    height: 32px;
-    border: 3px solid #dfe3ea;
+    width: 30px;
+    height: 30px;
+    border: 3px solid var(--joorney-loader-border);
     border-top-color: var(--joorney-odoo-primary);
     border-radius: 50%;
     animation: joorney-loader-spin 1s linear infinite;
+}
+
+.is-dark .joorney-loader-ring {
+    border-top-color: #92427d;
 }
 
 @keyframes joorney-loader-spin {
@@ -257,17 +308,27 @@
 
 .joorney-loader > .joorney-icon-btn {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    background: var(--joorney-surface);
+    right: 0;
+    bottom: 0;
 }
 
-.joorney-loader > .joorney-icon-btn:hover {
+/* The delete button is next to the name: over the drawing, it would hide the dark one */
+.joorney-loader:has(> .joorney-icon-btn) :is(b, small) {
+    padding-inline-end: 40px;
+}
+
+.joorney-loader-art.is-empty {
+    place-items: center;
+    border-style: dashed;
+}
+
+.joorney-loader-new:hover > .joorney-loader-art {
+    color: var(--joorney-text);
     background: var(--joorney-hover);
 }
 
-.joorney-loader-add {
-    margin-top: 16px;
+.joorney-loader > .joorney-loader-new > b {
+    white-space: normal;
 }
 
 .joorney-loader-form {
@@ -278,7 +339,7 @@
 
 .joorney-loader-form .joorney-input {
     box-sizing: border-box;
-    flex: 1 1 240px;
+    flex: 1 1 100%;
 }
 /*#endregion */
 
