@@ -34,6 +34,20 @@
             <span id="joorney-manifest" class="joorney-nav-version"></span>
             <button
                 type="button"
+                id="joorney-announce-toggle"
+                class="joorney-icon-btn"
+                title="Announcement"
+                aria-label="Announcement"
+                data-i18n-title="options_announce_restore"
+                data-i18n-aria-label="options_announce_restore"
+                aria-controls="joorney-announcement"
+                aria-expanded="false"
+                hidden
+            >
+                <i class="joorney-icon" data-icon="campaign" aria-hidden="true"></i>
+            </button>
+            <button
+                type="button"
                 id="joorney_checklist_show_btn"
                 class="joorney-icon-btn joorney-nav-checklist"
                 title="Get started with Joorney"
@@ -72,11 +86,6 @@
                 &copy; <span id="copyright-year">2023</span>
                 <span data-i18n="options_allRightsReserved">All rights reserved:</span>
                 <a id="copyright-link" href="https://github.com/MrSweeter/joorney">Joorney</a>
-            </div>
-            <div class="pb-2">
-                <button type="button" id="joorney-announce-restore" class="joorney-link-btn is-strong joorney-announce-restore" hidden>
-                    <i class="joorney-icon" data-icon="campaign" aria-hidden="true"></i><span data-i18n="options_announce_restore">Announcements</span>
-                </button>
             </div>
         </footer>
     </body>

@@ -18,7 +18,7 @@ async function onDOMContentLoaded() {
     document.getElementById('copyright-year').textContent = new Date().getFullYear();
     //document.getElementById('copyright-link').href = Runtime.getManifest().homepage_url; Not public API
 
-    // Closed ones too: the footer offers to restore it. Only an open one chooses the page to open.
+    // Closed ones too: the navbar offers to show it again. Only an open one chooses the page to open.
     const announce = await getAnnounce({ includeClosed: true });
     await refreshSupportedVersions();
 
@@ -134,30 +134,26 @@ const ANNOUNCE_COLLAPSE_MS = 300;
 function announceHTML(announce, targetPage) {
     const { kind } = announce;
     const hasItems = announce.items.length > 0;
-    const chip = kind === 'release' && announce.version ? announce.version.split('.').slice(0, 2).join('.') : '';
     const detailsLabel = t(ANNOUNCE_KINDS[kind].detailsKey);
     return `
         <div class="joorney-announce-clip">
-            <div class="joorney-announce-inner">
-                <section class="joorney-announce is-${kind}" aria-label="${escapeHTML(t(ANNOUNCE_KINDS[kind].labelKey))}">
+            <section class="joorney-announce is-${kind}" aria-label="${escapeHTML(t(ANNOUNCE_KINDS[kind].labelKey))}">
+                <div class="joorney-announce-inner">
                     <div class="joorney-announce-row">
-                        <span class="joorney-announce-tile">${iconHTML(ANNOUNCE_KINDS[kind].icon, { classes: 'joorney-icon-lg' })}</span>
+                        ${iconHTML(ANNOUNCE_KINDS[kind].icon, { filled: true })}
                         <div class="joorney-announce-body">
-                            <div class="joorney-announce-heading">
-                                ${chip ? `<span class="joorney-announce-chip">${escapeHTML(t('options_announce_newIn', chip))}</span>` : ''}
-                                <h2 class="joorney-announce-title" tabindex="-1" data-announce="title"></h2>
-                            </div>
+                            <h2 class="joorney-announce-title" tabindex="-1" data-announce="title"></h2>
                             <p class="joorney-announce-message" data-announce="message"></p>
                         </div>
                         <div class="joorney-announce-actions">
                             ${
                                 hasItems
-                                    ? `<button type="button" class="joorney-btn" data-announce="details" data-label="${escapeHTML(detailsLabel)}" aria-expanded="false" aria-controls="joorney-announce-panel">${escapeHTML(detailsLabel)}</button>`
+                                    ? `<button type="button" class="joorney-btn is-small" data-announce="details" data-label="${escapeHTML(detailsLabel)}" aria-expanded="false" aria-controls="joorney-announce-panel">${escapeHTML(detailsLabel)}</button>`
                                     : ''
                             }
                             ${
                                 targetPage
-                                    ? `<button type="button" class="joorney-btn is-secondary" data-announce="open"><span>${escapeHTML(t('options_announce_openPage', t(targetPage.labelKey)))}</span>${iconHTML('arrow_forward')}</button>`
+                                    ? `<button type="button" class="joorney-btn is-secondary is-small" data-announce="open">${escapeHTML(t('options_announce_openPage', t(targetPage.labelKey)))}</button>`
                                     : ''
                             }
                             ${
@@ -168,8 +164,8 @@ function announceHTML(announce, targetPage) {
                         </div>
                     </div>
                     ${hasItems ? announcePanelHTML(announce) : ''}
-                </section>
-            </div>
+                </div>
+            </section>
         </div>
     `;
 }
@@ -181,7 +177,7 @@ function announceItemHTML(item) {
     const isLink = PAGES.some((p) => p.id === page);
     return `
         <li class="${isLink ? 'is-link' : ''}">
-            <span class="joorney-announce-itile">${iconHTML(item.icon)}</span>
+            ${iconHTML(item.icon, { filled: true })}
             <div class="joorney-announce-item-body">
                 ${isLink ? `<a data-announce="item" href="${escapeHTML(routeURL(page, params))}">${title}</a>` : title}
                 ${item.description ? `<span class="joorney-announce-item-text">${escapeHTML(item.description)}</span>` : ''}
@@ -193,9 +189,9 @@ function announceItemHTML(item) {
 function announcePanelHTML(announce) {
     const items = announce.items.map(announceItemHTML).join('');
     const notes = announce.notes
-        ? `<div class="joorney-announce-notes">${iconHTML('description')}<a href="${escapeHTML(announce.notes)}" target="_blank" rel="noopener">${escapeHTML(t('options_announce_fullNotes'))}</a></div>`
+        ? `<div class="joorney-announce-notes"><a href="${escapeHTML(announce.notes)}" target="_blank" rel="noopener">${escapeHTML(t('options_announce_fullNotes'))}</a></div>`
         : '';
-    return `<div class="joorney-announce-panel" id="joorney-announce-panel" hidden><ul class="joorney-announce-items">${items}</ul>${notes}</div>`;
+    return `<div id="joorney-announce-panel" hidden><ul class="joorney-announce-items">${items}</ul>${notes}</div>`;
 }
 
 function prefersReducedMotion() {
@@ -230,7 +226,7 @@ function syncOpenButton(announce, wrap, pageID) {
 async function loadAnnouncement(announce) {
     if (!announce) return;
     const wrap = document.getElementById('joorney-announcement');
-    const restore = document.getElementById('joorney-announce-restore');
+    const toggle = document.getElementById('joorney-announce-toggle');
     // Nothing to say: same as no announcement
     if (!announce.title && !announce.description) return;
 
@@ -238,26 +234,44 @@ async function loadAnnouncement(announce) {
         renderAnnouncement(announce, wrap);
         wrap.classList.remove('is-closing');
         wrap.hidden = false;
-        restore.hidden = true;
-        bindAnnouncement(announce, wrap, restore);
+        toggle.setAttribute('aria-expanded', 'true');
+        bindAnnouncement(announce, wrap, toggle);
         if (focus) wrap.querySelector('[data-announce="title"]').focus();
     };
 
     document.addEventListener(UI_EVENTS.PAGE_CHANGE, ({ detail }) => syncOpenButton(announce, wrap, detail.page.id));
 
-    restore.onclick = async () => {
+    toggle.hidden = !announce.closeable;
+    toggle.onclick = async () => {
+        if (toggle.getAttribute('aria-expanded') === 'true') {
+            await hideAnnouncement(announce, wrap, toggle);
+            return;
+        }
         await reopenAnnounce(announce);
         show({ focus: true });
     };
 
-    if (announce.closed) {
-        restore.hidden = !announce.closeable;
-        return;
-    }
-    show();
+    if (!announce.closed) show();
 }
 
-function bindAnnouncement(announce, wrap, restore) {
+async function hideAnnouncement(announce, wrap, toggle) {
+    await closeAnnounce(announce);
+    toggle.setAttribute('aria-expanded', 'false');
+    const done = () => {
+        wrap.hidden = true;
+        wrap.classList.remove('is-closing');
+        wrap.replaceChildren();
+    };
+    if (prefersReducedMotion()) {
+        done();
+        return;
+    }
+    wrap.classList.add('is-closing');
+    // Shown again meanwhile (show() drops is-closing): keep the banner it rendered
+    setTimeout(() => wrap.classList.contains('is-closing') && done(), ANNOUNCE_COLLAPSE_MS);
+}
+
+function bindAnnouncement(announce, wrap, toggle) {
     const details = wrap.querySelector('[data-announce="details"]');
     const toggleDetails = (open) => {
         details.setAttribute('aria-expanded', String(open));
@@ -284,19 +298,7 @@ function bindAnnouncement(announce, wrap, restore) {
     });
 
     wrap.querySelector('[data-announce="close"]')?.addEventListener('click', async () => {
-        await closeAnnounce(announce);
-        restore.hidden = false;
-        const done = () => {
-            wrap.hidden = true;
-            wrap.classList.remove('is-closing');
-            wrap.replaceChildren();
-        };
-        if (prefersReducedMotion()) done();
-        else {
-            wrap.classList.add('is-closing');
-            // Restored meanwhile (show() drops is-closing): keep the banner it rendered
-            setTimeout(() => wrap.classList.contains('is-closing') && done(), ANNOUNCE_COLLAPSE_MS);
-        }
+        await hideAnnouncement(announce, wrap, toggle);
         focusPageStart();
     });
 }
