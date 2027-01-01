@@ -8,6 +8,7 @@
     "ambientEnabled": true,
     "ambientHemisphere": "north",
     "ambientSnow": "globe",
+    "ambientSnowEnabled": true,
     "ambientStatus": {
         "aprilfool-yly": false
     },

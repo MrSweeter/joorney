@@ -12,6 +12,7 @@ import { iconHTML } from '../../../src/utils/icons.js';
 import { setCancellableTimeout } from '../../../src/utils/timeout.js';
 import { toLocaleDateStringFormatted, toLocaleDateTimeStringFormatted } from '../../../src/utils/util.js';
 import { bindChoices, setChoice } from '../../src/ui/choices.js';
+import { switchHTML } from '../../src/ui/feature_card.js';
 import { enqueue } from '../../src/ui/state.js';
 
 let ambientConfetti;
@@ -135,22 +136,44 @@ function tileSnowHTML() {
     const tiles = TILE_SNOWS.map(
         ({ id, labelKey }) => `
             <button type="button" role="radio" data-value="${id}" aria-checked="false" tabindex="-1">
-                <span class="joorney-tiles-art" aria-hidden="true"><span class="joorney-amb-apps">${app.repeat(3)}</span></span>
+                <span class="joorney-tiles-art" aria-hidden="true"><span class="joorney-amb-apps">${app.repeat(2)}</span></span>
                 <b>${escapeHTML(t(labelKey))}</b>
             </button>`
     );
-    const style = TILE_SNOWS.map(({ id }) => tileSnowCSS(id, `#joorney-ambient-snow [data-value="${id}"]`)).join('\n');
+    const style = TILE_SNOWS.map(({ id }) =>
+        tileSnowCSS(id, `#joorney-ambient-snow [data-value="${id}"]`, { radius: 8 })
+    ).join('\n');
     return `
-        <style>${style}</style>
-        <h3 class="joorney-panel-subtitle" id="joorney-ambient-snow-title">${escapeHTML(t('optionsAmbient_snow'))}</h3>
-        <p class="joorney-help">${escapeHTML(t('optionsAmbient_snowHelp'))}</p>
+        <div class="joorney-opt">
+            ${iconHTML('ac_unit')}
+            <div>
+                <label class="joorney-opt-label" id="joorney-ambient-snow-title" for="joorney-ambient-snow-switch">${escapeHTML(t('optionsAmbient_snow'))}</label>
+                <p class="joorney-opt-help" id="joorney-ambient-snow-help">${escapeHTML(t('optionsAmbient_snowHelp'))}</p>
+            </div>
+            ${switchHTML({ on: false, label: t('optionsAmbient_snow'), attributes: 'id="joorney-ambient-snow-switch" aria-controls="joorney-ambient-snow" aria-describedby="joorney-ambient-snow-help"' })}
+        </div>
         <div class="joorney-tiles" id="joorney-ambient-snow" role="radiogroup" aria-labelledby="joorney-ambient-snow-title">${tiles.join('')}</div>
+        <style>${style}</style>
     `;
 }
 
 async function loadTileSnow() {
     const group = document.getElementById('joorney-ambient-snow');
-    const { ambientSnow } = await StorageSync.get({ ambientSnow: configuration.defaultSettings.ambientSnow });
+    const toggle = document.getElementById('joorney-ambient-snow-switch');
+    const { ambientSnowEnabled, ambientSnow } = await StorageSync.get({
+        ambientSnowEnabled: configuration.defaultSettings.ambientSnowEnabled,
+        ambientSnow: configuration.defaultSettings.ambientSnow,
+    });
+    const showEnabled = (enabled) => {
+        toggle.setAttribute('aria-checked', String(enabled));
+        for (const design of group.querySelectorAll('[role="radio"]')) design.disabled = !enabled;
+    };
+    showEnabled(ambientSnowEnabled);
+    toggle.onclick = () => {
+        const enabled = toggle.getAttribute('aria-checked') !== 'true';
+        showEnabled(enabled);
+        return enqueue(() => StorageSync.set({ ambientSnowEnabled: enabled }));
+    };
     setChoice(group, ambientSnow);
     bindChoices(group, (value) => enqueue(() => StorageSync.set({ ambientSnow: value })));
 }

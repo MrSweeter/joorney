@@ -33,8 +33,11 @@ export default class AmbientContentFeature extends ContentFeature {
     // On any page: the home menu may be opened later, without a page load
     async addTileSnow() {
         if (!(await this.manager.isWinter(new Date()))) return;
-        const { ambientSnow } = await StorageSync.get({ ambientSnow: this.defaultSettings.ambientSnow });
-        if (this._unloaded) return;
+        const { ambientSnowEnabled, ambientSnow } = await StorageSync.get({
+            ambientSnowEnabled: this.defaultSettings.ambientSnowEnabled,
+            ambientSnow: this.defaultSettings.ambientSnow,
+        });
+        if (!ambientSnowEnabled || this._unloaded) return;
 
         const version = Number.parseFloat(this.versionInfo.version);
         this.snowStyle = document.createElement('style');
