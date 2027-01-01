@@ -5,92 +5,79 @@
     padding-left: 20px;
     margin-left: -20px;
     position: relative;
-    font-size: 13px;
-    font-family: monospace;
+    font-family: ui-monospace, "Roboto Mono", monospace;
+    font-size: 12px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+}
+.joorney-tech-json > div > .jsonEntry {
+    margin-left: 0;
 }
 
-.joorney-tech-json .json-collapsed {
-    white-space: nowrap;
-}
 .joorney-tech-json .json-collapsed > .innerJSON {
     display: none;
 }
 .joorney-tech-json .json-collapsed > .collectionEllipsis:after {
-    content: "...";
-    font-weight: bold;
-}
-.joorney-tech-json .json-collapsed > .collectionEllipsis {
-    margin: 0 4px;
-    color: #888;
+    content: " ... ";
 }
 .joorney-tech-json .json-collapsed .jsonEntry {
     display: inline;
 }
 
-.joorney-tech-json .json-collapsed:after {
+/* Not on the empty ones: '[]' says it */
+.joorney-tech-json .json-collapsed:has(> .expander):after {
     content: attr(data-size);
-    color: #6b7383;
+    color: var(--joorney-text-muted);
 }
 
 .joorney-tech-json .expander {
-    width: 20px;
-    height: 18px;
     position: absolute;
-    left: 0px;
-    top: 1px;
-    color: var(--joorney-text);
-    z-index: 5;
-    background-repeat: no-repeat;
-    background-position: center center;
+    top: 0;
+    left: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.35;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--joorney-text-muted);
     cursor: pointer;
+    background: none;
+    border: 0;
 }
 
-.joorney-tech-json .expander::after {
-    content: "";
-    display: block;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 4px 0 4px 6.9px;
-    border-color: transparent transparent transparent currentColor;
-    transform: rotate(90deg) translateY(1px);
+.joorney-tech-json .expander .joorney-icon {
+    font-size: inherit;
+    transition: transform 0.15s;
 }
 
-.joorney-tech-json .json-collapsed > .expander::after {
-    transform: none;
+.joorney-tech-json .expander[aria-expanded="true"] .joorney-icon {
+    transform: rotate(90deg);
 }
 
 .joorney-tech-json .expander:hover {
-    opacity: 0.6;
+    color: var(--joorney-text);
 }
-.joorney-tech-json .expander:active {
-    opacity: 0.8;
-}
+
 .joorney-tech-json .json-collapsed .jsonEntry .expander {
     display: none;
 }
+
 .joorney-tech-json .innerJSON {
     display: block;
-    padding-left: 24px;
-    border-left: 1px dotted var(--joorney-border-strong);
-    margin-left: 2px;
+    padding-left: 20px;
 }
 
-.joorney-tech-json .brace_bracket {
-    font-weight: bold;
-}
 .joorney-tech-json .stringValue {
-    color: #8a5300;
-    word-wrap: break-word;
+    color: #17603a;
+}
+.joorney-tech-json .numberValue {
+    color: #8a3b00;
 }
 .joorney-tech-json .boolValue,
-.joorney-tech-json .nullValue,
-.joorney-tech-json .numberValue {
-    font-weight: bold;
+.joorney-tech-json .nullValue {
     color: #1b429c;
 }
 .joorney-tech-json .key {

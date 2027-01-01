@@ -2047,7 +2047,7 @@
         "message": "Votre profil a bien été mis à jour. Toutes les modifications ont été enregistrées et sont désormais actives. Vous pouvez consulter les informations de votre profil dans la section des paramètres. En cas de problème, veuillez contacter le support. Merci de garder vos informations à jour."
     },
     "optionsTechnical_chaosTitle": {
-        "message": "[Mode chaos] Que faites-vous ici ? Vous ne devriez pas utiliser ces boutons !!!"
+        "message": "Ces deux actions sont définitives. La page se recharge ensuite."
     },
     "optionsTechnical_destroyLocal": {
         "message": "Détruire le stockage local"
@@ -2059,25 +2059,25 @@
         "message": "Mode développeur"
     },
     "optionsTechnical_developerModeHelp": {
-        "message": "Le mode développeur permet certains flux de développement Odoo/Joorney (ex. branche master)"
+        "message": "Ajoute les versions de développement à la page Versions."
     },
     "optionsTechnical_simulatedUi": {
         "message": "Utiliser l'interface simulée"
     },
     "optionsTechnical_simulatedUiHelp": {
-        "message": "Au lieu de recharger la page lors de l'assignation d'une tâche avec « Assign Me », ajoute des éléments d'interface simulés."
+        "message": "« M'assigner » ajoute la personne à la page au lieu de la recharger."
     },
     "optionsTechnical_omniboxCurrentTab": {
         "message": "Omnibox : ouvrir dans l'onglet actuel"
     },
     "optionsTechnical_omniboxCurrentTabHelp": {
-        "message": "Par défaut, le résultat de l'omnibox s'ouvre dans un nouvel onglet."
+        "message": "Un résultat de la barre d'adresse s'ouvre dans l'onglet actuel au lieu d'un nouveau."
     },
     "optionsTechnical_base64Cache": {
         "message": "Encodage du cache : Base64"
     },
     "optionsTechnical_base64CacheHelp": {
-        "message": "Convertit les données en cache local en Base64."
+        "message": "Pour les données en cache sur cet appareil."
     },
     "optionsTechnical_fallbacks": {
         "message": "Replis des actions de fenêtre"
@@ -2131,7 +2131,7 @@
         "message": "Modèle manquant"
     },
     "optionsTechnical_error_save": {
-        "message": "Impossible d’enregistrer le repli : $error$",
+        "message": "Impossible d'enregistrer le repli : $error$",
         "placeholders": {
             "error": {
                 "content": "$1",
@@ -2143,21 +2143,49 @@
         "message": "Stockage"
     },
     "optionsTechnical_storageUsage": {
-        "message": "$name$ : $used$ / $max$ octets",
+        "message": "$used$ octets sur $max$",
         "placeholders": {
-            "name": {
-                "content": "$1",
-                "example": "Sync storage"
-            },
             "used": {
-                "content": "$2",
-                "example": "1024"
+                "content": "$1",
+                "example": "1,024"
             },
             "max": {
-                "content": "$3",
-                "example": "102400"
+                "content": "$2",
+                "example": "102,400"
             }
         }
+    },
+    "optionsTechnical_usagePercentLow": {
+        "message": "moins de 0,1 %",
+        "description": "Developers page: share of the storage quota used, when it is very small"
+    },
+    "optionsTechnical_usagePercent": {
+        "message": "$percent$ %",
+        "placeholders": {
+            "percent": {
+                "content": "$1",
+                "example": "3.3"
+            }
+        },
+        "description": "Developers page: share of the storage quota used"
+    },
+    "optionsTechnical_takesSpace": {
+        "message": "Ce qui prend la place, en octets",
+        "description": "Developers page: title above the storage sections, the biggest first"
+    },
+    "optionsTechnical_showAll": {
+        "message": "Afficher les $count$",
+        "description": "Developers page: button under the six biggest storage sections, shows all of them",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "14"
+            }
+        }
+    },
+    "optionsTechnical_showLargest": {
+        "message": "Afficher les six plus gros",
+        "description": "Developers page: button back to the six biggest storage sections"
     },
     "optionsTechnical_storage_sync": {
         "message": "Stockage synchronisé"
@@ -2166,7 +2194,11 @@
         "message": "Stockage local"
     },
     "optionsTechnical_storage_base": {
-        "message": "Base"
+        "message": "Hôtes et préférences"
+    },
+    "optionsTechnical_storage_other": {
+        "message": "Autre",
+        "description": "Developers page: the storage taken by everything that has no line of its own"
     },
     "optionsTechnical_storage_onboard": {
         "message": "[Découverte] $tour$",
@@ -2193,37 +2225,54 @@
         "message": "Lever / coucher du soleil"
     },
     "optionsTechnical_tipSameLevel": {
-        "message": "déplie ou replie tous les éléments du même niveau."
+        "message": "clic ouvre ou ferme tout le niveau,",
+        "description": "Developers page: help under the data tree, follows the Ctrl key"
+    },
+    "optionsTechnical_keyShift": {
+        "message": "Maj",
+        "description": "Name of the Shift key"
     },
     "optionsTechnical_tipChildren": {
-        "message": "déplie ou replie un élément et tous ses enfants."
+        "message": "clic tout le contenu.",
+        "description": "Developers page: help under the data tree, follows the Shift key"
     },
     "optionsTechnical_featuresState": {
-        "message": "État des fonctionnalités"
+        "message": "État"
     },
     "optionsTechnical_onboarding": {
         "message": "Découverte de l'extension"
     },
     "optionsTechnical_features": {
-        "message": "Fonctionnalités de l'extension"
+        "message": "Fonctionnalités"
     },
     "optionsTechnical_configuration": {
-        "message": "Configuration de l'extension"
+        "message": "Configuration"
     },
     "optionsTechnical_localData": {
         "message": "Données locales de l'extension"
     },
-    "optionsTechnical_subtitle": {
-        "message": "Drapeaux expérimentaux et inspection du stockage, pour les personnes qui travaillent sur Joorney ou sur Odoo lui-même."
+    "optionsTechnical_itemCountOne": {
+        "message": "1 élément",
+        "description": "Developers page: size of a folded level of the data tree"
     },
-    "optionsTechnical_banner": {
-        "message": "Outils de développement : visibles car le mode debug est activé."
+    "optionsTechnical_itemCountMany": {
+        "message": "$count$ éléments",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        },
+        "description": "Developers page: size of a folded level of the data tree, more than one item"
+    },
+    "optionsTechnical_subtitle": {
+        "message": "Options expérimentales et stockage, pour les personnes qui travaillent sur Joorney ou Odoo. Cette page est visible car le mode debug est activé."
     },
     "optionsTechnical_flags": {
-        "message": "Drapeaux"
+        "message": "Options expérimentales"
     },
     "optionsTechnical_flagsHelp": {
-        "message": "Expérimental. Ces réglages sont enregistrés avec vos paramètres synchronisés."
+        "message": "Enregistrées avec vos paramètres synchronisés."
     },
     "optionsTechnical_fallbacksHelp": {
         "message": "Pour chaque hôte, le chemin de l'action Odoo (la partie de l'URL après /odoo/) et le modèle qu'elle ouvre, utilisés quand l'action ne peut pas être résolue."
@@ -2251,9 +2300,6 @@
     },
     "optionsTechnical_syncData": {
         "message": "Données synchronisées"
-    },
-    "optionsTechnical_swapUsage": {
-        "message": "Basculer entre l'usage total et l'usage par section"
     },
     "optionsTechnical_usageAria": {
         "message": "Usage de $name$ : $percent$ pour cent",

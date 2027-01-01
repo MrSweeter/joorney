@@ -3,16 +3,11 @@
 
 <div id="joorney-technical" class="joorney-page joorney-tech">
     <h1 class="joorney-page-title" data-i18n="options_menu_developers">Developers</h1>
-    <p class="joorney-page-subtitle" data-i18n="optionsTechnical_subtitle">Experimental flags and storage inspection, for people working on Joorney or on Odoo itself.</p>
-
-    <p class="joorney-note">
-        <i class="joorney-icon" data-icon="terminal" aria-hidden="true"></i>
-        <span data-i18n="optionsTechnical_banner">Developer tools: visible because debug mode is on.</span>
-    </p>
+    <p class="joorney-page-subtitle" data-i18n="optionsTechnical_subtitle">Experimental options and storage, for people working on Joorney or Odoo. This page shows because debug mode is on.</p>
 
     <section class="joorney-panel" aria-labelledby="joorney_tech_flags_title">
-        <h2 class="joorney-panel-title" id="joorney_tech_flags_title" data-i18n="optionsTechnical_flags">Flags</h2>
-        <p class="joorney-help" data-i18n="optionsTechnical_flagsHelp">Experimental. These are saved with your synced settings.</p>
+        <h2 class="joorney-panel-title" id="joorney_tech_flags_title" data-i18n="optionsTechnical_flags">Experimental options</h2>
+        <p class="joorney-help" data-i18n="optionsTechnical_flagsHelp">Saved with your synced settings.</p>
         <div id="joorney-tech-flags"></div>
     </section>
 
@@ -21,53 +16,52 @@
         <p class="joorney-help" data-i18n="optionsTechnical_fallbacksHelp">
             For each host, the Odoo action path (the URL part after /odoo/) and the model it opens, used when the action cannot be resolved.
         </p>
-        <div class="joorney-tech-form" id="joorney_window_action_fallback_form">
-            <label class="joorney-tech-field" for="joorney_window_action_fallback_new_origin">
-                <span data-i18n="optionsTechnical_host">Host</span>
-                <input type="text" class="joorney-input" id="joorney_window_action_fallback_new_origin" placeholder="https://www.odoo.com">
+        <form class="joorney-tech-form" id="joorney_window_action_fallback_form" novalidate>
+            <label for="joorney_window_action_fallback_new_origin">
+                <span class="joorney-label" data-i18n="optionsTechnical_host">Host</span>
+                <input type="text" class="joorney-input" id="joorney_window_action_fallback_new_origin" placeholder="https://www.odoo.com" autocomplete="off" spellcheck="false">
             </label>
-            <label class="joorney-tech-field" for="joorney_window_action_fallback_new_action_path">
-                <span data-i18n="optionsTechnical_actionPath">Action path</span>
-                <input type="text" class="joorney-input" id="joorney_window_action_fallback_new_action_path" placeholder="all-tasks">
+            <label for="joorney_window_action_fallback_new_action_path">
+                <span class="joorney-label" data-i18n="optionsTechnical_actionPath">Action path</span>
+                <input type="text" class="joorney-input joorney-mono" id="joorney_window_action_fallback_new_action_path" placeholder="all-tasks" autocomplete="off" spellcheck="false">
             </label>
-            <label class="joorney-tech-field" for="joorney_window_action_fallback_new_action_model">
-                <span data-i18n="optionsTechnical_actionModel">Action model</span>
-                <input type="text" class="joorney-input" id="joorney_window_action_fallback_new_action_model" placeholder="project.task">
+            <label for="joorney_window_action_fallback_new_action_model">
+                <span class="joorney-label" data-i18n="optionsTechnical_actionModel">Action model</span>
+                <input type="text" class="joorney-input joorney-mono" id="joorney_window_action_fallback_new_action_model" placeholder="project.task" autocomplete="off" spellcheck="false">
             </label>
-            <button type="button" class="joorney-btn" id="joorney_window_action_fallback_new_path_save">
-                <i class="joorney-icon" data-icon="add" aria-hidden="true"></i>
-                <span data-i18n="optionsTechnical_add">Add</span>
-            </button>
-        </div>
+            <button type="submit" class="joorney-btn" id="joorney_window_action_fallback_new_path_save" data-i18n="optionsTechnical_add">Add</button>
+        </form>
         <p class="joorney-error joorney-tech-error" id="joorney_window_action_fallback_error_footer" role="alert" hidden></p>
-        <div class="joorney-tech-hosts" id="joorney_window_action_fallback_list">
-            <!-- DYNAMIC CONTENT -->
-        </div>
+        <div id="joorney_window_action_fallback_list"></div>
     </section>
 
     <section class="joorney-panel" aria-labelledby="joorney_tech_storage_title">
         <h2 class="joorney-panel-title" id="joorney_tech_storage_title" data-i18n="optionsTechnical_storage">Storage</h2>
         <p class="joorney-help" data-i18n="optionsTechnical_storageHelp">What Joorney keeps in the browser, and how much of each quota it uses.</p>
 
-        <div class="joorney-tech-tabs" role="tablist" aria-labelledby="joorney_tech_storage_title" id="joorney-tech-tabs"></div>
+        <div class="joorney-tabs is-line" role="tablist" aria-labelledby="joorney_tech_storage_title" id="joorney-tech-tabs"></div>
 
-        <div role="tabpanel" id="joorney-tech-panel" tabindex="-1">
+        <div role="tabpanel" id="joorney-tech-panel" class="joorney-tech-storage" tabindex="-1">
             <div id="joorney-tech-usage"></div>
-            <fieldset class="joorney-tech-views" id="joorney-tech-views" aria-label="Sync data" data-i18n-aria-label="optionsTechnical_syncData" hidden></fieldset>
-            <!-- biome-ignore lint/a11y/useHeadingContent: filled by the loader with the selected view -->
-            <h3 class="joorney-tech-viewtitle" id="joorney-tech-viewtitle"></h3>
-            <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
-            <section class="joorney-tech-json" id="joorney-tech-viewer" tabindex="0" aria-labelledby="joorney-tech-viewtitle"></section>
-            <p class="joorney-help joorney-tech-tip">
-                <strong>[Ctrl/Cmd + Click]</strong> <span data-i18n="optionsTechnical_tipSameLevel">expands or collapses all elements at the same level.</span>
-                <strong>[Shift + Click]</strong> <span data-i18n="optionsTechnical_tipChildren">expands or collapses an element and all its children.</span>
-            </p>
+            <div class="joorney-tech-data">
+                <fieldset class="joorney-tech-views" id="joorney-tech-views" aria-label="Sync data" data-i18n-aria-label="optionsTechnical_syncData" hidden></fieldset>
+                <!-- biome-ignore lint/a11y/useHeadingContent: filled by the loader with the selected view -->
+                <h3 class="joorney-tech-viewtitle" id="joorney-tech-viewtitle"></h3>
+                <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+                <section class="joorney-tech-json" id="joorney-tech-viewer" tabindex="0" aria-labelledby="joorney-tech-viewtitle"></section>
+                <p class="joorney-help is-small">
+                    <kbd>Ctrl</kbd>
+                    + <span data-i18n="optionsTechnical_tipSameLevel">click opens or closes the whole level,</span>
+                    <kbd data-i18n="optionsTechnical_keyShift">Shift</kbd>
+                    + <span data-i18n="optionsTechnical_tipChildren">click everything inside.</span>
+                </p>
+            </div>
         </div>
     </section>
 
     <section class="joorney-panel joorney-tech-danger" aria-labelledby="joorney_tech_danger_title" id="joorney_chaos_mode" hidden>
         <h2 class="joorney-panel-title" id="joorney_tech_danger_title" data-i18n="optionsTechnical_danger">Danger zone</h2>
         <p class="joorney-help" id="joorney-tech-danger-help"></p>
-        <div id="joorney-tech-danger-actions"></div>
+        <div class="joorney-row" id="joorney-tech-danger-actions"></div>
     </section>
 </div>
