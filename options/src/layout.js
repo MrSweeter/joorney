@@ -58,7 +58,7 @@ export async function navigate(pageID, params = {}, { push = true } = {}) {
     return true;
 }
 
-function isRouteLink(link, event) {
+export function isRouteLink(link, event) {
     if (!link || event.defaultPrevented || event.button !== 0) return false;
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
     if (link.target && link.target !== '_self') return false;

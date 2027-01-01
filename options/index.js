@@ -8,7 +8,7 @@ import { refreshMigrationBadge } from './import_export.js';
 import { PAGES } from './menu.js';
 import { getNextTourID } from './src/checklist/index.js';
 import ChecklistManager from './src/checklist/manager.js';
-import { loadManifest, loadMenus, navigate, parseRoute } from './src/layout.js';
+import { isRouteLink, loadManifest, loadMenus, navigate, parseRoute, routeURL } from './src/layout.js';
 import { UI_EVENTS } from './src/ui/events.js';
 
 async function onDOMContentLoaded() {
@@ -174,19 +174,24 @@ function announceHTML(announce, targetPage) {
     `;
 }
 
+function announceItemHTML(item) {
+    const title = `<span class="joorney-announce-item-title">${escapeHTML(item.title)}</span>`;
+    const { page, params } = parseRoute(item.link);
+    // A page this version doesn't have: no link
+    const isLink = PAGES.some((p) => p.id === page);
+    return `
+        <li class="${isLink ? 'is-link' : ''}">
+            <span class="joorney-announce-itile">${iconHTML(item.icon)}</span>
+            <div class="joorney-announce-item-body">
+                ${isLink ? `<a data-announce="item" href="${escapeHTML(routeURL(page, params))}">${title}</a>` : title}
+                ${item.description ? `<span class="joorney-announce-item-text">${escapeHTML(item.description)}</span>` : ''}
+            </div>
+            ${isLink ? iconHTML('arrow_forward') : ''}
+        </li>`;
+}
+
 function announcePanelHTML(announce) {
-    const items = announce.items
-        .map(
-            (item) => `
-                <li>
-                    <span class="joorney-announce-itile">${iconHTML(item.icon)}</span>
-                    <div>
-                        <span class="joorney-announce-item-title">${escapeHTML(item.title)}</span>
-                        ${item.description ? `<span class="joorney-announce-item-text">${escapeHTML(item.description)}</span>` : ''}
-                    </div>
-                </li>`
-        )
-        .join('');
+    const items = announce.items.map(announceItemHTML).join('');
     const notes = announce.notes
         ? `<div class="joorney-announce-notes">${iconHTML('description')}<a href="${escapeHTML(announce.notes)}" target="_blank" rel="noopener">${escapeHTML(t('options_announce_fullNotes'))}</a></div>`
         : '';
@@ -254,12 +259,24 @@ async function loadAnnouncement(announce) {
 
 function bindAnnouncement(announce, wrap, restore) {
     const details = wrap.querySelector('[data-announce="details"]');
-    details?.addEventListener('click', () => {
-        const open = details.getAttribute('aria-expanded') !== 'true';
+    const toggleDetails = (open) => {
         details.setAttribute('aria-expanded', String(open));
         details.textContent = open ? t('options_announce_hideDetails') : details.dataset.label;
         wrap.querySelector('#joorney-announce-panel').hidden = !open;
-    });
+    };
+    details?.addEventListener('click', () => toggleDetails(details.getAttribute('aria-expanded') !== 'true'));
+
+    // The open panel would push the page out of view: fold it, then move focus as its link is gone
+    for (const link of wrap.querySelectorAll('[data-announce="item"]')) {
+        link.addEventListener('click', async (event) => {
+            if (!isRouteLink(link, event)) return;
+            event.preventDefault();
+            const { page, params } = parseRoute(link.getAttribute('href'));
+            toggleDetails(false);
+            window.scrollTo(0, 0);
+            if (await navigate(page, params)) focusPageStart();
+        });
+    }
 
     // The button hides once its page opens: move focus to that page instead of losing it
     wrap.querySelector('[data-announce="open"]')?.addEventListener('click', async () => {

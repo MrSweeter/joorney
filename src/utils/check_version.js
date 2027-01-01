@@ -1,6 +1,7 @@
 import { getAnnounceData, getOdooData } from '../api/github.js';
 import { getAnnounceCloseStatus } from '../api/local.js';
 import { Action, getInstallType, Runtime, Tabs } from './browser.js';
+import { getLanguage, getLanguageChain } from './i18n.js';
 import { updateSupportedDevelopmentVersion, updateSupportedVersion } from './version.js';
 
 const fetchVersion = 'https://raw.githubusercontent.com/MrSweeter/joorney/master/manifest.json';
@@ -69,6 +70,8 @@ export async function openOption(force = false, previousVersionFull = false, { u
 const ANNOUNCE_KINDS = ['release', 'info', 'warning'];
 const ANNOUNCE_MAX_ITEMS = 8;
 const ANNOUNCE_ICON = /^[a-z0-9_]{1,40}$/;
+// Route of the options page only
+const ANNOUNCE_LINK = /^\?page=page-[a-z]+(&feature=[a-zA-Z]+)?$/;
 
 function text(value, max = 600) {
     return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -82,6 +85,7 @@ function sanitizeItems(items) {
             icon: ANNOUNCE_ICON.test(item.icon) ? item.icon : 'check',
             title: text(item.title, 120),
             description: text(item.description),
+            link: ANNOUNCE_LINK.test(item.link) ? item.link : '',
         }))
         .filter((item) => item.title)
         .slice(0, ANNOUNCE_MAX_ITEMS);
@@ -96,11 +100,33 @@ function sanitizeNotes(notes) {
     }
 }
 
+/**
+ * Announcement in the current language. A text left out of the translation stays in English.
+ * Items match by position and keep the icon and the link of the English ones.
+ */
+function localizeAnnounce({ translations, ...announce }) {
+    const lang = getLanguageChain(getLanguage()).find((code) => translations?.[code]);
+    if (!lang) return announce;
+    const { title, description, items } = translations[lang];
+    return {
+        ...announce,
+        title: title ?? announce.title,
+        description: description ?? announce.description,
+        items: Array.isArray(announce.items)
+            ? announce.items.map((item, index) => ({
+                  ...item,
+                  title: items?.[index]?.title ?? item?.title,
+                  description: items?.[index]?.description ?? item?.description,
+              }))
+            : announce.items,
+    };
+}
+
 export async function getAnnounce({ includeClosed = false } = {}) {
     const currentVersion = Runtime.getManifest().version_name.replace(/-dev$/, '');
     const announces = await getAnnounceData();
-    const announce = announces?.[currentVersion];
-    if (!announce?.hash) return undefined;
+    if (!announces?.[currentVersion]?.hash) return undefined;
+    const announce = localizeAnnounce(announces[currentVersion]);
     const closeable = announce.closeable !== false;
     const closed = closeable && Boolean(await getAnnounceCloseStatus(announce.hash));
     if (closed && !includeClosed) return undefined;
