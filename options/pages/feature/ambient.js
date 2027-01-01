@@ -101,7 +101,7 @@ const MODES = [
 // Modes with a show: not available when the system asks for reduced motion, only the still design plays then
 const MOVING_MODES = ['once', 'every'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-// The modes saved, which are not always those displayed
+// The modes saved of the rows, which are not always those displayed
 let savedModes = {};
 
 // Ambients/categories of src/features/ambient/ambient.js: translated name, except event names (no nameKey)
@@ -237,6 +237,7 @@ async function loadAmbientList() {
     for (const [id, category] of Object.entries(ambients)) {
         const rows = [];
         for (const v of category.ambients) {
+            if (v.isDevSetting && !devMode) continue;
             ambientsData[v.id] = v;
 
             const name = ambientName(v);
@@ -318,7 +319,7 @@ async function loadAmbientList() {
         select.onchange = () => saveModes([select.closest('[data-ambient-id]').dataset.ambientId], select.value);
     }
     document.getElementById('joorney-ambient-all').onchange = (event) =>
-        saveModes(Object.keys(savedModes), event.currentTarget.value);
+        saveModes(festiveIds(), event.currentTarget.value);
     reducedMotion.onchange = showModes;
 
     updateAmbientState(ambientStatus);
@@ -400,13 +401,19 @@ function showModes() {
     }
 }
 
+// Also those without a row (isDevSetting): all disabled means no effect at all
+function festiveIds() {
+    const all = Object.values(ambients).flatMap((category) => category.ambients);
+    return all.filter(isFestive).map(({ id }) => id);
+}
+
 // The one an ambient gets when this mode is chosen for it: it may not have it
 function modeOf(id, mode) {
     return ambientMode({ [id]: savedMode(mode) }, ambientsData[id]);
 }
 
 async function saveModes(ids, mode) {
-    for (const id of ids) savedModes[id] = modeOf(id, mode);
+    for (const id of ids) if (id in savedModes) savedModes[id] = modeOf(id, mode);
     showModes();
     updateCounts();
     await enqueue(async () => {

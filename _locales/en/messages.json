@@ -292,7 +292,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_ambient_details": {
-        "message": "Bring your Odoo main menu to life on special days: pumpkins that light up for Halloween, champagne on New Year's Eve, a countdown to midnight. Each effect plays a show beside your apps, then leaves a small still drawing in the corners. In the options, choose for each one if it plays once a day, every time, as its still drawing only, or never. Seasons play behind the app icons and are off until you turn them on there. In winter, snow covers the app icons: choose its design in the options.",
+        "message": "Bring your Odoo main menu to life on special days: pumpkins that light up for Halloween, champagne on New Year's Eve. Each effect plays a show beside your apps, then leaves a small still drawing in the corners. In the options, choose for each one if it plays once a day, every time, as its still drawing only, or never. Seasons play behind the app icons and are off until you turn them on there. In winter, snow covers the app icons: choose its design in the options.",
         "description": "Feature details, a few sentences (options)"
     },
     "feature_starringPriorityEffect_description": {

@@ -597,6 +597,9 @@ export const ACTIONS = [
         run: async ({ click, type, expect, expectStored }) => {
             const all = document.getElementById('joorney-ambient-all');
             await expect(() => all.value === 'once', 'once a day by default');
+            await expect(() => !document.querySelector('[data-ambient-id="new-year-evt"]'), 'no countdown setting');
+            const events = document.querySelector('[data-ambient-category-id="event"] .joorney-disclosure small');
+            await expect(() => events.textContent.startsWith('1 of 1 on'), 'the countdown is not counted');
             await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
             await type('[data-ambient-id="halloween-yly"] select', 'off');
             await expectStored('ambientStatus', (status) => status?.['halloween-yly'] === false);
@@ -609,6 +612,9 @@ export const ACTIONS = [
                 (status) => status?.['halloween-yly'] === 'still' && status['odoo-birthday-evt'] === 'still'
             );
             await expectStored('ambientStatus', (status) => !('winter-ssn' in status));
+            await expect(() => all.value === 'still', 'the same mode for all');
+            await type('#joorney-ambient-all', 'off');
+            await expectStored('ambientStatus', (status) => status?.['new-year-evt'] === false);
             await expect(() => document.getElementById('joorney-ambient-reduced').hidden, 'motion is allowed');
         },
     },
@@ -818,6 +824,7 @@ export const ACTIONS = [
         name: 'feature-ambient-countdown-setting',
         page: 'feature',
         feature: 'ambient',
+        with: 'dev',
         run: async ({ click, type, expect, expectStored }) => {
             await click('[data-ambient-category-id="event"] .joorney-disclosure');
             const select = document.querySelector('[data-ambient-id="new-year-evt"] select');

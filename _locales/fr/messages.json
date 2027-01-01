@@ -228,7 +228,7 @@
         "message": "Lanternes, champagne et feuilles mortes sur le menu d'Odoo, les bons jours."
     },
     "feature_ambient_details": {
-        "message": "Donnez vie au menu principal d'Odoo les jours spéciaux : des citrouilles qui s'allument pour Halloween, du champagne au réveillon, un compte à rebours jusqu'à minuit. Chaque effet joue un spectacle à côté de vos applications, puis laisse un petit dessin fixe dans les coins. Dans les options, choisissez pour chacun s'il joue une fois par jour, à chaque fois, en dessin fixe seulement, ou jamais. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options. En hiver, la neige recouvre les icônes des applications : choisissez son style dans les options."
+        "message": "Donnez vie au menu principal d'Odoo les jours spéciaux : des citrouilles qui s'allument pour Halloween, du champagne au réveillon. Chaque effet joue un spectacle à côté de vos applications, puis laisse un petit dessin fixe dans les coins. Dans les options, choisissez pour chacun s'il joue une fois par jour, à chaque fois, en dessin fixe seulement, ou jamais. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options. En hiver, la neige recouvre les icônes des applications : choisissez son style dans les options."
     },
     "feature_starringPriorityEffect_description": {
         "message": "Des étoiles jaillissent quand vous définissez une priorité."
