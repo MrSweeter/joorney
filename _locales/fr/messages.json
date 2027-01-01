@@ -2351,8 +2351,8 @@
     "ambient_fall": {
         "message": "Automne"
     },
-    "ambient_futureOdooExperience": {
-        "message": "Prochaine Odoo Experience"
+    "ambient_odooExperienceOnTour": {
+        "message": "Odoo Experience en tournée"
     },
     "ambient_odooBirthday": {
         "message": "Joyeux anniversaire Odoo !"

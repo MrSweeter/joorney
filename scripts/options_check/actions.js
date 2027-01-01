@@ -593,6 +593,18 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'feature-ambient-event-title',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, find, expect }) => {
+            await click('[data-ambient-category-id="compute"] .joorney-disclosure');
+            const row = await find('[data-ambient-id="future-odoo-experience-cpt"]');
+            await expect(() => row.dataset.ambientName === 'Odoo Experience on Tour', 'our name');
+            const help = row.querySelector('.joorney-opt-help');
+            await expect(() => help.textContent.startsWith('Odoo Experience Somewhere, 08/2'), 'the title of odoo.com');
+        },
+    },
+    {
         name: 'feature-ambient-seasons',
         page: 'feature',
         feature: 'ambient',

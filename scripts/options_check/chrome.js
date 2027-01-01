@@ -69,6 +69,13 @@ const toursDone = Object.values(tours)
     ]);
 chromeStub.storage.local.set({
     offs: situation.disabled ? [situation.origin] : [],
+    ambient_dates: {
+        'future-odoo-experience-cpt': {
+            date_from: '2027-08-25T16:00:00.000Z',
+            date_to: '2027-08-27T00:00:00.000Z',
+            name: 'Odoo Experience Somewhere',
+        },
+    },
     ...Object.fromEntries(toursDone),
     ...(options.includes('announcementClosed') && {
         journey_announces: { [Object.values(announces).at(-1).hash]: true },

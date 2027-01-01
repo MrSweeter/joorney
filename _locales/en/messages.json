@@ -2873,9 +2873,9 @@
         "message": "Autumn",
         "description": "Ambient effect name (options > Ambient): the season"
     },
-    "ambient_futureOdooExperience": {
-        "message": "Future Odoo Experience",
-        "description": "Ambient effect name (options > Ambient): next Odoo Experience event; \"Odoo Experience\" is an event name, keep it"
+    "ambient_odooExperienceOnTour": {
+        "message": "Odoo Experience on Tour",
+        "description": "Ambient effect name (options > Ambient): an Odoo Experience other than the one of this year, in another country or the next one; \"Odoo Experience\" is an event name, keep it"
     },
     "ambient_odooBirthday": {
         "message": "Happy Birthday Odoo!",

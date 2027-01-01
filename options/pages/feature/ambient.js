@@ -72,7 +72,7 @@ export function unloadAmbientSettings() {
 // Material Symbol per ambient id, ambients without an entry (events fetched at runtime) use the category one
 const AMBIENT_ICONS = {
     'odoo-experience-oxp-cpt': 'rocket_launch',
-    'future-odoo-experience-cpt': 'schedule',
+    'future-odoo-experience-cpt': 'confirmation_number',
     'odoo-birthday-evt': 'cake',
     'new-year-evt': 'timer',
     'new-year-yly': 'celebration',
@@ -158,6 +158,7 @@ let todayID;
 async function loadAmbientList() {
     const container = document.getElementById('joorney-ambient-list');
     const ambient_dates = await getAmbientDates();
+    // Also sets the dates of the computed events on them
     todayID = await getTodayID();
     const { ambientHemisphere, ambientStatus } = await StorageSync.get({
         ambientHemisphere: configuration.defaultSettings.ambientHemisphere,
@@ -174,7 +175,7 @@ async function loadAmbientList() {
         for (const v of category.ambients) {
             ambientsData[v.id] = v;
 
-            let name = ambientName(v);
+            const name = ambientName(v);
             let description = '';
             if (v.date) {
                 description = formatDate(new Date(v.date));
@@ -182,6 +183,8 @@ async function loadAmbientList() {
                 const from = new Date(v.date_from);
                 const to = new Date(v.date_to);
                 description = `${formatDateTime(from)} - ${formatDateTime(to)}`;
+                const title = ambient_dates[v.id]?.name;
+                if (title && title !== name) description = `${title}, ${description}`;
             } else if (v.month && v.day) {
                 const d = new Date();
                 d.setMonth(v.month - 1);
@@ -189,11 +192,6 @@ async function loadAmbientList() {
                 description = formatDate(d);
             } else if (v.months) {
                 description = seasonMonths(v, ambientHemisphere);
-            } else if (ambient_dates[v.id]) {
-                const from = new Date(ambient_dates[v.id].date_from);
-                const to = new Date(ambient_dates[v.id].date_to);
-                name = ambient_dates[v.id].name;
-                description = `${formatDateTime(from)} - ${formatDateTime(to)}`;
             }
             description ||= t('optionsAmbient_noDate');
 
