@@ -100,6 +100,13 @@
     box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
 }
 
+/* Two by two: four in a row would cut their icons */
+@media (max-width: 960px) {
+    #joorney-ambient-snow {
+        grid-template-columns: repeat(auto-fit, minmax(max(216px, 40%), 1fr));
+    }
+}
+
 /* Full viewport while an ambient plays, like on Odoo; same layer as the info modal (above the navbar) */
 .joorney-amb-stage {
     position: fixed;

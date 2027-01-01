@@ -102,6 +102,28 @@ function frostSVG(feathers) {
 }
 
 const CAP_BOX = { side: 6, top: 15, height: 42 };
+const BALL = { radius: 34.5, height: 76 }; // Its stand goes 4px under the tile, above the name of the app
+
+// From an angle to another, in degrees, clockwise from the right
+function arc(radius, from, to) {
+    const at = (angle) => {
+        const radians = (angle * Math.PI) / 180;
+        return `${round(TILE / 2 + radius * Math.cos(radians))} ${round(TILE / 2 + radius * Math.sin(radians))}`;
+    };
+    return `M${at(from)}A${radius} ${radius} 0 0 1 ${at(to)}`;
+}
+
+function ballSVG(points) {
+    const { radius } = BALL;
+    const circle = `<circle cx="35" cy="35" r="${radius}"`;
+    const glass = `<radialGradient id="glass"><stop offset=".78" stop-color="#a9c4ea" stop-opacity="0"/><stop offset="1" stop-color="#8fb0de" stop-opacity=".5"/></radialGradient>${circle} fill="url(#glass)" stroke="${SHADE}" stroke-width="1.3"/>`;
+    const light = arc(radius - 5, 192, 238);
+    const shine = `<g fill="none" stroke-linecap="round"><path d="${light}" stroke="#8fb0de" stroke-width="4.4" opacity=".55"/><path d="${light}" stroke="${WHITE}" stroke-width="3"/><path d="${arc(radius - 4, 335, 12)}" stroke="#a9c4ea" stroke-width="1.8"/></g>`;
+    // In the plum of Odoo's own icons
+    const stand =
+        '<path d="M14 63.5Q35 69.5 56 63.5L61 71.5Q61.5 74 59 74H11Q8.5 74 9 71.5Z" fill="#985184"/><path d="M12 68.5Q35 73.5 58 68.5L61 71.5Q61.5 74 59 74H11Q8.5 74 9 71.5Z" fill="#6b3a5e"/>';
+    return `<clipPath id="ball">${circle}/></clipPath><g clip-path="url(#ball)">${heapSVG(points)}</g>${glass}${shine}${stand}`;
+}
 
 function image(content, [x, y, width, height] = [0, 0, TILE, TILE]) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}">${content}</svg>`;
@@ -111,6 +133,7 @@ function image(content, [x, y, width, height] = [0, 0, TILE, TILE]) {
 export function tileSnowCSS(design, scope, { radius = 6, liftOnHover = false } = {}) {
     const isCap = design === 'cap';
     const isFrost = design === 'frost';
+    const isBall = design === 'ball';
     const drawings = isCap ? CAPS_AND_DRIFTS : isFrost ? FROSTS : HEAPS;
     const tile = '.o_app:not(.joorney-unfocused-app)';
     const app = `${scope} .o_draggable > ${tile}`;
@@ -164,13 +187,20 @@ export function tileSnowCSS(design, scope, { radius = 6, liftOnHover = false } =
     rules.push(`${app}::after { content: ""; }`);
     rules.push(`@keyframes joorney-tile-snow { to { background-position-y: ${TILE}px; } }`);
     rules.push(`${app}::before { animation: joorney-tile-snow 9s linear infinite; }`);
+    if (isBall) {
+        // Not a border-radius on the icon: with its padding, it would cut the drawing of the app to a smaller circle
+        rules.push(`${app} .o_app_icon { clip-path: circle(${BALL.radius}px); }`);
+        rules.push(`${app}::before { border-radius: 50%; }`);
+        rules.push(`${app}::after { height: ${BALL.height}px; border-radius: 0; transform-origin: center ${TILE}px; }`);
+    }
     for (const [index, points] of drawings.entries()) {
         rules.push(`${variant(index)}::before {
             background-image: ${image(flakesSVG(FLAKES[index]))};
             animation-duration: ${round(8 + index * 0.7)}s;
             animation-delay: ${round(-1.9 * index)}s;
         }`);
-        rules.push(`${variant(index)}::after { background-image: ${image(heapSVG(points))}; }`);
+        const front = isBall ? image(ballSVG(points), [0, 0, TILE, BALL.height]) : image(heapSVG(points));
+        rules.push(`${variant(index)}::after { background-image: ${front}; }`);
     }
     rules.push(`@media (prefers-reduced-motion: reduce) { ${app}::before { animation: none; } }`);
     return rules.join('\n');

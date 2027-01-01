@@ -123,13 +123,15 @@ function hemisphereHTML(current) {
 
 const TILE_SNOWS = [
     { id: 'globe', labelKey: 'optionsAmbient_snowGlobe' },
+    { id: 'ball', labelKey: 'optionsAmbient_snowBall' },
     { id: 'cap', labelKey: 'optionsAmbient_snowCap' },
     { id: 'frost', labelKey: 'optionsAmbient_snowFrost' },
 ];
 
 // The app icons have the structure of the Odoo home menu: the snow on them is the real one
 function tileSnowHTML() {
-    const app = '<span class="o_draggable"><span class="o_app"><img src="/images/icon_128.png" alt=""></span></span>';
+    const app =
+        '<span class="o_draggable"><span class="o_app"><img class="o_app_icon" src="/images/icon_128.png" alt=""></span></span>';
     const tiles = TILE_SNOWS.map(
         ({ id, labelKey }) => `
             <button type="button" role="radio" data-value="${id}" aria-checked="false" tabindex="-1">
