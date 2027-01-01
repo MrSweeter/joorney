@@ -24,6 +24,8 @@ The zip on the store must always come from the tagged commit on `master`.
 3. **Fill the notes**
     - [RELEASE_NOTES.md](./RELEASE_NOTES.md): every user-facing change
     - [store/announce.json](./store/announce.json): a new entry keyed by `version_name`, with a new `hash`
+      and its `translations` (every language of `_locales`, checked by `npm run i18n-check`). An item can have a
+      `link` to an options page, e.g. `?page=page-feature&feature=ambient`
     - [CHROMEWEBSTORE.md](./CHROMEWEBSTORE.md): "Last Updated", "What's new", the feature list,
       and a Version History row with status _Draft_
     - If `manifest.json` permissions changed: the Permissions Justification in CHROMEWEBSTORE.md

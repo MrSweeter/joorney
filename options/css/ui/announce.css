@@ -158,6 +158,60 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
+    padding: 10px;
+    border: 1px solid transparent;
+    border-radius: var(--joorney-radius-card);
+}
+
+/* Flat like the items without a link, or the panel looks patchy: the arrow tells them apart, the card shows on hover.
+   The link covers its card, so its name stays the title alone */
+.joorney-announce-items li.is-link {
+    position: relative;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.joorney-announce-items li.is-link:is(:hover, :has(a:focus-visible)) {
+    border-color: var(--joorney-orange);
+    box-shadow:
+        0 1px 2px rgba(19, 33, 60, 0.08),
+        0 2px 8px rgba(19, 33, 60, 0.12);
+}
+
+.joorney-announce-items a {
+    text-decoration: none;
+}
+
+.joorney-announce-items a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border-radius: var(--joorney-radius-card);
+}
+
+.joorney-announce-items a:focus-visible {
+    outline: none;
+}
+
+.joorney-announce-items a:focus-visible::after {
+    outline: 2px solid var(--joorney-focus);
+    outline-offset: 2px;
+}
+
+.joorney-announce-items li > .joorney-icon {
+    align-self: center;
+    color: var(--joorney-navy);
+    transition: transform 0.2s;
+}
+
+.joorney-announce-items li:is(:hover, :has(a:focus-visible)) > .joorney-icon {
+    transform: translateX(3px);
+}
+
+.joorney-announce-item-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .joorney-announce-itile {
@@ -202,7 +256,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .joorney-announce-wrap {
+    .joorney-announce-wrap,
+    .joorney-announce-items li.is-link,
+    .joorney-announce-items li > .joorney-icon {
         transition: none;
     }
 }

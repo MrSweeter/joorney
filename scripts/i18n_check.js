@@ -4,6 +4,7 @@
 // - every language defines the same keys
 // - every $name$ in a message has its placeholder
 // - the website's own keys start with 'site_', the extension defines and uses none of them
+// - store/announce.json: a translated announcement is translated in every language, with the same items
 // - Chrome message format: names [A-Za-z0-9_@], not starting with '@@', case-insensitive (no duplicates),
 //   manifest name <= 75 and description <= 132 characters
 // Warnings only: unused keys, default locale messages without description, placeholders without example,
@@ -76,6 +77,14 @@ function findFeatureKeys() {
     return used;
 }
 
+function checkFrenchSpaces(lang, key, message, warnings) {
+    if (!lang.toLowerCase().startsWith('fr')) return;
+    for (const match of message.matchAll(FRENCH_PLAIN_SPACE)) {
+        const sign = match[1] ?? match[2];
+        warnings.push(`Plain space ${match[1] ? 'before' : 'after'} '${sign}' in ${lang}: ${key} (use U+202F)`);
+    }
+}
+
 function checkMessages(catalogs, { errors, warnings }) {
     const defaultLanguage = JSON.parse(read('manifest.json')).default_locale;
     for (const [lang, catalog] of Object.entries(catalogs)) {
@@ -93,14 +102,7 @@ function checkMessages(catalogs, { errors, warnings }) {
             for (const [name, placeholder] of Object.entries(entry.placeholders ?? {})) {
                 if (!placeholder.example) warnings.push(`No example for placeholder '${name}' of '${key}' (${lang})`);
             }
-            if (lang.toLowerCase().startsWith('fr')) {
-                for (const match of entry.message.matchAll(FRENCH_PLAIN_SPACE)) {
-                    const sign = match[1] ?? match[2];
-                    warnings.push(
-                        `Plain space ${match[1] ? 'before' : 'after'} '${sign}' in ${lang}: ${key} (use U+202F)`
-                    );
-                }
-            }
+            checkFrenchSpaces(lang, key, entry.message, warnings);
             const placeholders = Object.keys(entry.placeholders ?? {}).map((name) => name.toLowerCase());
             for (const match of entry.message.matchAll(/\$(\w+)\$/g)) {
                 if (!placeholders.includes(match[1].toLowerCase())) {
@@ -130,6 +132,31 @@ function checkDefinedKeys(catalogs, used, { errors, warnings }) {
     return defined;
 }
 
+// The entry itself is in the default language. Announcements older than the translations have none
+function checkAnnounces(languages, { errors, warnings }) {
+    const defaultLanguage = JSON.parse(read('manifest.json')).default_locale;
+    const expected = languages.filter((lang) => lang !== defaultLanguage);
+    for (const [version, { items = [], translations }] of Object.entries(JSON.parse(read('store/announce.json')))) {
+        if (!translations) continue;
+        const name = `announcement ${version}`;
+        for (const lang of expected) {
+            if (!translations[lang]) errors.push(`Missing ${lang} translation of ${name}`);
+        }
+        for (const [lang, translation] of Object.entries(translations)) {
+            if (!expected.includes(lang)) errors.push(`Unexpected language '${lang}' in ${name}`);
+            const translatedItems = translation.items ?? [];
+            if (translatedItems.length !== items.length) {
+                errors.push(`${translatedItems.length} item(s) in ${lang} for ${items.length} in ${name}`);
+            }
+            for (const [index, text] of [translation, ...translatedItems].entries()) {
+                const place = index ? `${name}, item ${index}` : name;
+                if (!text.title) errors.push(`Missing title in ${lang}: ${place}`);
+                checkFrenchSpaces(lang, place, `${text.title ?? ''}\n${text.description ?? ''}`, warnings);
+            }
+        }
+    }
+}
+
 function main() {
     const report = { errors: [], warnings: [] };
     const files = walk('.');
@@ -157,6 +184,8 @@ function main() {
     for (const key of siteDefined) {
         if (!isSiteKey(key)) report.errors.push(`'${key}' in ${SITE_FOLDER}/locales must start with '${SITE_PREFIX}'`);
     }
+
+    checkAnnounces(languages, report);
 
     for (const warning of report.warnings) console.warn(warning);
     for (const error of report.errors) console.error(error);

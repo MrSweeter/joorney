@@ -54,7 +54,7 @@ export function normalizeLanguage(lang) {
 }
 
 // Fallback chain for sparse catalogs: 'pt_BR' -> 'pt' -> default language
-function getLanguageChain(lang) {
+export function getLanguageChain(lang) {
     return [lang, findLanguage(lang.split('_')[0]), DEFAULT_LANGUAGE].filter(Boolean);
 }
 
