@@ -51,7 +51,7 @@
 }
 
 /* Two columns, or the lists and the tiles of Ambient: the rest reads better narrow */
-.joorney-fpage-set:not(.is-awesomeStyle, .is-contextOdooMenus, .is-ambient),
+.joorney-fpage-set:not(.is-advancedCodeEditor, .is-awesomeStyle, .is-contextOdooMenus, .is-ambient),
 .joorney-fpage-add > div {
     max-width: 760px;
 }
