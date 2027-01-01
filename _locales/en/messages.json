@@ -1762,7 +1762,7 @@
         "description": "Onboarding checklist: tour subtitle (Notifications page)"
     },
     "checklist_markAllDone_tooltip": {
-        "message": "Wave a magic wand and deem all steps magically done!",
+        "message": "Mark every step of this tour as done.",
         "description": "Onboarding checklist: tooltip of the icon marking all steps of the tour as done"
     },
     "checklist_restart": {
@@ -3314,7 +3314,7 @@
         "description": "Onboarding checklist: title of the panel"
     },
     "checklist_panelSubtitle": {
-        "message": "Short tours, one per page. Do them in any order.",
+        "message": "Short tours, one per page, in any order.",
         "description": "Onboarding checklist: subtitle of the panel"
     },
     "checklist_progress": {
@@ -3332,16 +3332,8 @@
         }
     },
     "checklist_hide": {
-        "message": "Hide checklist",
+        "message": "Hide the tours",
         "description": "Onboarding checklist: button closing the panel"
-    },
-    "checklist_start": {
-        "message": "Start",
-        "description": "Onboarding checklist: button starting a tour that was not begun"
-    },
-    "checklist_resume": {
-        "message": "Resume",
-        "description": "Onboarding checklist: button resuming a tour that was begun"
     },
     "checklist_startTour": {
         "message": "Start $tour$",
@@ -3372,6 +3364,10 @@
                 "example": "5"
             }
         }
+    },
+    "checklist_tourStepOne": {
+        "message": "1 step",
+        "description": "Size of a tour with a single step"
     },
     "checklist_tourStepsDone": {
         "message": "$done$ of $total$ steps",
@@ -3404,6 +3400,10 @@
     "checklist_markAllDone": {
         "message": "Mark all as done",
         "description": "Onboarding checklist: button marking every step of the tour as done"
+    },
+    "checklist_markDone": {
+        "message": "Mark as done",
+        "description": "Button of a tour step that the user ticks by hand"
     },
     "checklist_guideStep": {
         "message": "Step $current$ of $total$",

@@ -72,10 +72,7 @@ export default class Guide {
                 <div class="joorney-guide-spot" hidden></div>
                 <div class="joorney-guide-bubble" role="dialog" aria-modal="false" tabindex="-1">
                     <div class="joorney-guide-arrow"></div>
-                    <div class="joorney-guide-count">
-                        <span data-role="count"></span>
-                        <span class="joorney-guide-dots" data-role="dots" aria-hidden="true"></span>
-                    </div>
+                    <div class="joorney-guide-count" data-role="count"></div>
                     <h2 class="joorney-guide-title" data-role="title"></h2>
                     <p class="joorney-guide-text" data-role="text"></p>
                     <p class="joorney-guide-note" data-role="note" hidden>${escapeHTML(t('checklist_guideNoTarget'))}</p>
@@ -90,9 +87,6 @@ export default class Guide {
         this.bubble = this.root.querySelector('.joorney-guide-bubble');
         this.spot = this.root.querySelector('.joorney-guide-spot');
         this.dim = this.root.querySelector('.joorney-guide-dim');
-        this.root.querySelector('[data-role="dots"]').innerHTML = this.steps
-            .map(() => '<span class="joorney-guide-dot"></span>')
-            .join('');
         const actions = {
             back: () => this.show(this.index - 1),
             next: () => this.next(),
@@ -151,9 +145,6 @@ export default class Guide {
             this.index + 1,
             this.steps.length
         );
-        this.root.querySelectorAll('.joorney-guide-dot').forEach((dot, i) => {
-            dot.classList.toggle('is-on', i === this.index);
-        });
         this.root.querySelector('[data-role="title"]').textContent = t(step.nameKey);
         const text = this.root.querySelector('[data-role="text"]');
         text.textContent = step.descriptionKey ? t(step.descriptionKey) : '';
@@ -256,6 +247,8 @@ export default class Guide {
     async finish() {
         const content = this.content;
         await content.markAll();
+        // Replayed from its first step. Not left to markAll: nothing is completed again on a tour already done
+        this.forget(content.tour.id);
         // markAll completes the tour (which closes the walk), unless it was already marked
         if (this.content === content) this.close({ reopenPanel: true });
     }

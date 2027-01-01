@@ -1428,7 +1428,7 @@
         "message": "Choisissez où Joorney affiche ses messages."
     },
     "checklist_markAllDone_tooltip": {
-        "message": "Agitez une baguette magique et considérez toutes les étapes comme terminées !"
+        "message": "Marque toutes les étapes de cette visite comme faites."
     },
     "checklist_restart": {
         "message": "Recommencer"
@@ -2727,13 +2727,13 @@
         }
     },
     "checklist_panelTitle": {
-        "message": "Prenez Joorney en main"
+        "message": "Premiers pas avec Joorney"
     },
     "checklist_panelSubtitle": {
-        "message": "De courts parcours, un par page. Faites-les dans l'ordre que vous voulez."
+        "message": "Des visites courtes, une par page, dans l'ordre que vous voulez."
     },
     "checklist_progress": {
-        "message": "$done$ sur $total$ terminés",
+        "message": "$done$ sur $total$ terminées",
         "placeholders": {
             "done": {
                 "content": "$1",
@@ -2746,13 +2746,7 @@
         }
     },
     "checklist_hide": {
-        "message": "Masquer la liste"
-    },
-    "checklist_start": {
-        "message": "Démarrer"
-    },
-    "checklist_resume": {
-        "message": "Reprendre"
+        "message": "Masquer les visites"
     },
     "checklist_startTour": {
         "message": "Démarrer $tour$",
@@ -2781,6 +2775,10 @@
             }
         }
     },
+    "checklist_tourStepOne": {
+        "message": "1 étape",
+        "description": "Size of a tour with a single step"
+    },
     "checklist_tourStepsDone": {
         "message": "$done$ étapes sur $total$",
         "placeholders": {
@@ -2795,7 +2793,7 @@
         }
     },
     "checklist_tourDone": {
-        "message": "Terminé"
+        "message": "Terminée"
     },
     "checklist_toggleSteps": {
         "message": "Afficher les étapes de $tour$",
@@ -2808,6 +2806,10 @@
     },
     "checklist_markAllDone": {
         "message": "Tout marquer comme fait"
+    },
+    "checklist_markDone": {
+        "message": "Marquer comme faite",
+        "description": "Button of a tour step that the user ticks by hand"
     },
     "checklist_guideStep": {
         "message": "Étape $current$ sur $total$",
@@ -2823,7 +2825,7 @@
         }
     },
     "checklist_guideLabel": {
-        "message": "Parcours $tour$, $step$",
+        "message": "Visite $tour$, $step$",
         "placeholders": {
             "tour": {
                 "content": "$1",
@@ -2845,7 +2847,7 @@
         "message": "Terminer"
     },
     "checklist_guideSkip": {
-        "message": "Passer le parcours"
+        "message": "Quitter la visite"
     },
     "checklist_guideNoTarget": {
         "message": "Cet élément n'est pas sur la page pour le moment. Continuez avec Suivant."
