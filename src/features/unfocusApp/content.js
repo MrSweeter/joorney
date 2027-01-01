@@ -7,6 +7,7 @@ import { isDarkCookie } from '../../utils/cookies.js';
 import { t } from '../../utils/i18n.js';
 import { sanitizeURL, sleep } from '../../utils/util.js';
 import configuration from './configuration.js';
+import { resolveSuperfocusImage } from './image.js';
 import { mergeRunbotBuilds, storageOrigin } from './origins.js';
 
 const UNFOCUS_STATE = Object.freeze({
@@ -209,9 +210,9 @@ export default class UnfocusApp extends ContentFeature {
     }
 
     async updateAppElement(element, state, starElement, configuration) {
-        const superfocusImageURL = (await isDarkCookie(origin))
-            ? configuration.unfocusAppDarkImageURL
-            : configuration.unfocusAppLightImageURL;
+        const superfocusImageURL = resolveSuperfocusImage(
+            (await isDarkCookie(origin)) ? configuration.unfocusAppDarkImageURL : configuration.unfocusAppLightImageURL
+        );
 
         const isUnfocus = state === UNFOCUS_STATE.UNFOCUS;
         if (starElement) setStarIcon(starElement, isUnfocus);

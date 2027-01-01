@@ -1,0 +1,4 @@
+<!-- No viewBox: the image takes the size of the app, so the line and the corners keep their px on every screen -->
+<svg xmlns="http://www.w3.org/2000/svg">
+<rect x="6" y="2" rx="12" fill="#fff" fill-opacity=".55" stroke="#fca311" stroke-width="2" style="width:calc(100% - 12px);height:calc(100% - 4px)"/>
+</svg>
