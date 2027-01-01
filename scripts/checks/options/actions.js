@@ -605,6 +605,49 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'feature-ambient-scenes',
+        page: 'feature',
+        feature: 'ambient',
+        run: ({ findFestiveProblems }) => {
+            const problems = findFestiveProblems();
+            if (problems.length) throw new Error(problems.join('\n'));
+        },
+    },
+    {
+        name: 'feature-ambient-preview-again',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, expect }) => {
+            const canvas = document.getElementById('previewAmbient');
+            const preview = async (category, id) => {
+                const fold = document.querySelector(`[data-ambient-category-id="${category}"] .joorney-disclosure`);
+                if (fold.getAttribute('aria-expanded') !== 'true') fold.click();
+                await click(`[data-ambient-id="${id}"] .joorney-play-ambient`);
+            };
+            const stop = async () => {
+                await click('#joorney-ambient-stop');
+                await expect(() => document.getElementById('joorney-ambient-stage').hidden, 'the preview is closed');
+            };
+            // On a sharp screen, the canvas of a festive ambient has more pixels than the one of a season
+            Object.defineProperty(globalThis, 'devicePixelRatio', { value: 2 });
+            const density = () => canvas.width / canvas.getBoundingClientRect().width;
+            await preview('season', 'winter-ssn');
+            await expect(() => density() === 1, 'the snow has its size');
+            await stop();
+            await preview('yearly', 'halloween-yly');
+            await expect(() => density() === 2, 'the lanterns have theirs');
+            await stop();
+            await expect(() => {
+                const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+                return !data.some(Boolean);
+            }, 'nothing is left of the lanterns');
+            await preview('season', 'winter-ssn');
+            await expect(() => density() === 1, 'the snow has its size again');
+            await expect(() => canvas.getContext('2d').getTransform().isIdentity, 'and its scale');
+            await stop();
+        },
+    },
+    {
         name: 'feature-ambient-birthday',
         page: 'feature',
         feature: 'ambient',

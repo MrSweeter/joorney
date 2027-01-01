@@ -288,11 +288,11 @@
         "description": "Feature details, a few sentences (options)"
     },
     "feature_ambient_description": {
-        "message": "Snow, pumpkins and fireworks on the Odoo home menu, on the right days.",
+        "message": "Lanterns, champagne and falling leaves on the Odoo home menu, on the right days.",
         "description": "Feature one-line description (options)"
     },
     "feature_ambient_details": {
-        "message": "Bring your Odoo main menu to life with particle effects for special events and days: falling snow in winter, flying pumpkins for Halloween, fireworks on New Year's Eve. Effects can have an impact on performance, so each event or effect can be turned off in the options. Seasons play behind the app icons and are off until you turn them on there. In winter, snow covers the app icons: choose its design in the options.",
+        "message": "Bring your Odoo main menu to life on special days: pumpkins that light up for Halloween, champagne on New Year's Eve, a countdown to midnight. Each effect plays a show beside your apps, then leaves a small still drawing in the corners. Each one can be turned off in the options. Seasons play behind the app icons and are off until you turn them on there. In winter, snow covers the app icons: choose its design in the options.",
         "description": "Feature details, a few sentences (options)"
     },
     "feature_starringPriorityEffect_description": {
@@ -2714,7 +2714,7 @@
         "description": "Options developers page: storage section"
     },
     "optionsTechnical_storage_ambient": {
-        "message": "Ambient computed events",
+        "message": "Ambient events and stamps",
         "description": "Options developers page: storage section"
     },
     "optionsTechnical_storage_sun": {
@@ -2879,11 +2879,11 @@
     },
     "ambient_odooBirthday": {
         "message": "Happy Birthday Odoo!",
-        "description": "Ambient effect name (options > Ambient): fireworks on Odoo's birthday"
+        "description": "Ambient effect name (options > Ambient): balloons on Odoo's birthday"
     },
     "ambient_newYearCountdown": {
         "message": "New Year, Countdown",
-        "description": "Ambient effect name (options > Ambient): fireworks around midnight on New Year"
+        "description": "Ambient effect name (options > Ambient): big digits, then fireworks at midnight on New Year"
     },
     "ambient_newYear": {
         "message": "New Year",
@@ -2891,7 +2891,7 @@
     },
     "ambient_aprilFool": {
         "message": "April Fool's",
-        "description": "Ambient effect name (options > Ambient): April 1st, April Fools' Day (fish emojis)"
+        "description": "Ambient effect name (options > Ambient): April 1st, April Fools' Day (an aquarium)"
     },
     "ambient_halloween": {
         "message": "Halloween Night",

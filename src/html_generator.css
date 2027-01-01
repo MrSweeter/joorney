@@ -140,18 +140,21 @@
     }
 }
 
-/* Canvas of the ambients playing behind the app icons and in front of the app names, see AmbientContentFeature */
-#joorney_ambient_layer {
+/* Canvas of the ambients, behind the app icons and in front of the app names, see AmbientContentFeature */
+.joorney-ambient-layer {
     position: fixed;
     left: 0;
     width: 100%;
     z-index: 0;
     pointer-events: none;
 }
-.o_home_menu :has(> #joorney_ambient_layer) {
+.joorney-ambient-layer.is-over {
+    z-index: 2;
+}
+.o_home_menu :has(> .joorney-ambient-layer) {
     isolation: isolate;
 }
-.o_home_menu:has(#joorney_ambient_layer) :is(.o_app_icon, .database_expiration_panel) {
+.o_home_menu:has(.joorney-ambient-layer) :is(.o_app_icon, .database_expiration_panel) {
     position: relative;
     z-index: 1;
 }

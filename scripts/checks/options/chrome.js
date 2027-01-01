@@ -12,6 +12,7 @@ import contextOdooMenus from '../../../src/features/contextOdooMenus/configurati
 import { MESSAGE_ACTION } from '../../../src/utils/messaging.js';
 import announces from '../../../store/announce.json';
 import { ACTIONS } from './actions.js';
+import { findSceneProblems, findStampProblems, showScenes } from './festive.js';
 
 /**
  * Loaded before the real options page or popup by scripts/checks/options/index.js: a browser, some settings, and what
@@ -171,6 +172,10 @@ const actionTools = {
     ambientManager: new AmbientManager(),
     cache,
     checkHostsExpiration,
+    findFestiveProblems: () => {
+        showScenes();
+        return [...findStampProblems(), ...findSceneProblems()];
+    },
     find,
     expect: (test, message) => waitFor(test, `not true: ${message}`),
     click: async (selector) => (await find(selector)).click(),

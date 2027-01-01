@@ -5,6 +5,9 @@ import { SHAPE_BOX, seasonPaths } from './custom_path.js';
 const PARTICLE_TICKS = 420; // 7 seconds at 60 frames per second
 const PARTICLE_LIFE = 7000;
 
+// The last particles outlive the last shot
+export const seasonDuration = ({ count, delay }) => count * delay + PARTICLE_LIFE;
+
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Two particles out of three start in the side margins, away from the app names
@@ -137,7 +140,7 @@ function summerLoader() {
 
 const FALL_GUST_AT = 8500;
 
-function fallLoader(_ticks, elapsed) {
+function fallLoader(elapsed) {
     const gustAt = performance.now() + FALL_GUST_AT - elapsed;
     return particle({
         shapes: leaves(),
@@ -153,12 +156,8 @@ function fallLoader(_ticks, elapsed) {
 //#endregion
 
 const season = (options) => ({
-    type: 'count',
     count: 32,
     delay: 250,
-    // The last particles outlive the last shot
-    tail: PARTICLE_LIFE,
-    behindIcons: true,
     defaultEnabled: false,
     ...options,
 });

@@ -1,8 +1,12 @@
-import { getAmbientDates } from '../../../src/api/local.js';
-import { ambients, estimateAmbientDuration } from '../../../src/features/ambient/ambient.js';
+import { getAmbientDates, getAmbientStamps } from '../../../src/api/local.js';
+import { ambients, isFestive } from '../../../src/features/ambient/ambient.js';
 import AmbientLoader from '../../../src/features/ambient/ambient_loader.js';
 import AmbientManager from '../../../src/features/ambient/ambient_manager.js';
 import configuration from '../../../src/features/ambient/configuration.js';
+import { previewData } from '../../../src/features/ambient/festive/data.js';
+import { FESTIVE_SCENES } from '../../../src/features/ambient/festive/index.js';
+import FestiveStage from '../../../src/features/ambient/festive/stage.js';
+import { seasonDuration } from '../../../src/features/ambient/seasons.js';
 import { tileSnowCSS } from '../../../src/features/ambient/tile_snow.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { createTitleFromJSON, isDevMode, StorageSync } from '../../../src/utils/browser.js';
@@ -15,9 +19,9 @@ import { bindChoices, setChoice } from '../../src/ui/choices.js';
 import { switchHTML } from '../../src/ui/feature_card.js';
 import { enqueue } from '../../src/ui/state.js';
 
-let ambientConfetti;
 let ambientManager;
 let ambientLoader;
+let festiveStage;
 let playTimeout;
 const ambientsData = {};
 
@@ -53,9 +57,8 @@ export async function loadAmbientSettings() {
     setupSlider();
 
     const canva = document.getElementById('previewAmbient');
-    ambientConfetti = new Confetti(canva);
     ambientManager = new AmbientManager();
-    ambientLoader = new AmbientLoader(ambientConfetti);
+    festiveStage = new FestiveStage(canva, previewApps);
 
     document.getElementById('joorney-ambient-stop').onclick = () => playTimeout?.trigger();
 
@@ -67,7 +70,8 @@ export function unloadAmbientSettings() {
     playTimeout?.clear();
     playTimeout = undefined;
     closeStage(false, true);
-    if (ambientLoader && !ambientLoader.stopped) ambientLoader.stop(0).catch(() => undefined);
+    ambientLoader?.stop();
+    festiveStage?.stop();
 }
 
 // Material Symbol per ambient id, ambients without an entry (events fetched at runtime) use the category one
@@ -397,6 +401,8 @@ function onStageKeyDown(event) {
 
 let stageHideTimer;
 const STAGE_FADE_FALLBACK = 250;
+// Time to look at the still design, at the end of the show
+const STILL_PREVIEW = 3000;
 
 // Before the ambient loads: the canvas is sized from its bounding rect, it must be visible by then
 function openStage(opener) {
@@ -447,30 +453,49 @@ function closeStage(restoreFocus = true, immediate = false) {
 //#endregion
 
 // One preview at a time, in the fullscreen stage: it covers the rows until Stop, Escape or the end of the ambient
-function playAmbient(event) {
+async function playAmbient(event) {
     const button = event.currentTarget;
     const dataElement = button.closest('[data-ambient-id]');
     const ambient = ambientsData[dataElement.dataset.ambientId];
     if (!ambient) return;
 
-    // The loader stops the previous ambient itself on load(), only the UI and the end timer are ours
     playTimeout?.clear();
-    const estimatedDuration = estimateAmbientDuration(ambient);
+    const { create, place } = FESTIVE_SCENES[ambient.id] ?? {};
+    const scene = create?.(previewData(ambient, new Date(), await getAmbientStamps()));
 
     document.getElementById('joorney-playing-ambient-info').textContent = dataElement.dataset.ambientName;
-
-    document.getElementById('joorney-ambient-stage').classList.toggle('is-behind', Boolean(ambient.behindIcons));
+    document
+        .getElementById('joorney-ambient-stage')
+        .classList.toggle('is-behind', place === 'behind' || !isFestive(ambient));
     openStage(button);
-    ambientLoader?.load(ambient);
-    playTimeout = setCancellableTimeout(() => {
-        stopAmbient();
-    }, estimatedDuration + 1000);
+    if (scene) festiveStage.play({ ...scene, stillFrom: 0 }, place);
+    else playSeason(ambient);
+
+    let duration = scene ? scene.duration * 1000 : seasonDuration(ambient);
+    // Only the still design then
+    if (scene && matchMedia('(prefers-reduced-motion: reduce)').matches) duration = 0;
+    playTimeout = setCancellableTimeout(stopAmbient, duration + (scene ? STILL_PREVIEW : 1000));
+}
+
+function playSeason(season) {
+    // A new one each time: it sizes the canvas once, and the festive ambients change that size
+    ambientLoader = new AmbientLoader(new Confetti(document.getElementById('previewAmbient')));
+    ambientLoader.load(season);
 }
 
 function stopAmbient() {
     playTimeout = undefined;
-    ambientLoader.stop();
+    ambientLoader?.stop();
+    festiveStage.stop();
     closeStage();
+}
+
+// The screenshot behind the preview covers the stage from its top center: where its apps are
+const SCREENSHOT = { width: 1903, height: 860, left: 526, right: 1377 };
+function previewApps({ width, height }) {
+    const scale = Math.max(width / SCREENSHOT.width, height / SCREENSHOT.height);
+    const left = (width - SCREENSHOT.width * scale) / 2;
+    return { left: left + SCREENSHOT.left * scale, right: left + SCREENSHOT.right * scale };
 }
 
 function setupSlider() {

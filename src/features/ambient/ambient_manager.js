@@ -14,6 +14,7 @@ export default class AmbientManager {
                 date_from: dates.event_date_from,
                 date_to: dates.event_date_to,
                 name: dates.event_name,
+                event_id: dates.event_id,
             };
         }
 
