@@ -1547,7 +1547,7 @@
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
     "migration_step_2": {
-        "message": "Supprime les paramètres restés d'anciennes migrations, et enregistre les coordonnées de Thème automatique comme des nombres."
+        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, et remplace les anciennes images par défaut de Masquer les applications par les nouvelles."
     },
     "migration_running": {
         "message": "Migration en cours…"

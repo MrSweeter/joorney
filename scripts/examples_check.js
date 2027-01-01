@@ -95,6 +95,13 @@ async function checkNewerChoices() {
     const modes = await migrate(0, { originsFilterIsBlacklist: true, unfocusAppWhitelistMode: true });
     assert.equal(modes.unfocusAppWhitelistMode, true, 'v0: a newer mode is replaced by the global one');
     assert.equal(modes.themeSwitchWhitelistMode, false, 'v0: the global mode is not migrated');
+
+    const images = await migrate(2, {
+        unfocusAppLightImageURL: 'https://example.com/sky.png',
+        unfocusAppDarkImageURL: 'https://i.imgur.com/YzShNtH.png',
+    });
+    assert.equal(images.unfocusAppLightImageURL, 'https://example.com/sky.png', 'v2: an image of the user is replaced');
+    assert.equal(images.unfocusAppDarkImageURL, 'joorney://superfocus-dark', 'v2: an old default image is kept');
 }
 
 async function main() {

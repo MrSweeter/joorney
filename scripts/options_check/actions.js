@@ -189,13 +189,21 @@ export const ACTIONS = [
         name: 'settings-unfocus-images',
         page: 'feature',
         feature: 'unfocusApp',
-        run: async ({ click, type, find, expectStored }) => {
+        run: async ({ click, type, find, expect, expectStored }) => {
             const image = 'https://example.com/sky.png';
             for (const [side, key, original] of [
-                ['light', 'unfocusAppLightImageURL', 'https://i.imgur.com/AkTvOga.png'],
-                ['dark', 'unfocusAppDarkImageURL', 'https://i.imgur.com/YzShNtH.png'],
+                ['light', 'unfocusAppLightImageURL', 'joorney://superfocus-light'],
+                ['dark', 'unfocusAppDarkImageURL', 'joorney://superfocus-dark'],
             ]) {
                 const field = `#joorney_unfocus_app_${side}_image`;
+                const input = document.querySelector(`${field}_input`);
+                const images = `.joorney-unfocus-art.is-${side} .joorney-unfocus-cell > img`;
+                const previews = [...document.querySelectorAll(images)];
+                const showsDefault = () =>
+                    input.value === '' &&
+                    previews.length === 2 &&
+                    previews.every(({ src }) => src.endsWith(`/superfocus/${side}.svg`));
+                await expect(showsDefault, `the ${side} default image, and an empty field`);
                 await type(`${field}_input`, image);
                 await expectStored(key, image);
                 await type(`${field}_input`, 'http://example.com/sky.png');
@@ -203,10 +211,13 @@ export const ACTIONS = [
                 await expectStored(key, image);
                 await click(`${field}_reset`);
                 await expectStored(key, original);
+                await expect(showsDefault, `"Use default" shows the ${side} default image`);
                 await type(`${field}_input`, image);
                 await click(`${field}_reset`);
                 await click(`${field}_undo`);
                 await expectStored(key, image);
+                await type(`${field}_input`, '');
+                await expectStored(key, original);
             }
         },
     },

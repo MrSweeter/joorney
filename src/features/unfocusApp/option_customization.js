@@ -5,6 +5,7 @@ import { Console, StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import { iconHTML } from '../../utils/icons.js';
 import configuration from './configuration.js';
+import { resolveSuperfocusImage } from './image.js';
 import { mergeRunbotBuilds, RUNBOT_BUILDS_ORIGIN, SHARED_ORIGIN } from './origins.js';
 
 // Same values as content.js: `true` is how older versions stored an unfocused app
@@ -386,7 +387,8 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         const prefix = `joorney_unfocus_app_${side}_image`;
         const defaultImage = this.defaultSettings[configKey];
         const imageInput = document.getElementById(`${prefix}_input`);
-        const image = document.getElementById(prefix);
+        // The same image behind each app of the preview
+        const images = document.querySelectorAll(`.joorney-unfocus-art.is-${side} .joorney-unfocus-cell > img`);
         const label = document.getElementById(`${prefix}_label`);
         const error = document.getElementById(`${prefix}_error`);
         const reset = document.getElementById(`${prefix}_reset`);
@@ -401,8 +403,10 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
         const showImage = (url) => {
             const isDefault = url === defaultImage;
-            image.hidden = false;
-            image.src = url;
+            for (const image of images) {
+                image.hidden = false;
+                image.src = resolveSuperfocusImage(url);
+            }
             label.textContent = isDefault ? t('optionsUnfocus_defaultImage') : t('optionsUnfocus_customImage');
         };
         // message: '' hides it; invalid: the typed URL is the problem (not a storage failure)
@@ -426,7 +430,7 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
         const apply = async (text) => {
             const typed = text.trim().replace(/\s/g, '');
-            const imageUrl = this.parseImageUrl(typed || defaultImage);
+            const imageUrl = typed ? this.parseImageUrl(typed) : defaultImage;
             if (!imageUrl) {
                 showError(t('optionsUnfocus_invalidImage'), true);
                 showReset();
@@ -438,10 +442,13 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         };
 
         // Only the app is drawn then, not its broken image
-        image.onerror = () => {
-            image.hidden = true;
-        };
-        imageInput.value = value;
+        for (const image of images) {
+            image.onerror = () => {
+                image.hidden = true;
+            };
+        }
+        // Empty: the default image, its stored value is not a URL to edit
+        imageInput.value = value === defaultImage ? '' : value;
         showImage(value);
         showError('');
         showReset();
@@ -454,7 +461,7 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
 
         reset.onclick = async () => {
             typedBeforeReset = imageInput.value;
-            imageInput.value = defaultImage;
+            imageInput.value = '';
             showError('');
             if (!(await save(defaultImage))) return;
             showReset();

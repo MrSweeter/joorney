@@ -37,7 +37,13 @@
     ],
     "web_accessible_resources": [
         {
-            "resources": ["assets/icons/icons.css", "assets/icons/joorney_icons.woff2", "images/loading/joorney.svg"],
+            "resources": [
+                "assets/icons/icons.css",
+                "assets/icons/joorney_icons.woff2",
+                "images/loading/joorney.svg",
+                "images/superfocus/dark.svg",
+                "images/superfocus/light.svg"
+            ],
             "matches": ["http://*/*", "https://*/*"]
         }
     ],

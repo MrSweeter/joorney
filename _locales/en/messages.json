@@ -1912,7 +1912,7 @@
         "description": "Migration page: what the migration from version 1 to 2 does"
     },
     "migration_step_2": {
-        "message": "Removes settings left over from older migrations, and stores the Theme Switch coordinates as numbers.",
+        "message": "Removes settings left over from older migrations, stores the Theme Switch coordinates as numbers, and replaces the old default images of Unfocus App with the new ones.",
         "description": "Migration page: what the migration from version 2 to 3 does"
     },
     "migration_running": {

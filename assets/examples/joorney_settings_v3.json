@@ -161,9 +161,9 @@
     "toastType": "{\"info\":false,\"warning\":true,\"danger\":true,\"success\":false}",
     "tooltipMetadataEnabled": true,
     "tooltipMetadataWhitelistMode": false,
-    "unfocusAppDarkImageURL": "https://i.imgur.com/YzShNtH.png",
+    "unfocusAppDarkImageURL": "joorney://superfocus-dark",
     "unfocusAppEnabled": true,
-    "unfocusAppLightImageURL": "https://i.imgur.com/AkTvOga.png",
+    "unfocusAppLightImageURL": "joorney://superfocus-light",
     "unfocusAppOrigins": {
         "https://www.odoo.com": {
             "base.menu_administration": 2,
