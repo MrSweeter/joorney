@@ -16,20 +16,6 @@
     font-size: 18px;
 }
 
-.joorney-migration-drop {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 132px;
-    padding: 20px 16px;
-}
-
-.joorney-migration-drop p {
-    margin: 0;
-}
-
 #joorney-migration-done .joorney-row {
     margin-top: 16px;
 }

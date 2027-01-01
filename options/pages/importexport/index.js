@@ -45,22 +45,18 @@ const BACKUP_REASONS = {
     manual: {
         labelKey: 'optionsImportExport_backupReason_manual',
         countKey: 'optionsImportExport_backupCount_manual',
-        icon: 'bookmark',
     },
     migration: {
         labelKey: 'optionsImportExport_backupReason_migration',
         countKey: 'optionsImportExport_backupCount_migration',
-        icon: 'upgrade',
     },
     import: {
         labelKey: 'optionsImportExport_backupReason_import',
         countKey: 'optionsImportExport_backupCount_import',
-        icon: 'upload',
     },
     restore: {
         labelKey: 'optionsImportExport_backupReason_restore',
         countKey: 'optionsImportExport_backupCount_restore',
-        icon: 'history',
     },
 };
 
@@ -150,7 +146,6 @@ async function loadUpgradeCard(focus) {
 
 //#region Export
 function loadExport() {
-    document.getElementById('joorney-export-file-name').textContent = getExportFileName();
     const status = document.getElementById('joorney-export-status');
     document.getElementById('joorney_export_storage_sync').onclick = async () => {
         await exportOptions();
@@ -304,8 +299,6 @@ async function loadMigrate() {
     ]);
     if (!page.isConnected) return;
 
-    document.getElementById('joorney-migrate-panel').classList.toggle('is-highlighted', outdated || newer);
-
     document.getElementById('joorney-migrate-outdated').hidden = !outdated;
     document.getElementById('joorney-migrate-outdated-text').textContent = t(
         'optionsImportExport_migrateOutdated',
@@ -396,7 +389,7 @@ function renderBackupCounts() {
     counts.innerHTML = Object.entries(BACKUP_REASONS)
         .map(([reason, { countKey }]) => {
             const kept = backups.filter((backup) => backup.reason === reason).length;
-            return `<span class="joorney-ie-backup-count">${escapeHTML(t(countKey))}
+            return `<span class="joorney-chip">${escapeHTML(t(countKey))}
                 <b>${escapeHTML(t('optionsImportExport_backupCountValue', kept, SETTINGS_BACKUP_LIMITS[reason]))}</b></span>`;
         })
         .join('');
@@ -446,10 +439,7 @@ function backupGroupHTML({ head, others }) {
         ? `<span class="joorney-ie-backup-in-use">
             <i class="joorney-icon" data-icon="check_circle" aria-hidden="true"></i>${escapeHTML(t('optionsImportExport_backupInUse'))}
         </span>`
-        : `<button type="button" class="joorney-btn is-secondary" data-backup-action="restore">
-            <i class="joorney-icon" data-icon="restart_alt" aria-hidden="true"></i>
-            <span>${escapeHTML(t('optionsImportExport_backupRestore'))}</span>
-        </button>`;
+        : `<button type="button" class="joorney-link-btn" data-backup-action="restore">${escapeHTML(t('optionsImportExport_backupRestore'))}</button>`;
     // Only the user's own backups: the automatic ones are the way back from an upgrade, an import or a restore
     const deleteItem = mine
         ? `<div class="joorney-ie-backup-menu-sep" role="separator"></div>
@@ -463,9 +453,6 @@ function backupGroupHTML({ head, others }) {
             : '';
     return `<li class="joorney-ie-backup" data-backup-id="${id}">
         <div class="joorney-ie-backup-row">
-            <span class="joorney-ie-backup-kind${others.length > 0 ? ' is-folded' : ''}">
-                <i class="joorney-icon" data-icon="${(BACKUP_REASONS[head.reason] ?? BACKUP_REASONS.import).icon}" aria-hidden="true"></i>
-            </span>
             <div class="joorney-ie-backup-main">
                 <div class="joorney-ie-backup-title">${escapeHTML(title)}${
                     outdated

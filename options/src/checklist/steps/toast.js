@@ -19,11 +19,14 @@ export const steps = {
         id: 'step_toast_switchMode',
         nameKey: 'checklist_toast_switchMode_name',
         descriptionKey: 'checklist_toast_switchMode_description',
-        trigger: [
-            { selector: 'label[for="joorney-toast-mode-log"]', run: 'click' },
-            { selector: 'label[for="joorney-toast-mode-small"]', run: 'click' },
-            { selector: 'label[for="joorney-toast-mode-large"]', run: 'click' },
-        ],
+        trigger: ['log', 'small', 'large'].flatMap((mode) => {
+            const selector = `#joorney-toast-mode-${mode}`;
+            // The arrow keys choose too, without a click
+            return [
+                { selector, run: 'click' },
+                { selector, run: 'keydown', conditional: (e) => e.key.startsWith('Arrow') },
+            ];
+        }),
         next: 'step_toast_disableType',
     },
     step_toast_disableType: {
@@ -31,10 +34,10 @@ export const steps = {
         nameKey: 'checklist_toast_disableType_name',
         descriptionKey: 'checklist_toast_disableType_description',
         trigger: [
-            { selector: 'label[for="joorney-toast-mode-info"]', run: 'click' },
-            { selector: 'label[for="joorney-toast-mode-warn"]', run: 'click' },
-            { selector: 'label[for="joorney-toast-mode-error"]', run: 'click' },
-            { selector: 'label[for="joorney-toast-mode-success"]', run: 'click' },
+            { selector: '#joorney-toast-mode-info', run: 'click' },
+            { selector: '#joorney-toast-mode-warn', run: 'click' },
+            { selector: '#joorney-toast-mode-error', run: 'click' },
+            { selector: '#joorney-toast-mode-success', run: 'click' },
         ],
         next: 'step_toast_showMe_2',
     },

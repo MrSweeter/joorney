@@ -15,11 +15,10 @@
         <p class="joorney-help" data-i18n="migration_sourceHelp">
             Upgrade a file exported by an older Joorney to the current format, without touching your current settings: download it, or import it afterwards.
         </p>
-        <div id="joorney-migration-drop" class="joorney-dropzone joorney-migration-drop">
-            <i class="joorney-icon joorney-dropzone-icon" data-icon="cloud_upload" aria-hidden="true"></i>
-            <p data-i18n="migration_drop">Drop a .json export here or</p>
+        <div id="joorney-migration-drop" class="joorney-dropzone">
+            <span data-i18n="migration_drop">Drop a .json export here or</span>
             <input type="file" accept=".json,application/json" id="joorney-migration-file-input" class="joorney-visually-hidden">
-            <label for="joorney-migration-file-input" class="joorney-btn is-secondary joorney-file-label" data-i18n="optionsImportExport_chooseFile">Choose file</label>
+            <label for="joorney-migration-file-input" class="joorney-link-btn joorney-file-label" data-i18n="optionsImportExport_chooseFile">choose a file</label>
         </div>
 
         <div id="joorney-migration-file" class="joorney-row joorney-import-file-row mt-3" hidden>

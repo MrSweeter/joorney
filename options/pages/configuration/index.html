@@ -1,56 +1,25 @@
-<link href="./css/configuration/index.css" rel="stylesheet">
-
-<div id="joorney-settings" class="joorney-page joorney-settings">
+<div id="joorney-settings" class="joorney-page">
     <h1 class="joorney-page-title" data-i18n="optionsSettings_title">Settings</h1>
-    <p class="joorney-page-subtitle" data-i18n="optionsSettings_subtitle">Extension-wide preferences.</p>
+    <p class="joorney-page-subtitle" data-i18n="optionsSettings_subtitle">Preferences for the whole extension.</p>
 
     <!--#region Language -->
     <section id="joorney_language_card" class="joorney-panel" aria-labelledby="joorney_language_title">
-        <h2 class="joorney-panel-title" id="joorney_language_title">
-            <span data-i18n="language_title">Language</span>
-            <span id="joorney_language_current" class="joorney-chip"></span>
-        </h2>
-        <p class="joorney-help" data-i18n="language_description">
-            Language of the texts added by Joorney: popup, options, buttons and notifications in Odoo, right-click menu and address bar suggestions.
-        </p>
-        <div class="joorney-settings-radios" role="radiogroup" aria-labelledby="joorney_language_title">
-            <label class="joorney-settings-radio">
-                <input type="radio" name="joorney_language_mode" value="system">
-                <span data-i18n="language_mode_system">Use system (browser language)</span>
-            </label>
-            <label class="joorney-settings-radio">
-                <input type="radio" name="joorney_language_mode" value="odoo">
-                <span data-i18n="language_mode_odoo">Use Odoo (user language)</span>
-            </label>
-            <label class="joorney-settings-radio">
-                <input type="radio" name="joorney_language_mode" value="static">
-                <span data-i18n="language_mode_static">Choose a language</span>
-                <select id="joorney_language_static" class="joorney-input" aria-label="Language" data-i18n-aria-label="language_title"></select>
-            </label>
+        <h2 class="joorney-panel-title" id="joorney_language_title" data-i18n="language_title">Language</h2>
+        <div id="joorney_language_modes"></div>
+        <div id="joorney_language_static_field" class="mt-3" hidden>
+            <label class="joorney-label" for="joorney_language_static" data-i18n="language_title">Language</label>
+            <select id="joorney_language_static" class="joorney-input w-100"></select>
         </div>
-        <div class="joorney-help joorney-settings-hints">
-            <p class="mb-1" data-language-help="system" data-i18n="language_mode_system_help">Follows the display language of your browser.</p>
-            <p class="mb-1" data-language-help="odoo" data-i18n="language_mode_odoo_help">Follows the language of the Odoo user on each database.</p>
-            <p class="mb-1" data-language-help="static" data-i18n="language_mode_static_help">Always uses the language selected here, whatever the browser or Odoo language.</p>
-            <ul>
-                <li data-language-help="odoo" data-i18n="language_mode_odoo_outside">Outside Odoo pages (options, address bar, a database not opened yet): the browser language.</li>
-                <li data-i18n="language_hint_reload">Reload any open Odoo tabs to apply the change.</li>
-                <li data-i18n="language_hint_fallback">Unsupported languages fall back to English.</li>
-                <li data-i18n="language_hint_chrome">In Chrome, the extension name and description follow the browser language.</li>
-            </ul>
-        </div>
+        <p id="joorney_language_note" class="joorney-help mt-3 mb-0"></p>
     </section>
     <!--#endregion-->
 
     <!--#region Home page -->
     <section class="joorney-panel" aria-labelledby="joorney_hosts_title">
         <h2 class="joorney-panel-title" id="joorney_hosts_title" data-i18n="optionsSettings_hosts_title">Home page</h2>
-        <div class="joorney-settings-switchrow">
+        <div class="joorney-line">
+            <span class="joorney-line-text" id="joorney_advanced_host_view_title" data-i18n="optionsHome_setting_title">Open Home in the advanced view</span>
             <button type="button" role="switch" class="joorney-switch" id="joorney_advanced_host_view" aria-checked="false" aria-labelledby="joorney_advanced_host_view_title"></button>
-            <div>
-                <div class="joorney-settings-switchtitle" id="joorney_advanced_host_view_title" data-i18n="optionsHome_setting_title">Advanced host view</div>
-                <p class="joorney-help mb-0" data-i18n="optionsHome_setting_text">Show Home as one table of every host and feature, instead of one host at a time.</p>
-            </div>
         </div>
     </section>
     <!--#endregion-->
@@ -58,11 +27,9 @@
     <!--#region Sites where Joorney is disabled -->
     <section class="joorney-panel" aria-labelledby="joorney_disabledsites_title">
         <h2 class="joorney-panel-title" id="joorney_disabledsites_title" data-i18n="optionsSettings_disabledSites_title">Sites where Joorney is disabled</h2>
-        <p class="joorney-help" id="joorney_disabledsites_help" data-i18n="optionsSettings_disabledSites_help">
-            Disabled from the power button of the toolbar popup: no feature runs there. Remove a site to enable Joorney again, its open tabs follow at their next page load.
-        </p>
-        <ul class="joorney-settings-disabledsites" id="joorney_disabledsites_list" aria-labelledby="joorney_disabledsites_title" aria-describedby="joorney_disabledsites_help"></ul>
-        <p class="joorney-help mb-0" id="joorney_disabledsites_empty" data-i18n="optionsSettings_disabledSites_empty" hidden>Joorney is not disabled on any site.</p>
+        <p class="joorney-help" id="joorney_disabledsites_help" data-i18n="optionsSettings_disabledSites_help">Disabled with the power button of the popup. No feature runs there.</p>
+        <ul class="list-unstyled mb-0" id="joorney_disabledsites_list" aria-labelledby="joorney_disabledsites_title" aria-describedby="joorney_disabledsites_help"></ul>
+        <p class="joorney-help mb-0" id="joorney_disabledsites_empty" data-i18n="optionsSettings_disabledSites_empty" role="status" tabindex="-1" hidden>Joorney is not disabled on any site.</p>
     </section>
     <!--#endregion-->
 </div>

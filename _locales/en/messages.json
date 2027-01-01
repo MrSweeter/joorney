@@ -29,20 +29,16 @@
         "message": "Language",
         "description": "Preferences page: Language card title"
     },
-    "language_description": {
-        "message": "Language of the texts added by Joorney: popup, options, buttons and notifications in Odoo, right-click menu and address bar suggestions.",
-        "description": "Preferences page: Language card description"
-    },
     "language_mode_system": {
-        "message": "Use system (browser language)",
+        "message": "Browser language",
         "description": "Language mode option: follow the browser language"
     },
     "language_mode_odoo": {
-        "message": "Use Odoo (user language)",
+        "message": "Odoo language",
         "description": "Language mode option: follow the language of the Odoo user"
     },
     "language_mode_static": {
-        "message": "Choose a language",
+        "message": "Always the same",
         "description": "Language mode option: always use the language picked in the next select"
     },
     "language_mode_system_help": {
@@ -54,11 +50,11 @@
         "description": "Preferences page: explanation of the \"Use Odoo\" language mode"
     },
     "language_mode_static_help": {
-        "message": "Always uses the language selected here, whatever the browser or Odoo language.",
+        "message": "Uses the language you pick, everywhere.",
         "description": "Preferences page: explanation of the \"Choose a language\" mode"
     },
     "language_current": {
-        "message": "Current language: $language$",
+        "message": "Current language: $language$.",
         "description": "Preferences page: language currently used by the options page",
         "placeholders": {
             "language": {
@@ -74,14 +70,6 @@
     "language_hint_reload": {
         "message": "Reload any open Odoo tabs to apply the change.",
         "description": "Preferences page: language note"
-    },
-    "language_hint_fallback": {
-        "message": "Unsupported languages fall back to English.",
-        "description": "Preferences page: language note"
-    },
-    "language_hint_chrome": {
-        "message": "In Chrome, the extension name and description follow the browser language.",
-        "description": "Preferences page: language note (chrome://extensions, Web Store)"
     },
     "common_default": {
         "message": "Default",
@@ -1352,7 +1340,7 @@
         "description": "Options import/export page: title"
     },
     "optionsImportExport_subtitle": {
-        "message": "Back up your settings, restore them from a file, or bring an older configuration up to date.",
+        "message": "Save your settings to a file, restore them, or go back to a backup.",
         "description": "Options import/export page: subtitle"
     },
     "optionsImportExport_upgradedTitle": {
@@ -1406,12 +1394,8 @@
         "description": "Options import/export page: export section title"
     },
     "optionsImportExport_exportHelp": {
-        "message": "Downloads the settings synced with your browser account (feature states and modes, hosts, preferences) as one JSON file, with its configuration version. Local cache and onboarding progress are not exported.",
+        "message": "One JSON file with your features, hosts and preferences. The cache and the tours are not in it.",
         "description": "Options import/export page: export help"
-    },
-    "optionsImportExport_fileName": {
-        "message": "File name:",
-        "description": "Options import/export page: label before the exported file name"
     },
     "optionsImportExport_exported": {
         "message": "Download started.",
@@ -1422,15 +1406,15 @@
         "description": "Options import/export page: import section title"
     },
     "optionsImportExport_importWarning": {
-        "message": "Importing replaces all your current settings with the content of the file, then reloads this page. A backup of the current ones is kept on this device.",
+        "message": "The file replaces all your settings. The current ones are kept in a backup first.",
         "description": "Options import/export page: warning before importing"
     },
     "optionsImportExport_drop": {
-        "message": "Drop a Joorney settings file (.json) here, or",
+        "message": "Drop a .json file here, or",
         "description": "Options import/export page: drop zone text, followed by the \"Choose file\" button"
     },
     "optionsImportExport_chooseFile": {
-        "message": "Choose file",
+        "message": "choose a file",
         "description": "Options import/export page: file picker button"
     },
     "optionsImportExport_clearFile": {
@@ -1552,11 +1536,11 @@
         "description": "Options import/export page: import error, chrome.storage.sync rejected the write (quota)"
     },
     "optionsImportExport_migrateTitle": {
-        "message": "Migrate",
+        "message": "Older files",
         "description": "Options import/export page: migration section title"
     },
     "optionsImportExport_migrateHelp": {
-        "message": "Joorney upgrades your settings by itself when an update changes their format, and keeps a backup of the previous ones.",
+        "message": "Joorney updates your settings by itself. For a file from an old version:",
         "description": "Options import/export page: migration section help"
     },
     "optionsImportExport_migrateOutdated": {
@@ -1784,7 +1768,7 @@
         "description": "Onboarding checklist: tour title (Notifications page)"
     },
     "checklist_tourToasts_description": {
-        "message": "Set up your notification preferences!",
+        "message": "Choose where Joorney shows its messages.",
         "description": "Onboarding checklist: tour subtitle (Notifications page)"
     },
     "checklist_markAllDone_tooltip": {
@@ -1800,7 +1784,7 @@
         "description": "Onboarding checklist step title"
     },
     "checklist_toast_showMe_description": {
-        "message": "Display some notifications with your current configuration!",
+        "message": "See a few messages as they are set up now.",
         "description": "Onboarding checklist step description"
     },
     "checklist_toast_switchMode_name": {
@@ -1808,7 +1792,7 @@
         "description": "Onboarding checklist step title (notification display mode)"
     },
     "checklist_toast_switchMode_description": {
-        "message": "Change how notifications are displayed: larger, or hidden in the console!",
+        "message": "Pick another drawing: larger messages, or the browser console.",
         "description": "Onboarding checklist step description"
     },
     "checklist_toast_disableType_name": {
@@ -1816,7 +1800,7 @@
         "description": "Onboarding checklist step title (notification types: info, warning...)"
     },
     "checklist_toast_disableType_description": {
-        "message": "Choose your preferred notification types!",
+        "message": "Use the switches to keep the types you want.",
         "description": "Onboarding checklist step description"
     },
     "checklist_versions_addLTSVersion_name": {
@@ -1980,11 +1964,11 @@
         "description": "Migration page: a migrator failed"
     },
     "optionsImportExport_migrateFile": {
-        "message": "Upgrade a file without importing",
+        "message": "update a file without importing it",
         "description": "Options import/export page: link to the migration page (upgrades a file, the stored settings are not touched)"
     },
     "optionsImportExport_backupsTitle": {
-        "message": "Local backups",
+        "message": "Backups on this device",
         "description": "Options import/export page: title of the backups list (kept in local storage, not synced)"
     },
     "optionsImportExport_backupsEmpty": {
@@ -2006,10 +1990,6 @@
     "optionsImportExport_deleteConfirmDetail": {
         "message": "It can't be recovered.",
         "description": "Options import/export page: inline delete confirmation, detail"
-    },
-    "optionsImportExport_backupsLocal": {
-        "message": "Kept on this device only, not synced with your browser account.",
-        "description": "Options import/export page: help under the Local backups title"
     },
     "optionsImportExport_backupFold": {
         "message": "Group identical backups",
@@ -2158,7 +2138,7 @@
         "description": "Options import/export page: backup made with the Create backup button"
     },
     "optionsImportExport_backupCreate": {
-        "message": "Create backup",
+        "message": "Create a backup",
         "description": "Options import/export page: button, saves the current settings as a manual local backup"
     },
     "optionsImportExport_backupNote": {
@@ -2439,20 +2419,12 @@
         "message": "Show me",
         "description": "Options notifications page: button showing demo notifications"
     },
-    "optionsNotifications_reloadHint": {
-        "message": "You will need to reload tabs to apply the change.",
-        "description": "Options notifications page: hint"
-    },
-    "optionsNotifications_modeHelp": {
-        "message": "Choose where to receive notifications (information, warning, error).",
-        "description": "Options notifications page: mode help"
-    },
     "optionsNotifications_mode_disabled": {
         "message": "Nowhere",
         "description": "Options notifications page: mode, notifications disabled"
     },
     "optionsNotifications_mode_disabledHint": {
-        "message": "Deactivated",
+        "message": "Nothing is shown",
         "description": "Options notifications page: hint under the Nowhere tile"
     },
     "optionsNotifications_mode_log": {
@@ -2466,10 +2438,6 @@
     "optionsNotifications_mode_largeUi": {
         "message": "Large UI",
         "description": "Options notifications page: mode, large notifications"
-    },
-    "optionsNotifications_typeHelp": {
-        "message": "Choose which type of notification you want to see",
-        "description": "Options notifications page: type help"
     },
     "optionsNotifications_type_info": {
         "message": "Info",
@@ -2487,36 +2455,20 @@
         "message": "Success",
         "description": "Options notifications page: type (shown uppercase)"
     },
-    "optionsNotifications_demo_info_title": {
-        "message": "Update Available",
-        "description": "Notifications options page: title of the demo info toast (fake example)"
-    },
     "optionsNotifications_demo_info_message": {
-        "message": "A new software update is available for download. This update includes several new features and performance improvements. It is recommended to install the update as soon as possible. Make sure your device is connected to the internet and has sufficient battery life. Click on the update button to start the process.",
+        "message": "Pinned messages are loaded.",
         "description": "Notifications options page: body of the demo info toast (fake example text)"
     },
-    "optionsNotifications_demo_warn_title": {
-        "message": "Password Expiring",
-        "description": "Notifications options page: title of the demo warning toast (fake example)"
-    },
     "optionsNotifications_demo_warn_message": {
-        "message": "Your password will expire in 3 days. Please update it to ensure continued access to your account. It is recommended to choose a strong and unique password that you haven't used before. If you do not update your password, you may be locked out of your account. Go to the settings page to change your password.",
+        "message": "Odoo 19.0 is turned off in Joorney.",
         "description": "Notifications options page: body of the demo warning toast (fake example text)"
     },
-    "optionsNotifications_demo_error_title": {
-        "message": "Connection Lost",
-        "description": "Notifications options page: title of the demo error toast (fake example)"
-    },
     "optionsNotifications_demo_error_message": {
-        "message": "Unable to connect to the server. Please check your internet connection and try again. If the problem persists, it might be due to server maintenance or network issues on our end. We apologize for the inconvenience. You can retry the connection or contact support for further assistance.",
+        "message": "The task could not be assigned: Odoo refused the change.",
         "description": "Notifications options page: body of the demo error toast (fake example text)"
     },
-    "optionsNotifications_demo_success_title": {
-        "message": "Profile Updated",
-        "description": "Notifications options page: title of the demo success toast (fake example)"
-    },
     "optionsNotifications_demo_success_message": {
-        "message": "Your profile has been successfully updated. All changes have been saved and are now active. You can review your updated profile information in the settings section. If you encounter any issues, please contact support. Thank you for keeping your information current.",
+        "message": "The task is assigned to you.",
         "description": "Notifications options page: body of the demo success toast (fake example text)"
     },
     "optionsTechnical_chaosTitle": {
@@ -3236,12 +3188,8 @@
         "description": "Options home page: hint of the add row of the matrix"
     },
     "optionsHome_setting_title": {
-        "message": "Advanced host view",
+        "message": "Open Home in the advanced view",
         "description": "Settings page: title of the advanced host view switch"
-    },
-    "optionsHome_setting_text": {
-        "message": "Show Home as one grid of every host and every feature, for quick review and edits. Off: one dashboard per host.",
-        "description": "Settings page: help of the advanced host view switch"
     },
     "optionsFeature_notFound": {
         "message": "Feature not found",
@@ -3328,7 +3276,7 @@
         "description": "Options Settings page: title"
     },
     "optionsSettings_subtitle": {
-        "message": "Extension-wide preferences.",
+        "message": "Preferences for the whole extension.",
         "description": "Options Settings page: subtitle"
     },
     "optionsSettings_hosts_title": {
@@ -3340,7 +3288,7 @@
         "description": "Options Settings page: title of the card listing the sites where Joorney is disabled from the popup"
     },
     "optionsSettings_disabledSites_help": {
-        "message": "Disabled from the power button of the toolbar popup: no feature runs there. Remove a site to enable Joorney again, its open tabs follow at their next page load.",
+        "message": "Disabled with the power button of the popup. No feature runs there.",
         "description": "Options Settings page: help of the disabled sites card"
     },
     "optionsSettings_disabledSites_empty": {
@@ -3348,7 +3296,7 @@
         "description": "Options Settings page: disabled sites card, empty list"
     },
     "optionsSettings_disabledSites_remove": {
-        "message": "Enable Joorney again for $origin$",
+        "message": "Enable again: $origin$",
         "description": "Options Settings page: tooltip of the remove button of a disabled site",
         "placeholders": {
             "origin": {
@@ -3356,6 +3304,10 @@
                 "example": "https://mydb.odoo.com"
             }
         }
+    },
+    "optionsSettings_disabledSites_enable": {
+        "message": "Enable again",
+        "description": "Button next to a site where Joorney is disabled"
     },
     "optionsAmbient_play": {
         "message": "Play $name$",
@@ -3542,16 +3494,12 @@
         "description": "Options home page: tooltip of an unlisted host in Only on listed hosts mode"
     },
     "optionsNotifications_subtitle": {
-        "message": "Mode and type of the notifications Joorney shows.",
+        "message": "Where Joorney shows its messages, and which ones. Reload your Odoo tabs to apply a change.",
         "description": "Options notifications page: subtitle (followed by the reload hint)"
     },
     "optionsNotifications_display": {
         "message": "Display",
         "description": "Options notifications page: heading of the mode card"
-    },
-    "optionsNotifications_modeLabel": {
-        "message": "Notification mode",
-        "description": "Options notifications page: accessible name of the mode tiles group"
     },
     "optionsNotifications_mode_logHint": {
         "message": "Written in the browser console",
