@@ -1550,7 +1550,7 @@
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
     "migration_step_2": {
-        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, remplace les anciennes images par défaut de Masquer les applications par les nouvelles, et donne un mode d'affichage aux jours de fête d'Effets d'ambiance."
+        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, remplace les anciennes images par défaut de Masquer les applications par les nouvelles, retire les anciennes images par défaut de Chargement personnalisé que vous n'utilisez pas, et donne un mode d'affichage aux jours de fête d'Effets d'ambiance."
     },
     "migration_running": {
         "message": "Migration en cours…"
@@ -3068,6 +3068,12 @@
     "optionsAwl_builtIn": {
         "message": "Intégré"
     },
+    "optionsAwl_loaderMoon": {
+        "message": "Phases de la lune"
+    },
+    "optionsAwl_loaderSignal": {
+        "message": "Allô la Terre"
+    },
     "optionsAwl_odoo": {
         "message": "Celui d'Odoo",
         "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
@@ -3229,12 +3235,6 @@
     },
     "optionsCredits_homeMenuName": {
         "message": "Menu d'accueil d'Odoo"
-    },
-    "optionsCredits_loader": {
-        "message": "Une image de chargement par défaut"
-    },
-    "optionsCredits_loaderHost": {
-        "message": "Héberge une image de chargement par défaut"
     },
     "optionsCredits_licenseError": {
         "message": "La licence n'a pas pu être chargée, son texte est sur la page du projet."

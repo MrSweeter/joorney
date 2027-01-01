@@ -128,15 +128,6 @@ const GROUPS = [
                 icon: 'home',
                 useKey: 'optionsCredits_homeMenu',
             },
-            {
-                name: 'Mona',
-                by: 'GitHub',
-                url: 'https://github.com',
-                icon: 'image',
-                useKey: 'optionsCredits_loader',
-            },
-            { name: 'Tenor', url: 'https://tenor.com', icon: 'image', useKey: 'optionsCredits_loaderHost' },
-            { name: 'Fandom', url: 'https://www.fandom.com', icon: 'image', useKey: 'optionsCredits_loaderHost' },
         ],
     },
 ];

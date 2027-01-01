@@ -41,6 +41,8 @@
                 "assets/icons/icons.css",
                 "assets/icons/joorney_icons.woff2",
                 "images/loading/joorney.svg",
+                "images/loading/moon.svg",
+                "images/loading/signal.svg",
                 "images/superfocus/dark.svg",
                 "images/superfocus/light.svg"
             ],

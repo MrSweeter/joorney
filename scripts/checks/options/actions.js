@@ -135,6 +135,21 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'settings-loader-included',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, expect, expectStored }) => {
+            for (const loader of ['joorney://loader-moon', 'joorney://loader-signal']) {
+                await click(`#joorney_awe_loading_tiles [role="radio"][data-value="${loader}"]`);
+                await expectStored('awesomeLoadingSmallImage', loader);
+            }
+            await expect(
+                () => !document.querySelector('#joorney_awe_loading_tiles [data-action="ask-delete"]'),
+                'an included loader has no delete button'
+            );
+        },
+    },
+    {
         name: 'settings-loader-own-image',
         page: 'feature',
         feature: 'awesomeLoadingSmall',
@@ -146,11 +161,11 @@ export const ACTIONS = [
             await find('#joorney_awe_loading_error');
             await type('#joorney_awe_loading_new_image', image);
             await click('[data-action="add"]');
-            await expectStored('awesomeLoadingImages', (images) => images.includes(image) && images.length === 4);
+            await expectStored('awesomeLoadingImages', (images) => images.includes(image) && images.length === 1);
             await expectStored('awesomeLoadingSmallImage', image);
             await click(`[data-action="ask-delete"][data-value="${image}"]`);
             await click(`[data-action="remove"][data-value="${image}"]`);
-            await expectStored('awesomeLoadingImages', (images) => !images.includes(image) && images.length === 3);
+            await expectStored('awesomeLoadingImages', (images) => images.length === 0);
             await expectStored('awesomeLoadingSmallImage', 'joorney://loader');
         },
     },

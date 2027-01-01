@@ -1916,7 +1916,7 @@
         "description": "Migration page: what the migration from version 1 to 2 does"
     },
     "migration_step_2": {
-        "message": "Removes settings left over from older migrations, stores the Theme Switch coordinates as numbers, replaces the old default images of Unfocus App with the new ones, and gives a display mode to the festive effects of Ambient.",
+        "message": "Removes settings left over from older migrations, stores the Theme Switch coordinates as numbers, replaces the old default images of Unfocus App with the new ones, removes the old default images of Awesome Loading that you do not use, and gives a display mode to the festive effects of Ambient.",
         "description": "Migration page: what the migration from version 2 to 3 does"
     },
     "migration_running": {
@@ -3709,6 +3709,14 @@
         "message": "Built-in",
         "description": "Options Awesome Loading: chip of the loader shipped with Joorney"
     },
+    "optionsAwl_loaderMoon": {
+        "message": "Moon phases",
+        "description": "Loader shipped with Joorney: a moon that fills with light, then empties"
+    },
+    "optionsAwl_loaderSignal": {
+        "message": "Calling home",
+        "description": "Loader shipped with Joorney: the helmet of a space traveller, its antenna sends radio waves"
+    },
     "optionsAwl_odoo": {
         "message": "Odoo's own",
         "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
@@ -3908,14 +3916,6 @@
     "optionsCredits_homeMenuName": {
         "message": "Odoo home menu",
         "description": "Credits page: name of the screenshots behind the Ambient preview"
-    },
-    "optionsCredits_loader": {
-        "message": "A default loading image",
-        "description": "Credits page: what the Mona image is used for"
-    },
-    "optionsCredits_loaderHost": {
-        "message": "Hosts a default loading image",
-        "description": "Credits page: what Tenor and Fandom are used for"
     },
     "optionsCredits_licenseError": {
         "message": "The license could not be loaded, its text is on the project's page.",

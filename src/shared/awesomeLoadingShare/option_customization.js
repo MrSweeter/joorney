@@ -5,13 +5,19 @@ import { Console, StorageSync, SYNC_ITEM_BYTES, sendTabMessage, syncItemBytes, T
 import { t } from '../../utils/i18n.js';
 import { iconHTML } from '../../utils/icons.js';
 import { MESSAGE_ACTION } from '../../utils/messaging.js';
-import { JOORNEY_LOADER, JOORNEY_LOADER_LABEL, resolveLoaderImage, withBuiltInLoader } from './loader.js';
+import {
+    builtInLoaderName,
+    isBuiltInLoader,
+    JOORNEY_LOADER,
+    resolveLoaderImage,
+    withBuiltInLoaders,
+} from './loader.js';
 
 // '' is Odoo's own spinner: no image, the content script removes its style
 const DEFAULT_LOADER = '';
 
 /**
- * Loaders of the feature page: one drawing per loader (Joorney, Odoo's default, the stored images), the
+ * Loaders of the feature page: one drawing per loader (the built-in ones, Odoo's default, the stored images), the
  * selected one is written in `<id>Image` and pushed to the open Odoo tabs like the popup does.
  */
 export default class AwesomeLoadingShareOptionCustomizationFeature extends OptionCustomizationFeature {
@@ -51,7 +57,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         };
 
         const configuration = await StorageSync.get(this.configuration.defaultSettings);
-        // The built-in loader is injected at render time, so it is never stored
+        // The built-in loaders are injected at render time, so they are never stored
         this.images = this.cleanImages(configuration.awesomeLoadingImages);
         this.selected = configuration[this.imageKey] ?? DEFAULT_LOADER;
 
@@ -64,7 +70,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
 
     cleanImages(images) {
         return Array.from(new Set(images || []))
-            .filter((img) => img !== JOORNEY_LOADER)
+            .filter((img) => !isBuiltInLoader(img))
             .sort();
     }
 
@@ -211,7 +217,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
     //#region UI
     // name and detail of a loader: the file and the host of an image
     describe(value) {
-        if (value === JOORNEY_LOADER) return { name: JOORNEY_LOADER_LABEL, detail: t('optionsAwl_builtIn') };
+        if (isBuiltInLoader(value)) return { name: builtInLoaderName(value, t), detail: t('optionsAwl_builtIn') };
         if (value === DEFAULT_LOADER) return { name: t('common_default'), detail: t('optionsAwl_odoo') };
         try {
             const url = new URL(value);
@@ -230,7 +236,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         const { name, detail, full = `${name}. ${detail}` } = this.describe(value);
         const attr = escapeHTML(value);
         const label = escapeHTML(full);
-        const isOwn = value !== JOORNEY_LOADER && value !== DEFAULT_LOADER;
+        const isOwn = value !== DEFAULT_LOADER && !isBuiltInLoader(value);
         const deleteLabel = escapeHTML(t('optionsAwl_deleteLabel', full));
         let actions = '';
         if (isOwn && this.confirming === value) {
@@ -276,10 +282,10 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
     }
 
     render(focus) {
-        const [builtIn, ...stored] = withBuiltInLoader(this.images);
-        const all = [builtIn, DEFAULT_LOADER, ...stored];
+        const [joorney, ...others] = withBuiltInLoaders(this.images);
+        const all = [joorney, DEFAULT_LOADER, ...others];
         // Nothing chosen: the first one still takes the focus
-        const tabbable = all.includes(this.selected) ? this.selected : builtIn;
+        const tabbable = all.includes(this.selected) ? this.selected : joorney;
         this.tilesEl.innerHTML = all.map((value) => this.loaderHTML(value, value === tabbable)).join('');
         this.addEl.innerHTML = this.addHTML();
 
