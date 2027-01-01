@@ -1,32 +1,17 @@
 // First: the modules of the extension read 'chrome' when they load
 import './src/chrome_stub.js';
-import { featureChipsHTML, hasFeatureSettings } from '../options/src/ui/feature_card.js';
+import { hasFeatureSettings, versionsLabel } from '../options/src/ui/feature_card.js';
 import { escapeHTML } from '../src/html_generator.js';
-import { featureDescription, featureDetails, featureName, t } from '../src/utils/i18n.js';
+import { featureDescription, featureDetails, t } from '../src/utils/i18n.js';
 import { iconHTML } from '../src/utils/icons.js';
-import { bindSiteCards, siteCardHTML } from './src/feature_list.js';
-import {
-    featureURL,
-    loadSiteFeatures,
-    ODOO_VERSIONS,
-    onByDefaultHTML,
-    versionsLabel,
-    worksOn,
-} from './src/features.js';
+import { categoryLabel, siteCardHTML } from './src/feature_list.js';
+import { featureURL, isOnByDefault, loadSiteFeatures, ODOO_VERSIONS, shownName, worksOn } from './src/features.js';
 import { startPage } from './src/page.js';
 
 // Links of older release notes
 const RENAMED = { awesomeLoading: 'awesomeLoadingSmall' };
 const REMOVED = ['saveKnowledge', 'awesomeLoadingLarge'];
 
-const SETTINGS_HELP = {
-    ambient: { helpKey: 'optionsFeature_settingsHelpAmbient' },
-    awesomeLoadingSmall: { helpKey: 'optionsFeature_settingsHelpAwesomeLoading' },
-    contextOdooMenus: { helpKey: 'optionsFeature_settingsHelpContextOdooMenus' },
-    pinMessage: { helpKey: 'optionsFeature_settingsHelpPinMessage' },
-    themeSwitch: { helpKey: 'optionsFeature_settingsHelpThemeSwitch' },
-    unfocusApp: { helpKey: 'optionsFeature_settingsHelpUnfocusApp' },
-};
 const RELATED_COUNT = 3;
 
 let features = [];
@@ -62,7 +47,7 @@ function render() {
     const index = features.findIndex((feature) => feature.id === id);
     const isRemoved = index < 0 && REMOVED.includes(id);
     const feature = features[isRemoved ? -1 : Math.max(0, index)];
-    const name = isRemoved ? t(`feature_${id}_name`) : featureName(feature);
+    const name = isRemoved ? t(`feature_${id}_name`) : shownName(feature);
 
     document.title = `${name} - Joorney`;
     document.getElementById('site-feature-crumb').textContent = name;
@@ -80,7 +65,6 @@ function render() {
         ${neighbourHTML(next, t('site_feature_next'), 1)}
     `;
     root.innerHTML = featureHTML(feature, previous, next);
-    bindSiteCards(root);
 }
 
 function removedHTML(name) {
@@ -98,19 +82,19 @@ function neighbourHTML(feature, label, side) {
         <a class="site-neighbour" href="${escapeHTML(featureURL(feature.id))}" style="--side: ${side}">
             <span class="site-moon">${iconHTML(feature.icon, { filled: true })}</span>
             <small>${escapeHTML(label)}</small>
-            <strong>${escapeHTML(featureName(feature))}</strong>
+            <strong>${escapeHTML(shownName(feature))}</strong>
         </a>
     `;
 }
 
 function stepHTML(feature, label) {
-    return `<a href="${escapeHTML(featureURL(feature.id))}">${iconHTML(feature.icon, { filled: true })}<span><small>${escapeHTML(label)}</small><strong>${escapeHTML(featureName(feature))}</strong></span></a>`;
+    return `<a href="${escapeHTML(featureURL(feature.id))}">${iconHTML(feature.icon, { filled: true })}<span><small>${escapeHTML(label)}</small><strong>${escapeHTML(shownName(feature))}</strong></span></a>`;
 }
 
 function featureHTML(feature, previous, next) {
-    const name = escapeHTML(featureName(feature));
+    const name = escapeHTML(shownName(feature));
     const video = feature.video
-        ? `<video class="site-video" controls preload="metadata" src="${escapeHTML(feature.video)}" aria-label="${escapeHTML(t('optionsUi_infoVideo', featureName(feature)))}"></video>`
+        ? `<video class="site-video" controls preload="metadata" src="${escapeHTML(feature.video)}" aria-label="${escapeHTML(t('optionsUi_infoVideo', shownName(feature)))}"></video>`
         : '';
     const related = features
         .filter((other) => other.category === feature.category && other.id !== feature.id)
@@ -119,7 +103,7 @@ function featureHTML(feature, previous, next) {
         <header class="site-feature-head">
             <h1 class="site-title">${name}</h1>
             <p class="site-feature-description">${escapeHTML(featureDescription(feature))}</p>
-            <div class="joorney-chips">${featureChipsHTML(feature)}${onByDefaultHTML(feature)}</div>
+            <p class="joorney-facts">${escapeHTML(categoryLabel(feature.category))}. ${escapeHTML(isOnByDefault(feature) ? t('site_onFromStart') : t('site_feature_off'))}.</p>
         </header>
         <div class="site-wrap site-feature-body">
             <section>
@@ -161,11 +145,8 @@ function versionsHTML(feature) {
 
 function settingsHTML(feature) {
     if (!hasFeatureSettings(feature)) return '';
-    const help = t(SETTINGS_HELP[feature.id]?.helpKey ?? 'optionsFeature_settingsHelp');
-    const popup = feature.customization.popup
-        ? `<p class="site-feature-popup">${iconHTML('web_asset')}${escapeHTML(t('optionsFeature_alsoPopup'))}</p>`
-        : '';
-    return `<section class="site-settings"><h2 class="site-subtitle">${escapeHTML(t('optionsFeature_settings'))}</h2><p class="site-feature-note">${escapeHTML(help)}</p>${popup}</section>`;
+    const where = feature.customization.popup ? t('site_feature_settingsPopup') : t('site_feature_settings');
+    return `<section class="site-settings"><h2 class="site-subtitle">${escapeHTML(t('optionsFeature_settings'))}</h2><p class="site-feature-note">${escapeHTML(where)}</p></section>`;
 }
 
 start();

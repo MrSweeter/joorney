@@ -13,9 +13,13 @@ function cellHTML(feature, version) {
 
 // The Runbot features do not depend on an Odoo version
 export function renderVersionsTable(features) {
+    document.getElementById('site-versions-title').textContent = t(
+        'site_versions_title',
+        ODOO_VERSIONS[0],
+        ODOO_VERSIONS.at(-1)
+    );
     const head = ODOO_VERSIONS.map(
-        (version) =>
-            `<th scope="col" class="${stableClass(version).trim()}"><div class="joorney-versions-label"><span>${version}</span></div></th>`
+        (version) => `<th scope="col" class="${stableClass(version).trim()}">${version}</th>`
     );
     const rows = features
         .filter((feature) => !feature.limited)

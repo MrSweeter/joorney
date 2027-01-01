@@ -1,8 +1,8 @@
-import { featureCardHTML } from '../../options/src/ui/feature_card.js';
+import { categoryTabsHTML, featureCardHTML } from '../../options/src/ui/feature_card.js';
 import { escapeHTML } from '../../src/html_generator.js';
 import { categoryName, featureDescription, featureName, t } from '../../src/utils/i18n.js';
 import { iconHTML } from '../../src/utils/icons.js';
-import { CATEGORIES, featureURL, onByDefaultHTML, RUNBOT_CATEGORY, versionLimitHTML } from './features.js';
+import { CATEGORIES, featureURL, isOnByDefault, RUNBOT_CATEGORY, shownName, siteNote } from './features.js';
 
 const ALL = 'all';
 const filter = { query: '', category: ALL };
@@ -22,44 +22,42 @@ export function categoryLabel(category) {
 export function siteCardHTML(feature) {
     return featureCardHTML(feature, {
         href: featureURL(feature.id),
-        category: false,
-        details: false,
         info: false,
-        chips: `${onByDefaultHTML(feature)}${versionLimitHTML(feature)}`,
+        name: shownName(feature),
+        note: siteNote(feature),
     });
 }
 
-// The card of the options unfolds with the keyboard, the site's one is a link: one stop is enough
-export function bindSiteCards(container) {
-    for (const card of container.querySelectorAll('.joorney-fcard')) card.removeAttribute('tabindex');
-}
-
 export function renderFeatureList(features) {
+    document.getElementById('site-features-title').textContent = t(
+        'site_features_title',
+        `${features.length}`,
+        `${features.filter(isOnByDefault).length}`
+    );
     const search = document.getElementById('site-search');
     search.oninput = () => {
         filter.query = search.value;
         renderCards(features);
     };
     document.getElementById('site-categories').onclick = (event) => {
-        const pill = event.target.closest('[data-category]');
-        if (!pill) return;
-        filter.category = pill.dataset.category;
-        renderPills();
+        const tab = event.target.closest('[data-category]');
+        if (!tab) return;
+        filter.category = tab.dataset.category;
+        renderTabs();
         renderCards(features);
         document.querySelector(`#site-categories [data-category="${filter.category}"]`).focus();
     };
-    renderPills();
+    renderTabs();
     renderCards(features);
     renderPhoneList(features);
 }
 
-function renderPills() {
-    document.getElementById('site-categories').innerHTML = [ALL, ...CATEGORIES]
-        .map((category) => {
-            const label = category === ALL ? t('site_all') : categoryLabel(category);
-            return `<button type="button" class="joorney-pill" data-category="${category}" aria-pressed="${category === filter.category}">${escapeHTML(label)}</button>`;
-        })
-        .join('');
+function renderTabs() {
+    const tabs = CATEGORIES.map((category) => ({ value: category, label: categoryLabel(category) }));
+    document.getElementById('site-categories').innerHTML = categoryTabsHTML(
+        [{ value: ALL, label: t('optionsHome_categoryAll') }, ...tabs],
+        filter.category
+    );
 }
 
 function renderCards(features) {
@@ -80,7 +78,7 @@ function renderCards(features) {
         root.querySelector('button').onclick = () => {
             Object.assign(filter, { query: '', category: ALL });
             document.getElementById('site-search').value = '';
-            renderPills();
+            renderTabs();
             renderCards(features);
             document.getElementById('site-search').focus();
         };
@@ -95,7 +93,6 @@ function renderCards(features) {
             <div class="site-cards">${list.map(siteCardHTML).join('')}</div>
         `;
     }).join('');
-    bindSiteCards(root);
 }
 
 function renderPhoneList(features) {
@@ -107,8 +104,8 @@ function renderPhoneList(features) {
             (feature) => `
                 <li>
                     <a href="${escapeHTML(featureURL(feature.id))}">
-                        <span class="joorney-icon-box">${iconHTML(feature.icon, { filled: true })}</span>
-                        <span><strong>${escapeHTML(featureName(feature))}</strong><span>${escapeHTML(featureDescription(feature))}</span></span>
+                        ${iconHTML(feature.icon, { filled: true })}
+                        <span><strong>${escapeHTML(shownName(feature))}</strong><span>${escapeHTML(featureDescription(feature))}</span></span>
                     </a>
                 </li>
             `

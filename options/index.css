@@ -1,9 +1,5 @@
 :root {
-    --joorney-primary: #13213c;
-    --joorney-primary-bg: #e5e5e5;
-    --joorney-secondary: #fca311;
     --joorney-odoo-primary: #714b67;
-    --joorney-odoo-secondary: #017e84;
 }
 
 html,
@@ -13,35 +9,20 @@ body {
 
 .joorney-body-background {
     min-height: 100vh;
-    background-color: var(--joorney-ground);
+    background-color: var(--joorney-surface);
 }
 
-.joorney-valign-middle {
-    vertical-align: middle;
+.joorney-footer {
+    padding: 16px 24px 24px;
+    font-size: 13px;
+    color: var(--joorney-text-muted);
+    text-align: center;
 }
 
-.joorney-bg-white {
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.joorney-font-icon-size {
-    font-size: 1.2em;
-}
-
-.input-hide {
-    display: none;
+.joorney-footer a {
+    color: inherit;
 }
 
 .joorney-menu-item {
     cursor: pointer;
-}
-
-/* OVERRIDE */
-.form-check-input[type="checkbox"]:checked:focus,
-.form-check-input[type="checkbox"]:checked {
-    background-color: var(--joorney-secondary);
-}
-
-.form-switch .form-check-input:checked[type="checkbox"]:after {
-    background-color: var(--joorney-secondary);
 }

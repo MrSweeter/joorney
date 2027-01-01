@@ -6,7 +6,7 @@ import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { createTitleFromJSON, StorageSync } from '../../../src/utils/browser.js';
 import Confetti from '../../../src/utils/confetti.js';
 import { getLocaleTag, t } from '../../../src/utils/i18n.js';
-import { iconHTML, setIcon } from '../../../src/utils/icons.js';
+import { iconHTML } from '../../../src/utils/icons.js';
 import { setCancellableTimeout } from '../../../src/utils/timeout.js';
 import { toLocaleDateStringFormatted, toLocaleDateTimeStringFormatted } from '../../../src/utils/util.js';
 import { enqueue } from '../../src/ui/state.js';
@@ -19,10 +19,6 @@ const ambientsData = {};
 
 export function ambientSettingsHTML() {
     return `
-        <div class="joorney-amb-tools">
-            <button type="button" class="joorney-btn is-secondary" id="joorney-ambient-all">${iconHTML('done_all')}${escapeHTML(t('optionsAmbient_all'))}</button>
-            <button type="button" class="joorney-btn is-secondary" id="joorney-ambient-none">${iconHTML('remove_done')}${escapeHTML(t('optionsAmbient_none'))}</button>
-        </div>
         <div id="joorney-ambient-list"></div>
         <!-- Ambients play full page on Odoo: the preview covers the viewport while one plays -->
         <div class="joorney-amb-stage" id="joorney-ambient-stage" role="dialog" aria-modal="true" aria-labelledby="joorney-playing-ambient-info" hidden>
@@ -38,13 +34,11 @@ export function ambientSettingsHTML() {
                     </div>
                     <input type="range" class="slider" min="0" max="100" aria-label="${escapeHTML(t('optionsFeature_ambientSlider'))}">
                 </div>
-                <span class="joorney-amb-tag is-light">${escapeHTML(t('optionsAmbient_light'))}</span>
-                <span class="joorney-amb-tag is-dark">${escapeHTML(t('optionsAmbient_dark'))}</span>
                 <canvas id="previewAmbient"></canvas>
             </div>
             <div class="joorney-amb-stagebar">
                 <span id="joorney-playing-ambient-info" role="status"></span>
-                <button type="button" class="joorney-btn is-secondary" id="joorney-ambient-stop">${iconHTML('close')}${escapeHTML(t('optionsAmbient_stop'))}</button>
+                <button type="button" class="joorney-btn is-secondary is-small" id="joorney-ambient-stop">${escapeHTML(t('optionsAmbient_stop'))}</button>
             </div>
         </div>
     `;
@@ -58,8 +52,6 @@ export async function loadAmbientSettings() {
     ambientManager = new AmbientManager(ambientConfetti);
     ambientLoader = new AmbientLoader(ambientConfetti);
 
-    document.getElementById('joorney-ambient-all').onclick = () => setAll(true);
-    document.getElementById('joorney-ambient-none').onclick = () => setAll(false);
     document.getElementById('joorney-ambient-stop').onclick = () => playTimeout?.trigger();
 
     await loadAmbientList();
@@ -92,18 +84,22 @@ function ambientName(ambient) {
     return ambient.nameKey ? t(ambient.nameKey) : ambient.name;
 }
 
+// A long group starts folded: its line still says how many of its effects are on
+const UNFOLDED_MAX = 4;
+let todayID;
+
 async function loadAmbientList() {
     const container = document.getElementById('joorney-ambient-list');
     container.innerHTML = '';
 
     const ambient_dates = await getAmbientDates();
-    const todayAmbient = await ambientManager.getAmbientForDate(new Date());
+    todayID = (await ambientManager.getAmbientForDate(new Date()))?.id;
     const locale = getLocaleTag();
     const formatDate = (date) => toLocaleDateStringFormatted(date, locale);
     const formatDateTime = (date) => toLocaleDateTimeStringFormatted(date, locale);
 
     for (const [id, category] of Object.entries(ambients)) {
-        const tiles = [];
+        const rows = [];
         for (const v of category.ambients) {
             ambientsData[v.id] = v;
 
@@ -126,41 +122,50 @@ async function loadAmbientList() {
                 name = ambient_dates[v.id].name;
                 description = `${formatDateTime(from)} - ${formatDateTime(to)}`;
             }
+            description ||= t('optionsAmbient_noDate');
+            if (v.id === todayID) description = `${description}. ${t('optionsAmbient_activeToday')}`;
 
-            tiles.push(`
-                <div class="joorney-amb-tile" data-ambient-id="${escapeHTML(v.id)}" data-ambient-category="${id}" title='${createTitleFromJSON(v)}'>
-                    <div class="joorney-amb-tilehead">
-                        <span class="joorney-amb-icon is-${escapeHTML(id)}">${iconHTML(AMBIENT_ICONS[v.id] ?? CATEGORY_ICONS[id] ?? 'celebration', { filled: true, classes: 'joorney-icon-lg' })}</span>
-                        <span class="joorney-amb-name">
-                            <span class="joorney-amb-title">${escapeHTML(name)}</span>
-                            ${description ? `<span class="joorney-amb-date">${escapeHTML(description)}</span>` : ''}
-                            ${todayAmbient?.id === v.id ? `<span><span title="${escapeHTML(t('optionsAmbient_activeTitle'))}" class="joorney-chip is-version">${escapeHTML(t('optionsAmbient_active'))}</span></span>` : ''}
-                        </span>
-                        <button type="button" role="switch" class="joorney-switch" aria-checked="true" aria-label="${escapeHTML(t('optionsAmbient_enable'))}: ${escapeHTML(name)}"></button>
-                    </div>
+            rows.push(`
+                <div class="joorney-opt" data-ambient-id="${escapeHTML(v.id)}" data-ambient-name="${escapeHTML(name)}" title='${createTitleFromJSON(v)}'>
+                    ${iconHTML(AMBIENT_ICONS[v.id] ?? CATEGORY_ICONS[id] ?? 'celebration')}
                     <div>
-                        <button type="button" class="joorney-btn is-secondary joorney-play-ambient" aria-pressed="false" aria-label="${escapeHTML(t('optionsAmbient_play', name))}">${iconHTML('play_arrow', { filled: true })}${escapeHTML(t('optionsAmbient_preview'))}</button>
+                        <span class="joorney-opt-label">${escapeHTML(name)}</span>
+                        <p class="joorney-opt-help">${escapeHTML(description)}</p>
+                    </div>
+                    <div class="joorney-amb-side">
+                        <button type="button" class="joorney-link-btn joorney-play-ambient" aria-label="${escapeHTML(t('optionsAmbient_play', name))}">${escapeHTML(t('optionsAmbient_preview'))}</button>
+                        <button type="button" role="switch" class="joorney-switch" aria-checked="true" aria-label="${escapeHTML(name)}"></button>
                     </div>
                 </div>
             `);
         }
 
+        const open = category.ambients.length <= UNFOLDED_MAX;
+        const help =
+            id === 'compute' ? `<p class="joorney-help">${escapeHTML(t('optionsAmbient_computedHelp'))}</p>` : '';
         container.appendChild(
             stringToHTML(`
-            <section class="joorney-amb-category" data-ambient-category-id="${id}">
-                <div class="joorney-amb-categoryhead">
-                    <h3 class="joorney-amb-categorytitle">${escapeHTML(ambientName(category))}</h3>
-                    <span class="joorney-amb-categoryactions">
+            <section class="joorney-amb-fold" data-ambient-category-id="${id}" aria-labelledby="joorney-amb-title-${id}">
+                <div class="joorney-amb-foldhead">
+                    <button type="button" class="joorney-disclosure" aria-expanded="${open}" aria-controls="joorney-amb-body-${id}">
+                        ${iconHTML('chevron_right')}
+                        <b id="joorney-amb-title-${id}">${escapeHTML(ambientName(category))}</b>
+                        <small></small>
+                    </button>
+                    <span class="joorney-amb-sublinks">
                         <button type="button" class="joorney-link-btn ambient-category-all-toggle">${escapeHTML(t('optionsAmbient_all'))}</button>
                         <button type="button" class="joorney-link-btn ambient-category-none-toggle">${escapeHTML(t('optionsAmbient_none'))}</button>
                     </span>
                 </div>
-                <div class="joorney-amb-grid">${tiles.join('')}</div>
+                <div class="joorney-amb-body" id="joorney-amb-body-${id}" ${open ? '' : 'hidden'}>${help}${rows.join('')}</div>
             </section>
             `)
         );
     }
 
+    for (const el of container.getElementsByClassName('joorney-disclosure')) {
+        el.onclick = toggleFold;
+    }
     for (const el of container.getElementsByClassName('joorney-play-ambient')) {
         el.onclick = playAmbient;
     }
@@ -175,6 +180,14 @@ async function loadAmbientList() {
     updateAmbientState(ambientStatus);
 }
 
+function toggleFold(event) {
+    const button = event.currentTarget;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', `${open}`);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    updateCounts();
+}
+
 function updateAmbientState(ambientStatus) {
     const container = document.getElementById('joorney-ambient-list');
     if (!container) return;
@@ -182,6 +195,23 @@ function updateAmbientState(ambientStatus) {
         const toggle = item.querySelector('[role="switch"]');
         toggle.setAttribute('aria-checked', (ambientStatus[item.dataset.ambientId] ?? true) ? 'true' : 'false');
         toggle.onclick = onSwitch;
+    }
+    updateCounts();
+}
+
+// '5 of 6 on', and on a folded line the effect that plays today
+function updateCounts() {
+    for (const group of document.getElementsByClassName('joorney-amb-fold')) {
+        const items = [...group.querySelectorAll('[data-ambient-id]')];
+        const on = items.filter(
+            (item) => item.querySelector('[role="switch"]').getAttribute('aria-checked') === 'true'
+        );
+        const counts = [`${on.length}`, `${items.length}`];
+        let text = on.length > 1 ? t('optionsAmbient_count', ...counts) : t('optionsAmbient_countOne', ...counts);
+        const folded = group.querySelector('.joorney-disclosure').getAttribute('aria-expanded') !== 'true';
+        const today = folded && on.find((item) => item.dataset.ambientId === todayID);
+        if (today) text = `${text}. ${t('optionsAmbient_playsToday', today.dataset.ambientName)}`;
+        group.querySelector('.joorney-disclosure small').textContent = text;
     }
 }
 
@@ -200,23 +230,11 @@ async function onSwitchCategory(event, enable) {
     });
 }
 
-async function setAll(enable) {
-    await enqueue(async () => {
-        const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
-        for (const category of Object.values(ambients)) {
-            for (const a of category.ambients) {
-                ambientStatus[a.id] = enable;
-            }
-        }
-        await StorageSync.set({ ambientStatus });
-        updateAmbientState(ambientStatus);
-    });
-}
-
 async function onSwitch(event) {
     const toggle = event.currentTarget;
     const next = toggle.getAttribute('aria-checked') !== 'true';
     toggle.setAttribute('aria-checked', next ? 'true' : 'false');
+    updateCounts();
     const ambientID = toggle.closest('[data-ambient-id]').dataset.ambientId;
     // Two quick clicks would both read the same ambientStatus: the second write would drop the first
     await enqueue(async () => {
@@ -296,52 +314,30 @@ function closeStage(restoreFocus = true, immediate = false) {
 }
 //#endregion
 
-// One preview at a time, in the fullscreen stage: it covers the tiles until Stop, Escape or the end of the ambient
+// One preview at a time, in the fullscreen stage: it covers the rows until Stop, Escape or the end of the ambient
 function playAmbient(event) {
     const button = event.currentTarget;
     const dataElement = button.closest('[data-ambient-id]');
-    if (dataElement.classList.contains('is-playing')) {
-        playTimeout?.trigger();
-        return;
-    }
     const ambient = ambientsData[dataElement.dataset.ambientId];
     if (!ambient) return;
 
     // The loader stops the previous ambient itself on load(), only the UI and the end timer are ours
     playTimeout?.clear();
-    resetPlayButtons();
     const estimatedDuration = estimateAmbientDuration(ambient);
 
-    document.getElementById('joorney-playing-ambient-info').textContent = t(
-        'optionsAmbient_playingInfo',
-        ambientName(ambient),
-        `${estimatedDuration}`
-    );
+    document.getElementById('joorney-playing-ambient-info').textContent = dataElement.dataset.ambientName;
 
     openStage(button);
     ambientLoader?.load(ambient);
     playTimeout = setCancellableTimeout(() => {
         stopAmbient();
     }, estimatedDuration + 1000);
-
-    dataElement.classList.add('is-playing');
-    button.setAttribute('aria-pressed', 'true');
-    setIcon(button.querySelector('i'), 'stop');
 }
 
 function stopAmbient() {
     playTimeout = undefined;
     ambientLoader.stop();
-    resetPlayButtons();
     closeStage();
-}
-
-function resetPlayButtons() {
-    for (const tile of document.getElementsByClassName('joorney-amb-tile')) tile.classList.remove('is-playing');
-    for (const btn of document.getElementsByClassName('joorney-play-ambient')) {
-        btn.setAttribute('aria-pressed', 'false');
-        setIcon(btn.querySelector('i'), 'play_arrow');
-    }
 }
 
 function setupSlider() {

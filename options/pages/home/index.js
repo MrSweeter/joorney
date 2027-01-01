@@ -16,10 +16,12 @@ import { dispatchActionDone, UI_EVENTS } from '../../src/ui/events.js';
 import {
     bindFeatureCards,
     CATEGORY_ORDER,
+    categoryTabsHTML,
     featureCardHTML,
     featurePageURL,
     hostStatus,
     stateLabel,
+    switchHTML,
 } from '../../src/ui/feature_card.js';
 import { openInfoModal } from '../../src/ui/info_modal.js';
 import { openModeMenu } from '../../src/ui/mode_menu.js';
@@ -40,20 +42,14 @@ import {
 } from '../../src/ui/state.js';
 
 /**
- * Home: the features per host. Simple view: one host at a time (cards). Advanced view
- * ('optionsAdvancedHostView'): the hosts x features matrix. Every write goes through options/src/ui/state.js
- * and the page re-renders on its STATE_CHANGE event.
+ * Home: the features per host. Simple view: one host at a time. Advanced view ('optionsAdvancedHostView'): the
+ * hosts x features matrix. Every write goes through options/src/ui/state.js and the page re-renders on its
+ * STATE_CHANGE event.
  */
 
 const ALL = 'all';
 // Selection key of the pinned built-in row. Not an origin and not stored: never pass it to state.js host functions
 const RUNBOT_HOST = '__joorney_runbot__';
-const MODE_CLASS = {
-    [FEATURE_STATE.EVERYWHERE]: 'is-ev',
-    [FEATURE_STATE.LISTED]: 'is-li',
-    [FEATURE_STATE.DEACTIVATED]: 'is-off',
-};
-
 export async function loadPage(features, currentSettings) {
     const root = document.getElementById('joorney-home');
     const normal = features.filter((f) => !f.limited);
@@ -104,72 +100,52 @@ export async function loadPage(features, currentSettings) {
         `;
     }
 
+    // 'http://' stays: it is not what one expects of a host
+    const shortHost = (host) => host.replace(regexSchemePrefix, '').replace(/^https:\/\//, '');
+    // Redundant inside the Runbot group, the other places need it
+    const runbotName = (feature) => featureName(feature).replace(/^\[Runbot\]\s*/, '');
+
     function confirmHTML(host) {
+        const question = escapeHTML(t('optionsHome_removeConfirm', shortHost(host)));
         return `
-            <div class="joorney-home-confirm" role="group" aria-label="${escapeHTML(t('optionsHome_removeConfirm', host))}">
-                <span>${escapeHTML(t('optionsHome_removeConfirm', host))}</span>
-                <button type="button" class="joorney-btn" data-action="remove-yes" data-host="${escapeHTML(host)}" data-focus="remove-yes">${escapeHTML(t('optionsHome_removeYes'))}</button>
-                <button type="button" class="joorney-btn is-secondary" data-action="remove-cancel" data-host="${escapeHTML(host)}" data-focus="remove-cancel">${escapeHTML(t('optionsHome_removeCancel'))}</button>
+            <div class="joorney-home-confirm" role="group" aria-label="${question}">
+                <span>${question}</span>
+                <button type="button" class="joorney-btn is-small" data-action="remove-yes" data-host="${escapeHTML(host)}" data-focus="remove-yes">${escapeHTML(t('optionsHome_removeYes'))}</button>
+                <button type="button" class="joorney-btn is-secondary is-small" data-action="remove-cancel" data-host="${escapeHTML(host)}" data-focus="remove-cancel">${escapeHTML(t('optionsHome_removeCancel'))}</button>
             </div>
         `;
     }
 
-    function regexChip(host) {
-        if (!isRegexOrigin(host)) return '';
-        const chip = `<span class="joorney-chip">${escapeHTML(t('optionsHome_regexChip'))}</span>`;
-        if (!isUnanchoredRegexOrigin(host)) return chip;
-        return `${chip}<span class="joorney-chip is-warning" title="${escapeHTML(t('options_unanchoredTitle'))}">${iconHTML('warning')}${escapeHTML(t('options_unanchoredChip'))}</span>`;
-    }
-
-    // Saved regex host without ^...$: one click rewrites it anchored, keeping its features
-    function anchorHostButtonHTML(host) {
+    function unanchoredChipHTML(host) {
         if (!isUnanchoredRegexOrigin(host)) return '';
-        const label = escapeHTML(t('options_anchorHost', host));
-        return `<button type="button" class="joorney-icon-btn" data-action="anchor-host" data-host="${escapeHTML(host)}" aria-label="${label}" title="${label}">${iconHTML('build')}</button>`;
+        return `<span class="joorney-chip is-warning" title="${escapeHTML(t('options_unanchoredTitle'))}">${iconHTML('warning')}${escapeHTML(t('options_unanchoredChip'))}</span>`;
     }
 
-    // The Runbot features' regex origins are the runbot builds: a name reads better than the pattern
-    function originLabel(origin) {
-        return isRegexOrigin(origin) ? t('optionsHome_runbotBuilds') : origin.replace(/^https?:\/\//, '');
+    function hostButtonsHTML(host) {
+        const h = escapeHTML(host);
+        const remove = escapeHTML(t('optionsHome_removeHost', shortHost(host)));
+        let anchor = '';
+        // Saved regex host without ^...$: one click rewrites it anchored, keeping its features
+        if (isUnanchoredRegexOrigin(host)) {
+            const label = escapeHTML(t('options_anchorHost', host));
+            anchor = `<button type="button" class="joorney-icon-btn" data-action="anchor-host" data-host="${h}" data-focus="anchor:${h}" aria-label="${label}" title="${label}">${iconHTML('build')}</button>`;
+        }
+        return `${anchor}<button type="button" class="joorney-icon-btn" data-action="remove-ask" data-host="${h}" data-focus="remove:${h}" aria-label="${remove}" title="${remove}">${iconHTML('close')}</button>`;
     }
 
-    function runbotOriginChipsHTML(feature) {
-        const origins = feature.limitedOrigins ?? [];
-        if (!origins.length) return `<span class="joorney-chip">${escapeHTML(t('optionsHome_runsNowhere'))}</span>`;
-        return origins
-            .map(
-                (o) => `<code class="joorney-home-ochip" title="${escapeHTML(o)}">${escapeHTML(originLabel(o))}</code>`
-            )
-            .join('');
-    }
-
-    // What "Runbot builds" stands for, under the cards
-    function runbotBuildsNoteHTML() {
-        return runbotOrigins
-            .filter(isRegexOrigin)
-            .map(
-                (o) =>
-                    `<p class="joorney-home-rbnote">${escapeHTML(t('optionsHome_runbotBuildsNote'))} <code title="${escapeHTML(o)}">${escapeHTML(o.slice(regexSchemePrefix.length))}</code></p>`
-            )
-            .join('');
+    function hostNameHTML(host) {
+        return `<span class="joorney-home-hostname${isRegexOrigin(host) ? ' joorney-mono' : ''}">${escapeHTML(shortHost(host))}</span>`;
     }
 
     function runbotRowHTML() {
         const selected = isRunbotSelected();
-        const origins = runbotOrigins.join(', ');
-        const name = t('optionsHome_runbotName');
         return `
-            <li class="joorney-home-host is-runbot${selected ? ' is-selected' : ''}">
-                ${iconHTML('lock')}
-                <button type="button" class="joorney-home-hostbtn" data-action="select-runbot" data-focus="host:runbot" aria-pressed="${selected}" title="${escapeHTML(origins)}">
-                    <span class="joorney-home-hostline">
-                        <span class="joorney-home-hostname is-plain">${escapeHTML(name)}</span><span class="joorney-chip">${escapeHTML(t('optionsHome_builtIn'))}</span>
-                    </span>
-                    <span class="joorney-home-hostorigins">${escapeHTML(origins)}</span>
-                    <span class="joorney-home-hostcount">${escapeHTML(t('optionsHome_hostsOn', `${runbotCount()}`))}</span>
+            <li class="joorney-home-host${selected ? ' is-selected' : ''}">
+                <button type="button" class="joorney-home-hostbtn" data-action="select-runbot" data-focus="host:runbot" aria-pressed="${selected}" title="${escapeHTML(runbotOrigins.join(', '))}">
+                    <span class="joorney-home-hostname">${escapeHTML(t('optionsHome_runbotName'))}</span>
+                    <span class="joorney-home-hostcount">${escapeHTML(t('optionsHome_builtInActive', `${runbotCount()}`))}</span>
                 </button>
             </li>
-            <li class="joorney-home-sep" role="separator"></li>
         `;
     }
 
@@ -179,17 +155,20 @@ export async function loadPage(features, currentSettings) {
                 const selected = host === view.selected;
                 const h = escapeHTML(host);
                 if (view.pendingRemove === host) {
-                    return `<li class="joorney-home-host${selected ? ' is-selected' : ''}">${confirmHTML(host)}</li>`;
+                    return `<li class="joorney-home-host is-confirm${selected ? ' is-selected' : ''}">${confirmHTML(host)}</li>`;
                 }
+                const active = `${countOn(host)}`;
+                const count = isRegexOrigin(host)
+                    ? t('optionsHome_patternActive', active)
+                    : t('optionsHome_hostsActive', active);
                 return `
                     <li class="joorney-home-host${selected ? ' is-selected' : ''}">
                         <button type="button" class="joorney-home-hostbtn" data-action="select-host" data-host="${h}" data-focus="host:${h}" aria-pressed="${selected}" title="${h}">
-                            <span class="joorney-home-hostline">
-                                <span class="joorney-home-hostname">${h}</span>${regexChip(host)}
-                            </span>
-                            <span class="joorney-home-hostcount">${escapeHTML(t('optionsHome_hostsActive', `${countOn(host)}`))}</span>
+                            ${hostNameHTML(host)}
+                            <span class="joorney-home-hostcount">${escapeHTML(count)}</span>
+                            ${unanchoredChipHTML(host)}
                         </button>
-                        ${anchorHostButtonHTML(host)}<button type="button" class="joorney-icon-btn" data-action="remove-ask" data-host="${h}" data-focus="remove:${h}" aria-label="${escapeHTML(t('optionsHome_removeHost', host))}" title="${escapeHTML(t('optionsHome_removeHost', host))}">${iconHTML('close')}</button>
+                        ${hostButtonsHTML(host)}
                     </li>
                 `;
             })
@@ -201,114 +180,136 @@ export async function loadPage(features, currentSettings) {
         return runbotActive(feature) ? t('optionsHome_status_runbotOn') : t('optionsHome_status_deactivated');
     }
 
-    function hostCardHTML(feature, host) {
-        const state = getFeatureState(view.settings, feature);
-        const deactivated = state === FEATURE_STATE.DEACTIVATED;
+    // Only for a feature that does not run on every runbot address
+    function runbotNote(feature) {
+        const origins = feature.limitedOrigins ?? [];
+        if (!origins.length) return t('optionsHome_runsNowhere');
+        const hosts = origins.filter((o) => !isRegexOrigin(o)).map(shortHost);
+        if (!hosts.length) return t('optionsHome_onlyRunbotBuilds');
+        return hosts.length === origins.length ? t('optionsHome_onlyOn', hosts.join(', ')) : '';
+    }
+
+    function hostRowHTML(feature, host) {
+        const deactivated = getFeatureState(view.settings, feature) === FEATURE_STATE.DEACTIVATED;
         const active = on(feature, host);
         // The switch alone carries the explanation: tooltip for the pointer, accessible name for screen readers
         const status = hostStatus(view.settings, feature, host);
-        // No state badge: the muted look and the Activate button say it
-        const card = featureCardHTML(feature, {
+        let note = '';
+        if (!deactivated && excepted(feature, host)) {
+            note = active ? t('optionsHome_noteOnHere') : t('optionsHome_noteOffHere');
+        }
+        return featureCardHTML(feature, {
             switchOn: deactivated ? undefined : active,
             switchLabel: `${featureName(feature)}: ${status}`,
             switchTitle: status,
             switchDisabled: !host,
             // Deactivated: no host to switch it on for, Activate takes the switch's place
             action: deactivated
-                ? `<button type="button" class="joorney-link-btn is-strong" data-action="activate" data-feature="${escapeHTML(feature.id)}" data-focus="activate:${escapeHTML(feature.id)}" aria-haspopup="menu" aria-expanded="false">${escapeHTML(t('optionsHome_activate'))}</button>`
+                ? `<button type="button" class="joorney-link-btn" data-action="activate" data-feature="${escapeHTML(feature.id)}" aria-haspopup="menu" aria-expanded="false">${escapeHTML(t('optionsHome_activate'))}</button>`
                 : '',
+            note,
             muted: deactivated,
-            category: false,
+            classes: 'joorney-home-item',
         });
-        return `<div class="joorney-home-item">${card}</div>`;
     }
 
-    // Shared by the simple and the advanced view; the switches are handled by bindFeatureCards
-    function runbotCardsHTML() {
-        const cards = limited
-            .map((feature) => {
-                const enabled = runbotActive(feature);
-                // No state badge: the switch and the muted look already say whether it is on
-                const card = featureCardHTML(feature, {
-                    switchOn: enabled,
-                    switchLabel: `${featureName(feature)}: ${runbotStatus(feature)}`,
-                    switchTitle: runbotStatus(feature),
-                    muted: !enabled,
-                    category: false,
-                    chips: runbotOriginChipsHTML(feature),
-                });
-                return `<div class="joorney-home-item is-runbot">${card}</div>`;
-            })
-            .join('');
-        return `<div class="joorney-fcard-grid">${cards}</div>${runbotBuildsNoteHTML()}`;
+    // Both buttons act on the features of the shown categories
+    function headHTML(title, count, titleAttributes = '') {
+        return `
+            <div class="joorney-home-head">
+                <div class="joorney-home-heading">
+                    <h2 ${titleAttributes || 'class="joorney-home-title"'}>${escapeHTML(title)}</h2>
+                    <p class="joorney-home-sub">${escapeHTML(count)}</p>
+                </div>
+                <div class="joorney-home-headbtns">
+                    <button type="button" class="joorney-btn is-secondary" data-action="all-on" data-focus="all-on">${escapeHTML(t('optionsHome_allOn'))}</button>
+                    <button type="button" class="joorney-btn is-secondary" data-action="all-off" data-focus="all-off">${escapeHTML(t('optionsHome_allOff'))}</button>
+                </div>
+            </div>
+        `;
     }
 
     function runbotMainHTML() {
+        const rows = limited
+            .map((feature) => {
+                const enabled = runbotActive(feature);
+                const name = runbotName(feature);
+                return featureCardHTML(feature, {
+                    name,
+                    switchOn: enabled,
+                    switchLabel: `${name}: ${runbotStatus(feature)}`,
+                    switchTitle: runbotStatus(feature),
+                    note: runbotNote(feature),
+                    muted: !enabled,
+                    classes: 'joorney-home-item is-runbot',
+                });
+            })
+            .join('');
+        const hosts = runbotOrigins.filter((o) => !isRegexOrigin(o)).map(shortHost);
+        const patterns = runbotOrigins
+            .filter(isRegexOrigin)
+            .map((o) => {
+                const pattern = o.slice(regexSchemePrefix.length).replace(/^\^(https:\/\/)?|\$$/g, '');
+                return ` <code class="joorney-mono" title="${escapeHTML(o)}">${escapeHTML(pattern)}</code>`;
+            })
+            .join('');
         return `
-            <div class="joorney-home-head">
-                <div style="min-width: 0">
-                    <h2 class="joorney-home-title is-plain">${escapeHTML(t('optionsHome_runbotName'))}</h2>
-                </div>
-                <div class="joorney-home-headbtns">
-                    <button type="button" class="joorney-btn" data-action="all-on" data-focus="all-on">${iconHTML('toggle_on')}${escapeHTML(t('optionsHome_allOn'))}</button>
-                    <button type="button" class="joorney-btn is-secondary" data-action="all-off" data-focus="all-off">${iconHTML('toggle_off')}${escapeHTML(t('optionsHome_allOff'))}</button>
-                </div>
-            </div>
-            ${runbotCardsHTML()}
+            ${headHTML(t('optionsHome_runbotName'), t('optionsHome_sectionCount', `${runbotCount()}`, `${limited.length}`))}
+            ${rows}
+            <p class="joorney-help joorney-home-rbnote">${escapeHTML(t('optionsHome_runbotHelp', hosts.join(', ')))}${patterns}</p>
         `;
     }
 
-    function pillsHTML() {
-        const pill = (value, label) =>
-            `<button type="button" class="joorney-pill" data-action="category" data-category="${escapeHTML(value)}" data-focus="pill:${escapeHTML(value)}" aria-pressed="${view.filter === value}">${escapeHTML(label)}</button>`;
-        return `
-            <div class="joorney-pills" role="group" aria-label="${escapeHTML(t('optionsHome_categories'))}">
-                ${pill(ALL, t('optionsHome_categoryAll'))}${categories.map((c) => pill(c, categoryName(c))).join('')}
-            </div>
-        `;
+    function tabsHTML() {
+        const tabs = categories.map((c) => ({ value: c, label: categoryName(c) }));
+        return categoryTabsHTML([{ value: ALL, label: t('optionsHome_categoryAll') }, ...tabs], view.filter);
     }
 
     function visibleNormal() {
         return normal.filter((f) => view.filter === ALL || f.category === view.filter);
     }
 
+    function groupHTML(title, note, rows) {
+        return `
+            <section class="joorney-group" aria-label="${escapeHTML(title)}">
+                <h3 class="joorney-group-title">${escapeHTML(title)} <span>${escapeHTML(note)}</span></h3>
+                ${rows}
+            </section>
+        `;
+    }
+
     function selectedMainHTML() {
         const host = view.selected;
-        const sections = categories
-            .filter((c) => view.filter === ALL || view.filter === c)
+        const isDeactivated = (f) => getFeatureState(view.settings, f) === FEATURE_STATE.DEACTIVATED;
+        const alive = normal.filter((f) => !isDeactivated(f));
+        const countIn = (list) => list.filter((f) => host && on(f, host)).length;
+        const groups = categories
             .map((category) => {
-                const list = normal.filter((f) => f.category === category);
-                const onCount = list.filter((f) => host && on(f, host)).length;
-                return `
-                    <section aria-label="${escapeHTML(categoryName(category))}">
-                        <div class="joorney-home-sechead">
-                            <h2>${escapeHTML(categoryName(category))}</h2>
-                            <span class="joorney-home-seccount">${escapeHTML(t('optionsHome_sectionCount', `${onCount}`, `${list.length}`))}</span>
-                        </div>
-                        <div class="joorney-fcard-grid">${list.map((f) => hostCardHTML(f, host)).join('')}</div>
-                    </section>
-                `;
+                const list = visibleNormal().filter((f) => f.category === category && !isDeactivated(f));
+                if (!list.length) return '';
+                const count = t('optionsHome_sectionCount', `${countIn(list)}`, `${list.length}`);
+                return groupHTML(categoryName(category), count, list.map((f) => hostRowHTML(f, host)).join(''));
             })
             .join('');
+        const off = visibleNormal().filter(isDeactivated);
+        const offGroup = off.length
+            ? groupHTML(
+                  t('optionsHome_deactivatedTitle'),
+                  t('optionsHome_deactivatedNote'),
+                  off.map((f) => hostRowHTML(f, host)).join('')
+              )
+            : '';
+        const title = `class="joorney-home-title${isRegexOrigin(host) ? ' joorney-mono' : ''}" title="${escapeHTML(host)}"`;
         return `
-            <div class="joorney-home-head">
-                <div style="min-width: 0">
-                    <h2 class="joorney-home-title">${escapeHTML(host ?? t('optionsHome_noHostSelected'))}</h2>
-                    <p class="joorney-home-sub">${escapeHTML(t('optionsHome_hostSubtitle'))}</p>
-                </div>
-                <div class="joorney-home-headbtns">
-                    <button type="button" class="joorney-btn" data-action="all-on" data-focus="all-on">${iconHTML('toggle_on')}${escapeHTML(t('optionsHome_allOn'))}</button>
-                    <button type="button" class="joorney-btn is-secondary" data-action="all-off" data-focus="all-off">${iconHTML('toggle_off')}${escapeHTML(t('optionsHome_allOff'))}</button>
-                </div>
-            </div>
-            ${pillsHTML()}
-            ${sections || `<div class="joorney-empty">${escapeHTML(t('optionsHome_noFeatures'))}</div>`}
+            ${headHTML(shortHost(host), t('optionsHome_sectionCount', `${countIn(alive)}`, `${alive.length}`), title)}
+            ${tabsHTML()}
+            ${groups}${offGroup}
         `;
     }
 
     function emptyPanelHTML() {
         return `
-            <div class="joorney-panel joorney-home-empty">
+            <div class="joorney-panel is-first joorney-home-empty">
                 <h2 class="joorney-panel-title">${escapeHTML(t('optionsHome_emptyTitle'))}</h2>
                 <p class="joorney-help">${escapeHTML(t('optionsHome_emptyText'))}</p>
                 ${addFormHTML('empty')}
@@ -324,8 +325,8 @@ export async function loadPage(features, currentSettings) {
         else main = selectedMainHTML();
         return `
             <div class="joorney-home-layout">
-                <aside class="joorney-panel joorney-home-side" aria-label="${escapeHTML(t('optionsHome_hosts'))}">
-                    <div class="joorney-home-panelhead">
+                <aside class="joorney-home-side" aria-label="${escapeHTML(t('optionsHome_hosts'))}">
+                    <div class="joorney-home-sidehead">
                         <h1>${escapeHTML(t('optionsHome_title'))}</h1>
                         ${viewSwitchHTML()}
                     </div>
@@ -339,53 +340,75 @@ export async function loadPage(features, currentSettings) {
         `;
     }
 
-    // A section like the hosts one below it, with the switches at hand: the grid only has real hosts
+    // Apart from the grid below it: the grid only has real hosts
     function runbotBlockHTML() {
         if (!hasRunbot) return '';
+        const rows = limited
+            .map((feature) => {
+                const name = runbotName(feature);
+                const id = escapeHTML(feature.id);
+                return `
+                    <li title="${escapeHTML((feature.limitedOrigins ?? []).join(', '))}">
+                        ${iconHTML(feature.icon, { filled: true })}
+                        <a class="joorney-mx-fname" href="${escapeHTML(featurePageURL(feature.id))}" data-focus="name:${id}">${escapeHTML(name)}</a>
+                        ${switchHTML({
+                            on: runbotActive(feature),
+                            label: `${name}: ${runbotStatus(feature)}`,
+                            title: runbotStatus(feature),
+                            attributes: `data-action="runbot-switch" data-feature="${id}" data-focus="runbot:${id}"`,
+                        })}
+                    </li>
+                `;
+            })
+            .join('');
         return `
             <section class="joorney-home-rbsection" data-role="runbot-block" aria-labelledby="joorney-home-rbtitle">
-                <div class="joorney-home-rbhead">
-                    <h2 id="joorney-home-rbtitle" class="joorney-page-title">${escapeHTML(t('optionsHome_runbotName'))}</h2>
-                    <span class="joorney-chip">${escapeHTML(t('optionsHome_builtIn'))}</span>
-                </div>
-                ${runbotCardsHTML()}
+                <h2 id="joorney-home-rbtitle" class="joorney-panel-title">${escapeHTML(t('optionsHome_runbotName'))}</h2>
+                <p class="joorney-help">${escapeHTML(t('optionsHome_runbotOnly'))}</p>
+                <ul class="joorney-home-rblist">${rows}</ul>
             </section>
+        `;
+    }
+
+    function colHeadHTML(feature) {
+        const state = getFeatureState(view.settings, feature);
+        const name = featureName(feature);
+        const id = escapeHTML(feature.id);
+        return `
+            <th scope="col" class="${state === FEATURE_STATE.DEACTIVATED ? 'is-off' : ''}" data-col="${id}">
+                ${iconHTML(feature.icon, { filled: true })}
+                <a class="joorney-mx-fname" href="${escapeHTML(featurePageURL(feature.id))}" title="${escapeHTML(name)}" data-focus="name:${id}">${escapeHTML(name)}</a>
+                <button type="button" class="joorney-mx-mode" data-action="mode-menu" data-feature="${id}" data-focus="mode-menu:${id}"
+                    aria-haspopup="menu" aria-expanded="false"
+                    aria-label="${escapeHTML(t('optionsHome_modeButton', name, stateLabel(state)))}">${escapeHTML(stateLabel(state))}</button>
+            </th>
+        `;
+    }
+
+    function cellHTML(feature, host) {
+        const id = escapeHTML(feature.id);
+        if (getFeatureState(view.settings, feature) === FEATURE_STATE.DEACTIVATED) {
+            const label = escapeHTML(stateLabel(FEATURE_STATE.DEACTIVATED));
+            return `<td class="is-off" data-col="${id}" title="${label}"><span aria-hidden="true">-</span><span class="joorney-visually-hidden">${label}</span></td>`;
+        }
+        const active = on(feature, host);
+        const exception = excepted(feature, host);
+        const label = t('optionsHome_cellLabel', featureName(feature), shortHost(host));
+        const everywhere = getFeatureMode(view.settings, feature) !== FEATURE_STATE.LISTED;
+        let hint = everywhere ? t('optionsHome_followsEverywhere') : t('optionsHome_followsListed');
+        if (exception) hint = everywhere ? t('optionsHome_exceptionOff') : t('optionsHome_exceptionOn');
+        const h = escapeHTML(host);
+        return `
+            <td data-col="${id}">
+                <button type="button" class="joorney-mx-dotbtn${exception ? ' is-ex' : ''}" data-action="mx-cell" data-host="${h}" data-feature="${id}" data-focus="cell:${h}|${id}"
+                    aria-pressed="${active}" aria-label="${escapeHTML(label)}" title="${escapeHTML(hint)}"${exception ? ` aria-description="${escapeHTML(hint)}"` : ''}></button>
+            </td>
         `;
     }
 
     function matrixHTML() {
         const hosts = hostsOf();
-        const groups = categories.map((c) => ({ category: c, list: normal.filter((f) => f.category === c) }));
-        const firstOfGroup = new Set(groups.map((g) => g.list[0].id));
-        const modeClass = (feature) => MODE_CLASS[getFeatureState(view.settings, feature)];
-        const cls = (feature, extra = '') =>
-            [modeClass(feature), firstOfGroup.has(feature.id) ? 'is-gs' : '', extra].filter(Boolean).join(' ');
-        const groupCells = groups
-            .map(
-                (g) =>
-                    `<th scope="colgroup" class="is-group" colspan="${g.list.length}">${escapeHTML(categoryName(g.category))}</th>`
-            )
-            .join('');
-
-        const colHeads = normal
-            .map((feature) => {
-                const state = getFeatureState(view.settings, feature);
-                const name = featureName(feature);
-                const id = escapeHTML(feature.id);
-                return `
-                    <th scope="col" class="is-col ${cls(feature)}" data-col="${id}">
-                        <div class="joorney-mx-colin">
-                            ${iconHTML(feature.icon, { filled: true })}
-                            <a class="joorney-mx-fname" href="${escapeHTML(featurePageURL(feature.id))}" title="${escapeHTML(name)}">${escapeHTML(name)}</a>
-                            <button type="button" class="joorney-mx-mode ${modeClass(feature)}" data-action="mode-menu" data-feature="${id}" data-focus="mode-menu:${id}"
-                                aria-haspopup="menu" aria-expanded="false"
-                                aria-label="${escapeHTML(t('optionsHome_modeButton', name, stateLabel(state)))}">${escapeHTML(stateLabel(state, { short: true }))}${iconHTML('expand_more')}</button>
-                        </div>
-                    </th>
-                `;
-            })
-            .join('');
-
+        const shown = categories.flatMap((c) => visibleNormal().filter((f) => f.category === c));
         const rows = hosts
             .map((host) => {
                 const h = escapeHTML(host);
@@ -394,76 +417,40 @@ export async function loadPage(features, currentSettings) {
                         ? confirmHTML(host)
                         : `
                             <div class="joorney-mx-hostcell">
-                                <div class="joorney-home-hostline">
-                                    <span class="joorney-home-hostname" title="${h}">${h}</span>${regexChip(host)}
+                                <div class="joorney-mx-hostname">
+                                    <button type="button" class="joorney-mx-host${isRegexOrigin(host) ? ' joorney-mono' : ''}" data-action="open-host" data-host="${h}" data-focus="open:${h}" title="${h}">${escapeHTML(shortHost(host))}</button>
+                                    ${unanchoredChipHTML(host)}
                                 </div>
-                                ${anchorHostButtonHTML(host)}<button type="button" class="joorney-icon-btn" data-action="remove-ask" data-host="${h}" data-focus="remove:${h}" aria-label="${escapeHTML(t('optionsHome_removeHost', host))}" title="${escapeHTML(t('optionsHome_removeHost', host))}">${iconHTML('delete')}</button>
+                                ${hostButtonsHTML(host)}
                             </div>
                         `;
-                const cells = normal
-                    .map((feature) => {
-                        const deactivated = getFeatureState(view.settings, feature) === FEATURE_STATE.DEACTIVATED;
-                        const active = on(feature, host);
-                        // A deactivated feature has no default to differ from
-                        const exception = !deactivated && excepted(feature, host);
-                        const label = t('optionsHome_cellLabel', featureName(feature), host);
-                        const everywhere = getFeatureMode(view.settings, feature) !== FEATURE_STATE.LISTED;
-                        let hint = everywhere ? t('optionsHome_followsEverywhere') : t('optionsHome_followsListed');
-                        if (exception) hint = everywhere ? t('optionsHome_exceptionOff') : t('optionsHome_exceptionOn');
-                        const id = escapeHTML(feature.id);
-                        return `
-                            <td class="joorney-mx-cell ${cls(feature)}" data-col="${id}">
-                                <button type="button" class="joorney-mx-dotbtn${exception ? ' is-ex' : ''}" data-action="mx-cell" data-host="${h}" data-feature="${id}" data-focus="cell:${h}|${id}"
-                                    aria-pressed="${active}" aria-label="${escapeHTML(label)}" title="${escapeHTML(hint)}"${exception ? ` aria-description="${escapeHTML(hint)}"` : ''}${deactivated ? ' disabled' : ''}></button>
-                            </td>
-                        `;
-                    })
-                    .join('');
-                return `<tr><th scope="row" class="is-first">${head}</th>${cells}</tr>`;
+                return `<tr><th scope="row">${head}</th>${shown.map((f) => cellHTML(f, host)).join('')}</tr>`;
             })
             .join('');
 
         return `
             ${runbotBlockHTML()}
             ${pageHeaderHTML()}
+            ${tabsHTML()}
+            <div class="joorney-mx-box" tabindex="0" role="group" aria-label="${escapeHTML(t('optionsHome_matrixLabel'))}">
+                <table class="joorney-mx" aria-label="${escapeHTML(t('optionsHome_matrixLabel'))}">
+                    <thead>
+                        <tr>
+                            <th scope="col">${escapeHTML(t('optionsHome_hostCount', `${hosts.length}`, `${shown.length}`))}</th>
+                            ${shown.map(colHeadHTML).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
             <div class="joorney-mx-legend" aria-hidden="true">
-                <span><i class="joorney-mx-sample is-dot"></i>${escapeHTML(t('optionsHome_legendOn'))}</span>
-                <span><i class="joorney-mx-sample is-dotoff"></i>${escapeHTML(t('optionsHome_legendOff'))}</span>
-                <span><i class="joorney-mx-sample is-dotex"></i>${escapeHTML(t('optionsHome_legendException'))}</span>
-                <i class="joorney-mx-legendsep"></i>
-                <span><i class="joorney-mx-sample is-ev"></i>${escapeHTML(stateLabel(FEATURE_STATE.EVERYWHERE))}</span>
-                <span><i class="joorney-mx-sample is-li"></i>${escapeHTML(stateLabel(FEATURE_STATE.LISTED))}</span>
-                <span><i class="joorney-mx-sample is-off"></i>${escapeHTML(stateLabel(FEATURE_STATE.DEACTIVATED))}</span>
+                <span><i class="joorney-mx-sample is-on"></i>${escapeHTML(t('optionsHome_legendOn'))}</span>
+                <span><i class="joorney-mx-sample"></i>${escapeHTML(t('optionsHome_legendOff'))}</span>
+                <span><i class="joorney-mx-sample is-on is-ex"></i>${escapeHTML(t('optionsHome_legendException'))}</span>
             </div>
-            <div class="joorney-panel joorney-mx-card">
-                <div class="joorney-mx-box" tabindex="-1">
-                    <table class="joorney-mx" aria-label="${escapeHTML(t('optionsHome_matrixLabel'))}">
-                        <thead>
-                            <tr><th scope="col" class="is-first is-group">${escapeHTML(t('optionsHome_hostsHeader'))}</th>${groupCells}</tr>
-                            <tr>
-                                <th scope="col" class="is-first">
-                                    <span>${escapeHTML(t('optionsHome_hostCount', `${hosts.length}`, `${normal.length}`))}</span>
-                                </th>
-                                ${colHeads}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rows}
-                            <tr>
-                                <th scope="row" class="is-first"><div class="joorney-mx-add">${addFormHTML('matrix')}</div></th>
-                                <td class="joorney-mx-addcell" colspan="${normal.length}">${escapeHTML(t('optionsHome_addHint'))}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            ${addFormHTML('matrix')}
+            <p class="joorney-help joorney-home-addhint">${escapeHTML(t('optionsHome_addHint'))}</p>
         `;
-    }
-
-    function findCardControl(token) {
-        const [, id, action] = token.split(':');
-        const card = Array.from(root.querySelectorAll('.joorney-fcard')).find((c) => c.dataset.featureId === id);
-        return action ? card?.querySelector(`[data-action="${action}"]`) : card;
     }
 
     function viewSwitchHTML() {
@@ -475,27 +462,36 @@ export async function loadPage(features, currentSettings) {
             <div class="joorney-home-header">
                 <div>
                     <h1 class="joorney-page-title">${escapeHTML(t('optionsHome_title'))}</h1>
-                    <p class="joorney-page-subtitle">${escapeHTML(view.advanced ? t('optionsHome_subtitleAdvanced') : t('optionsHome_subtitleSimple'))}</p>
+                    ${view.advanced ? `<p class="joorney-page-subtitle">${escapeHTML(t('optionsHome_subtitleAdvanced'))}</p>` : ''}
                 </div>
                 ${viewSwitchHTML()}
             </div>
         `;
     }
 
+    // Selector finding the same control again once its node is replaced
+    function focusSelector(element) {
+        const card = element.closest('.joorney-fcard');
+        if (card) {
+            let part = `[data-action="${element.dataset.action}"]`;
+            if (!element.dataset.action) {
+                part = element.matches('.joorney-fcard-name') ? '.joorney-fcard-name' : '.joorney-icon-btn';
+            }
+            return `.joorney-fcard[data-feature-id="${CSS.escape(card.dataset.featureId)}"] ${part}`;
+        }
+        if (element.dataset.category) return `[data-category="${CSS.escape(element.dataset.category)}"]`;
+        return element.dataset.focus ? `[data-focus="${CSS.escape(element.dataset.focus)}"]` : undefined;
+    }
+
     function render() {
         // Re-rendering replaces the nodes: keep the focus, the typed host and the matrix scroll position
         const active = document.activeElement;
-        // Card controls carry no data-focus: they are found again by card and action
-        const card = active.closest?.('.joorney-fcard');
-        const focus = root.contains(active)
-            ? (active.dataset.focus ??
-              (card ? `card:${card.dataset.featureId}:${active.dataset.action ?? ''}` : undefined))
-            : undefined;
+        const focus = root.contains(active) ? focusSelector(active) : undefined;
         const caret = focus && active.selectionStart !== undefined ? active.selectionStart : undefined;
         const box = root.querySelector('.joorney-mx-box');
         const scroll = box ? { left: box.scrollLeft, top: box.scrollTop } : undefined;
 
-        root.classList.toggle('is-advanced', view.advanced);
+        root.classList.toggle('is-wide', view.advanced);
         // The advanced view has its page header under the Runbot block: the title is about the hosts, Runbot is not one
         root.innerHTML = view.advanced ? matrixHTML() : simpleHTML();
 
@@ -505,11 +501,10 @@ export async function loadPage(features, currentSettings) {
             newBox.scrollTop = scroll.top;
         }
         if (focus) {
-            const target = focus.startsWith('card:')
-                ? findCardControl(focus)
-                : (Array.from(root.querySelectorAll('[data-focus]')).find((e) => e.dataset.focus === focus) ??
-                  // Activated: the button is gone, its card's switch takes the focus
-                  (focus.startsWith('activate:') ? findCardControl(`card:${focus.slice(9)}:switch`) : undefined));
+            const target =
+                root.querySelector(focus) ??
+                // Activated: the button is gone, its row's switch takes the focus
+                root.querySelector(focus.replace('[data-action="activate"]', '[data-action="switch"]'));
             target?.focus({ preventScroll: true });
             if (caret !== undefined && target?.setSelectionRange) target.setSelectionRange(caret, caret);
         }
@@ -564,6 +559,14 @@ export async function loadPage(features, currentSettings) {
             view.selected = el.dataset.host;
             render();
         },
+        // The stored view preference stays: this is a look at one host
+        'open-host': (el) => {
+            view.selected = el.dataset.host;
+            view.advanced = false;
+            view.pendingRemove = undefined;
+            render();
+            root.querySelector(`[data-focus="host:${CSS.escape(el.dataset.host)}"]`)?.focus();
+        },
         'remove-ask': (el) => {
             view.pendingRemove = el.dataset.host;
             render();
@@ -605,7 +608,9 @@ export async function loadPage(features, currentSettings) {
         'all-on': () => setHostOrRunbot(view.selected, true, visibleNormal()),
         'all-off': () => setHostOrRunbot(view.selected, false, visibleNormal()),
         // The chosen default decides whether it runs on the selected host
-        activate: (el) => openModeMenu({ trigger: el, feature: byID(el.dataset.feature), settings: view.settings }),
+        activate: (el) =>
+            openModeMenu({ trigger: el, feature: byID(el.dataset.feature), settings: view.settings, activating: true }),
+        'runbot-switch': (el) => setFeatureActive(byID(el.dataset.feature), el.getAttribute('aria-checked') !== 'true'),
         'mx-cell': (el) => {
             const feature = byID(el.dataset.feature);
             return setHostFeature(el.dataset.host, feature, !on(feature, el.dataset.host));

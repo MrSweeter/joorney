@@ -100,7 +100,7 @@
         "description": "Popup: header line under the host name when Joorney is disabled on the site"
     },
     "popup_disabledHelp": {
-        "message": "Joorney is disabled on this site: no feature runs here. Other sites are not affected.",
+        "message": "No feature runs here. Other sites are not affected.",
         "description": "Popup: text shown instead of the feature list on a disabled site"
     },
     "popup_enable": {
@@ -108,11 +108,11 @@
         "description": "Popup: button enabling Joorney again on a disabled site, then reloading the tab"
     },
     "popup_enableReload": {
-        "message": "Enabling it again reloads the page.",
+        "message": "Reloads the page",
         "description": "Popup: note under the \"Enable again\" button of a disabled site"
     },
     "popup_manageDisabled": {
-        "message": "See every site where Joorney is disabled",
+        "message": "See every disabled site",
         "description": "Popup: link to the options Settings page, which lists the sites where Joorney is disabled"
     },
     "popup_invalidWebsite": {
@@ -141,16 +141,12 @@
             }
         }
     },
-    "popup_settings": {
-        "message": "Settings",
-        "description": "Popup: button opening the settings of a feature under its card"
-    },
     "popup_settingsOff": {
         "message": "Off on this host. These settings apply where it runs.",
         "description": "Popup: note in the settings of a feature that does not run on the tab host"
     },
     "popup_reloadHelp": {
-        "message": "Odoo tabs pick up a change on their next page load.",
+        "message": "Changes apply on the next page load",
         "description": "Popup: bar shown after a change, before the reload button"
     },
     "popup_reload": {
@@ -832,8 +828,8 @@
         "description": "Options feature page (Context Odoo Menus): label of the menu path field"
     },
     "optionsContextMenus_addHint": {
-        "message": "Press Enter to add. New menus go to the submenu, under their app, switched on. Write the menu names in English: the same path then works whatever language Odoo is in.",
-        "description": "Options feature page (Context Odoo Menus): hint under the field adding a menu"
+        "message": "The menu names shown in Odoo, separated by /. Write them in English: the path then works whatever language Odoo is in. A new menu goes to the submenu.",
+        "description": "Under the field that adds a menu path"
     },
     "optionsContextMenus_errorMissing": {
         "message": "Enter a menu path.",
@@ -873,10 +869,6 @@
             }
         }
     },
-    "optionsContextMenus_listTitle": {
-        "message": "Menus",
-        "description": "Options feature page (Context Odoo Menus): title of the menu list"
-    },
     "optionsContextMenus_countOne": {
         "message": "1 menu",
         "description": "Options feature page (Context Odoo Menus): chip, the list holds one menu"
@@ -891,33 +883,9 @@
             }
         }
     },
-    "optionsContextMenus_topCount": {
-        "message": "$count$ at the top level",
-        "description": "Options feature page (Context Odoo Menus): chip, number of menus shown outside the submenu",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "2"
-            }
-        }
-    },
-    "optionsContextMenus_subCount": {
-        "message": "$count$ in the submenu",
-        "description": "Options feature page (Context Odoo Menus): chip, number of menus grouped in the submenu",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "2"
-            }
-        }
-    },
     "optionsContextMenus_deleteAll": {
         "message": "Delete all",
         "description": "Options feature page (Context Odoo Menus): button deleting every menu"
-    },
-    "optionsContextMenus_filter": {
-        "message": "Filter",
-        "description": "Options feature page (Context Odoo Menus): placeholder of the filter field of the menu list"
     },
     "optionsContextMenus_filterLabel": {
         "message": "Filter the menus",
@@ -941,9 +909,17 @@
         "message": "Top level",
         "description": "Options feature page (Context Odoo Menus): title of the band of the starred menus"
     },
+    "optionsContextMenus_topPlace": {
+        "message": "next to the other Joorney entries",
+        "description": "After 'Top level' and its count: where these menus are in the right-click menu"
+    },
     "optionsContextMenus_sectionSub": {
         "message": "Submenu",
         "description": "Options feature page (Context Odoo Menus): title of the band of the menus in the submenu"
+    },
+    "optionsContextMenus_subPlace": {
+        "message": "grouped by app",
+        "description": "After 'Submenu' and its count"
     },
     "optionsContextMenus_sectionOff": {
         "message": "Switched off",
@@ -1062,8 +1038,8 @@
         "description": "Options feature page (Context Odoo Menus): title of the right-click menu preview"
     },
     "optionsContextMenus_previewHelp": {
-        "message": "What a right-click on an Odoo page shows with these settings. Starred menus sit next to the other Joorney entries, the others are grouped in a submenu. Menus switched off are left out.",
-        "description": "Options feature page (Context Odoo Menus): help of the right-click menu preview"
+        "message": "What a right-click shows on an Odoo page.",
+        "description": "Under the title of the preview"
     },
     "optionsContextMenus_previewNone": {
         "message": "No menu switched on",
@@ -1213,10 +1189,6 @@
         "message": "On by default",
         "description": "Feature state: active, runs on every Odoo host except the hosts listed for it"
     },
-    "optionsUi_state_everywhereShort": {
-        "message": "On by default",
-        "description": "Feature state, short label (badge) of \"Everywhere except listed hosts\""
-    },
     "optionsUi_state_everywhereHelp": {
         "message": "Runs on every Odoo host, except where you turn it off.",
         "description": "Feature state help: everywhere except listed hosts"
@@ -1224,10 +1196,6 @@
     "optionsUi_state_listed": {
         "message": "Off by default",
         "description": "Feature state: active, runs only on the hosts listed for it"
-    },
-    "optionsUi_state_listedShort": {
-        "message": "Off by default",
-        "description": "Feature state, short label (badge) of \"Only on listed hosts\""
     },
     "optionsUi_state_listedHelp": {
         "message": "Runs only on the hosts where you turn it on.",
@@ -1241,16 +1209,12 @@
         "message": "Never runs.",
         "description": "Feature state help: deactivated"
     },
-    "optionsUi_state_active": {
-        "message": "Active",
-        "description": "Feature state of a runbot (limited) feature that is on"
-    },
     "optionsUi_state_limited": {
         "message": "Active on its runbot hosts",
         "description": "Feature state of a runbot (limited) feature that is on, long label"
     },
     "optionsUi_versionAll": {
-        "message": "All versions",
+        "message": "All Odoo versions",
         "description": "Supported Odoo versions of a feature: no restriction"
     },
     "optionsUi_versionBefore": {
@@ -1263,9 +1227,19 @@
             }
         }
     },
+    "optionsUi_versionFrom": {
+        "message": "$version$ and later",
+        "description": "Supported Odoo versions of a feature: from a version, with no end. Follows 'Odoo'",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "17.0"
+            }
+        }
+    },
     "optionsUi_versionRange": {
-        "message": "$from$ to $to$ (excluded)",
-        "description": "Supported Odoo versions of a feature: from a version up to another one, the last one not included",
+        "message": "$from$ to $to$",
+        "description": "Supported Odoo versions of a feature: from a version up to another one, both included",
         "placeholders": {
             "from": {
                 "content": "$1",
@@ -1279,7 +1253,7 @@
     },
     "optionsUi_versionChip": {
         "message": "Odoo $versions$",
-        "description": "Feature chip with its supported Odoo versions",
+        "description": "Supported Odoo versions of a feature, or an Odoo version",
         "placeholders": {
             "versions": {
                 "content": "$1",
@@ -1317,10 +1291,6 @@
             }
         }
     },
-    "optionsUi_dragHandle": {
-        "message": "Drag to move",
-        "description": "Feature card: tooltip of the drag handle"
-    },
     "optionsUi_action_openPage": {
         "message": "Open feature page",
         "description": "Feature action: open the page of the feature"
@@ -1335,10 +1305,6 @@
             }
         }
     },
-    "optionsUi_videoSoon": {
-        "message": "Video coming soon",
-        "description": "Feature info window: shown instead of the video when there is none yet"
-    },
     "optionsUi_done": {
         "message": "Done",
         "description": "Button closing a window"
@@ -1348,38 +1314,28 @@
         "description": "Options features page: title"
     },
     "optionsFeatures_subtitle": {
-        "message": "Choose where each feature runs. Per-host choices are on Home.",
+        "message": "Choose the default of each feature. Exceptions for one host are on Home.",
         "description": "Options features page: subtitle"
     },
     "optionsFeatures_search": {
         "message": "Search features",
         "description": "Features page: label of the search field"
     },
-    "optionsFeatures_searchPlaceholder": {
-        "message": "Name or description",
-        "description": "Features page: placeholder of the search field"
+    "optionsFeatures_none": {
+        "message": "No feature matches.",
+        "description": "Features, when the search and category show nothing"
     },
-    "optionsFeatures_empty": {
-        "message": "Nothing here. Drop features to move them.",
-        "description": "Features page: empty zone"
+    "optionsFeatures_showAll": {
+        "message": "Show all features",
+        "description": "Features, link clearing the search and category"
     },
-    "optionsFeatures_count": {
-        "message": "$count$ features",
-        "description": "Features page: accessible name of a zone count",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "4"
-            }
-        }
-    },
-    "optionsFeatures_moved": {
-        "message": "$feature$ moved to $state$",
-        "description": "Features page: screen reader announcement after a move",
+    "optionsFeatures_changed": {
+        "message": "$feature$: $state$",
+        "description": "Features, announced to screen readers after the default of a feature changed",
         "placeholders": {
             "feature": {
                 "content": "$1",
-                "example": "Booster"
+                "example": "Ambient"
             },
             "state": {
                 "content": "$2",
@@ -1388,7 +1344,7 @@
         }
     },
     "optionsFeatures_runbotNote": {
-        "message": "Runbot features only run on runbot origins and have no per-host exception.",
+        "message": "only on runbot addresses, no exception per host",
         "description": "Features page: runbot section note"
     },
     "optionsImportExport_title": {
@@ -1716,15 +1672,15 @@
         "description": "Onboarding checklist: tour title (Home page)"
     },
     "checklist_tourHome_description": {
-        "message": "Manage features by host!",
+        "message": "Choose the features of each host.",
         "description": "Onboarding checklist: tour subtitle (Home page)"
     },
     "checklist_tourFeatures_title": {
-        "message": "Features board",
+        "message": "Features",
         "description": "Onboarding checklist: tour title (Features page)"
     },
     "checklist_tourFeatures_description": {
-        "message": "Find, move and switch features.",
+        "message": "Choose the default of each feature.",
         "description": "Onboarding checklist: tour subtitle (Features page)"
     },
     "checklist_tourFeature_title": {
@@ -1756,7 +1712,7 @@
         "description": "Onboarding checklist: step title"
     },
     "checklist_home_switchFeature_description": {
-        "message": "Use the switch of a card to turn a feature on or off for the selected host only. The global setting stays as it is.",
+        "message": "Use the switch at the end of a row to turn a feature on or off for the selected host only. The global setting stays as it is.",
         "description": "Onboarding checklist: step description"
     },
     "checklist_home_bulk_name": {
@@ -1764,7 +1720,7 @@
         "description": "Onboarding checklist: step title"
     },
     "checklist_home_bulk_description": {
-        "message": "Turn every feature on or off for the host in one click, instead of flipping each switch.",
+        "message": "Turn every feature on or off for the host in one click.",
         "description": "Onboarding checklist: step description"
     },
     "checklist_home_runbot_name": {
@@ -1775,36 +1731,28 @@
         "message": "Runbot features only run on runbot origins: they have one global switch and no per-host exception. They live in the pinned Runbot row, or in the Runbot block above the grid in the advanced view. Click it to continue.",
         "description": "Onboarding checklist: step description"
     },
-    "checklist_features_zones_name": {
-        "message": "Three zones",
-        "description": "Onboarding checklist: step title"
+    "checklist_features_find_name": {
+        "message": "Find a feature",
+        "description": "Features tour, title of the first step"
     },
-    "checklist_features_zones_description": {
-        "message": "Every feature sits in one zone: on by default (runs on every host except its exceptions), off by default (runs only on its exceptions), or deactivated. Tick this step when you have read it.",
-        "description": "Onboarding checklist: step description"
+    "checklist_features_find_description": {
+        "message": "Search by name or description, or pick a category.",
+        "description": "Features tour, text of the first step"
     },
-    "checklist_features_expand_name": {
-        "message": "Read a card",
-        "description": "Onboarding checklist: step title"
+    "checklist_features_default_name": {
+        "message": "Choose its default",
+        "description": "Features tour, title of the second step"
     },
-    "checklist_features_expand_description": {
-        "message": "Click a card to show its full description, tags and supported versions. Click it again to fold it.",
-        "description": "Onboarding checklist: step description"
-    },
-    "checklist_features_drag_name": {
-        "message": "Drag to move",
-        "description": "Onboarding checklist: step title"
-    },
-    "checklist_features_drag_description": {
-        "message": "Drag a card onto another zone to change its state.",
-        "description": "Onboarding checklist: step description"
+    "checklist_features_default_description": {
+        "message": "Open the menu at the end of a row: on by default, off by default or deactivated.",
+        "description": "Features tour, text of the second step"
     },
     "checklist_feature_active_name": {
-        "message": "Active switch",
+        "message": "Default",
         "description": "Onboarding checklist: step title"
     },
     "checklist_feature_active_description": {
-        "message": "Activate or deactivate the feature with this switch. Activating asks for its default: on or off on your hosts.",
+        "message": "Choose here whether the feature is on or off by default on your hosts, or deactivated.",
         "description": "Onboarding checklist: step description"
     },
     "checklist_feature_where_name": {
@@ -1812,15 +1760,15 @@
         "description": "Onboarding checklist: step title"
     },
     "checklist_feature_where_description": {
-        "message": "Choose whether it is on or off by default, then manage the hosts that are an exception.",
+        "message": "Open About and hosts, then switch the feature on or off for a host, or add one.",
         "description": "Onboarding checklist: step description"
     },
     "checklist_feature_settings_name": {
-        "message": "Settings card",
+        "message": "Settings tab",
         "description": "Onboarding checklist: step title"
     },
     "checklist_feature_settings_description": {
-        "message": "Customize the feature here. Only features with options have this card: open Theme Switch to try it, or tick this step by hand.",
+        "message": "Customize the feature here. Only features with options have this tab: open Theme Switch to try it, or mark this step as done.",
         "description": "Onboarding checklist: step description"
     },
     "checklist_tourVersions_title": {
@@ -2279,10 +2227,6 @@
         "message": "Image URL",
         "description": "Options preferences: image URL column / input"
     },
-    "optionsPreferences_deleteImage": {
-        "message": "Delete image",
-        "description": "Options preferences: tooltip of the button deleting a loading image"
-    },
     "optionsPreferences_error_missingUrl": {
         "message": "Missing URL",
         "description": "Options preferences: error when adding an empty image URL"
@@ -2315,9 +2259,41 @@
             }
         }
     },
-    "optionsPreferences_saveShortcut": {
-        "message": "Save (Ctrl+S)",
-        "description": "Options preferences: Awesome Style save button"
+    "optionsAwesomeStyle_css": {
+        "message": "Your CSS",
+        "description": "Label of the CSS field"
+    },
+    "optionsAwesomeStyle_saved": {
+        "message": "Saved. It applies on the next page load.",
+        "description": "Next to the Save button of the CSS field"
+    },
+    "optionsAwesomeStyle_unsaved": {
+        "message": "Not saved yet. Ctrl+S saves too.",
+        "description": "Next to the Save button of the CSS field"
+    },
+    "optionsAwesomeStyle_size": {
+        "message": "$size$ of $limit$ bytes",
+        "description": "Size of the CSS typed, and the most Chrome sync accepts",
+        "placeholders": {
+            "size": {
+                "content": "$1",
+                "example": "77"
+            },
+            "limit": {
+                "content": "$2",
+                "example": "8,192"
+            }
+        }
+    },
+    "optionsAwesomeStyle_tooLarge": {
+        "message": "Too large for Chrome's sync: remove $size$ bytes.",
+        "description": "Error under the CSS field",
+        "placeholders": {
+            "size": {
+                "content": "$1",
+                "example": "120"
+            }
+        }
     },
     "optionsPreferences_lightImageAlt": {
         "message": "Light theme superfocus image",
@@ -2328,8 +2304,8 @@
         "description": "Options preferences (Unfocus App): alt text of the dark image preview"
     },
     "optionsPreferences_getLocation": {
-        "message": "Get current location",
-        "description": "Options preferences (Theme Switch): tooltip of the location button"
+        "message": "Use my location",
+        "description": "Button that fills the coordinates with the position of the computer"
     },
     "optionsThemeSwitch_modeLabel": {
         "message": "Mode",
@@ -2360,24 +2336,20 @@
         "description": "Theme Switch settings: Always use the dark theme."
     },
     "optionsThemeSwitch_modeLocation": {
-        "message": "Location",
-        "description": "Theme Switch settings: Location"
+        "message": "Sunrise and sunset",
+        "description": "Mode of Theme Switch: dark between sunset and sunrise"
     },
     "optionsThemeSwitch_modeLocationHelp": {
         "message": "Dark between sunset and sunrise.",
         "description": "Theme Switch settings: Dark between sunset and sunrise."
     },
     "optionsThemeSwitch_modeTime": {
-        "message": "Time range",
-        "description": "Theme Switch settings: Time range"
+        "message": "Set hours",
+        "description": "Mode of Theme Switch: dark between two times"
     },
     "optionsThemeSwitch_modeTimeHelp": {
         "message": "Dark between two times.",
         "description": "Theme Switch settings: Dark between two times."
-    },
-    "optionsThemeSwitch_noSetting": {
-        "message": "No further setting for this mode.",
-        "description": "Theme Switch settings: No further setting for this mode."
     },
     "optionsThemeSwitch_latitude": {
         "message": "Latitude",
@@ -2937,6 +2909,56 @@
         "message": "None",
         "description": "Ambient options page: link in a category header that disables all effects of the category"
     },
+    "optionsAmbient_count": {
+        "message": "$on$ of $total$ on",
+        "description": "Options Ambient: effects turned on in a group, more than one",
+        "placeholders": {
+            "on": {
+                "content": "$1",
+                "example": "5"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsAmbient_countOne": {
+        "message": "$on$ of $total$ on",
+        "description": "Options Ambient: effects turned on in a group, none or one",
+        "placeholders": {
+            "on": {
+                "content": "$1",
+                "example": "5"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsAmbient_playsToday": {
+        "message": "$name$ plays today.",
+        "description": "Options Ambient: on the line of a folded group, the effect of today",
+        "placeholders": {
+            "name": {
+                "content": "$1",
+                "example": "New Year's Eve"
+            }
+        }
+    },
+    "optionsAmbient_activeToday": {
+        "message": "Active today.",
+        "description": "Options Ambient: after the date of the effect of today"
+    },
+    "optionsAmbient_noDate": {
+        "message": "No date yet",
+        "description": "Options Ambient: effect whose dates are not known"
+    },
+    "optionsAmbient_computedHelp": {
+        "message": "Dates read from odoo.com.",
+        "description": "Options Ambient: help of the group of computed events"
+    },
     "optionsAmbient_preview": {
         "message": "Preview",
         "description": "Ambient options page: text button that plays an effect on the preview"
@@ -2945,54 +2967,12 @@
         "message": "Stop preview",
         "description": "Ambient options page: button of the fullscreen preview bar that stops the running effect and closes the preview"
     },
-    "optionsAmbient_light": {
-        "message": "Light",
-        "description": "Ambient options page: badge on the light side of the preview"
-    },
-    "optionsAmbient_dark": {
-        "message": "Dark",
-        "description": "Ambient options page: badge on the dark side of the preview"
-    },
-    "optionsFeature_settingsHelpThemeSwitch": {
-        "message": "Where and when the dark theme applies automatically: by location (sunrise and sunset) or by a time range. The theme mode itself is chosen in the popup.",
-        "description": "Options feature page: help of the Theme Switch settings card"
-    },
-    "optionsAmbient_active": {
-        "message": "active",
-        "description": "Ambient options page: small badge next to the effect that is active today (short, lowercase)"
-    },
-    "optionsAmbient_activeTitle": {
-        "message": "This effect is currently active for today",
-        "description": "Ambient options page: tooltip of the \"active\" badge"
-    },
-    "optionsAmbient_enable": {
-        "message": "Enable",
-        "description": "Ambient options page: text of an effect toggle switch when it is on (very short, the switch is 75px wide)"
-    },
-    "optionsAmbient_playingInfo": {
-        "message": "Ambient: \"$name$\" - Duration: $duration$ ms",
-        "description": "Ambient options page: text of the fullscreen preview bar while an effect is played; name = effect name, duration = estimated duration in milliseconds",
-        "placeholders": {
-            "name": {
-                "content": "$1",
-                "example": "New Year"
-            },
-            "duration": {
-                "content": "$2",
-                "example": "3000"
-            }
-        }
-    },
     "optionsHome_title": {
         "message": "Hosts",
         "description": "Options home page: title"
     },
-    "optionsHome_subtitleSimple": {
-        "message": "Choose which features run on each host.",
-        "description": "Options home page: subtitle of the simple view"
-    },
     "optionsHome_subtitleAdvanced": {
-        "message": "Advanced view: every host and feature at a glance.",
+        "message": "Every host and feature at a glance.",
         "description": "Options home page: subtitle of the advanced view"
     },
     "optionsHome_viewAdvanced": {
@@ -3006,16 +2986,6 @@
     "optionsHome_hosts": {
         "message": "Hosts",
         "description": "Options home page: heading of the host list"
-    },
-    "optionsHome_hostsOn": {
-        "message": "$count$ on",
-        "description": "Options home page: number of features on for a host (under its name)",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "3"
-            }
-        }
     },
     "optionsHome_addHost": {
         "message": "Add a host",
@@ -3061,14 +3031,6 @@
         "message": "Cancel",
         "description": "Options home page: cancel removing a host"
     },
-    "optionsHome_noHostSelected": {
-        "message": "No host selected",
-        "description": "Options home page: title when no host is selected"
-    },
-    "optionsHome_hostSubtitle": {
-        "message": "Choose which features run on this host",
-        "description": "Options home page: subtitle under the selected host"
-    },
     "optionsHome_allOn": {
         "message": "Turn all on here",
         "description": "Options home page: turn the visible features on for the selected host"
@@ -3099,10 +3061,6 @@
             }
         }
     },
-    "optionsHome_noFeatures": {
-        "message": "No feature in this category.",
-        "description": "Options home page: empty category"
-    },
     "optionsHome_status_everywhereOn": {
         "message": "On: follows its default (on)",
         "description": "Options home page: card status, everywhere mode, host not listed"
@@ -3119,13 +3077,17 @@
         "message": "Off: follows its default (off)",
         "description": "Options home page: card status, listed mode, host not listed"
     },
+    "optionsHome_status_patternOff": {
+        "message": "Off here: a pattern of your host list turns it off",
+        "description": "Feature on by default, off on this host because of a pattern (regular expression) in the host list"
+    },
+    "optionsHome_status_patternOn": {
+        "message": "On here: a pattern of your host list turns it on",
+        "description": "Feature off by default, on for this host because of a pattern (regular expression) in the host list"
+    },
     "optionsHome_status_deactivated": {
         "message": "Deactivated everywhere",
         "description": "Options home page: card status of a deactivated feature"
-    },
-    "optionsHome_status_regexNote": {
-        "message": "Also on here through a regex entry",
-        "description": "Options home page: a regex entry still lists the feature on this host"
     },
     "optionsHome_activate": {
         "message": "Activate",
@@ -3145,13 +3107,33 @@
         "message": "Runs on no host",
         "description": "Options home page: a runbot feature without origins"
     },
-    "optionsHome_runbotBuilds": {
-        "message": "Runbot builds",
-        "description": "Options home page: chip of a runbot feature's regular expression origin"
+    "optionsHome_onlyRunbotBuilds": {
+        "message": "Only on runbot builds",
+        "description": "Home, note under a Runbot feature"
     },
-    "optionsHome_runbotBuildsNote": {
-        "message": "Runbot builds: any address matching",
-        "description": "Options home page: muted note under the runbot cards, followed by the regular expression"
+    "optionsHome_onlyOn": {
+        "message": "Only on $hosts$",
+        "description": "Home, note under a Runbot feature",
+        "placeholders": {
+            "hosts": {
+                "content": "$1",
+                "example": "runbot.odoo.com"
+            }
+        }
+    },
+    "optionsHome_runbotHelp": {
+        "message": "These features ignore the host list. They run on $hosts$ and on any address matching",
+        "description": "Home, under the Runbot features, followed by a regular expression",
+        "placeholders": {
+            "hosts": {
+                "content": "$1",
+                "example": "runbot.odoo.com"
+            }
+        }
+    },
+    "optionsHome_runbotOnly": {
+        "message": "Only on runbot addresses, whatever the hosts below.",
+        "description": "Home advanced view, help of the Runbot block"
     },
     "optionsHome_emptyTitle": {
         "message": "Add your first host",
@@ -3162,7 +3144,7 @@
         "description": "Options home page: empty state explanation"
     },
     "optionsHome_hostCount": {
-        "message": "$hosts$ hosts x $features$ features",
+        "message": "$hosts$ hosts, $features$ features",
         "description": "Options home page: advanced view corner summary",
         "placeholders": {
             "hosts": {
@@ -3193,6 +3175,34 @@
             }
         }
     },
+    "optionsHome_modeNow": {
+        "message": "Now on for $count$ of $total$ hosts.",
+        "description": "Default menu of a feature: how many hosts it runs on with its current default",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsHome_modeWould": {
+        "message": "Would be on for $count$ of $total$ hosts.",
+        "description": "Default menu of a feature: how many hosts it would run on with this default",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
     "optionsHome_cellLabel": {
         "message": "$feature$ on $host$",
         "description": "Options home page: accessible name of a matrix cell",
@@ -3208,42 +3218,16 @@
         }
     },
     "optionsHome_legendOn": {
-        "message": "On for this host",
+        "message": "On",
         "description": "Options home page: legend"
     },
     "optionsHome_legendOff": {
-        "message": "Off for this host",
+        "message": "Off",
         "description": "Options home page: legend"
     },
     "optionsHome_legendException": {
-        "message": "Exception: differs from the column's default",
+        "message": "Exception: differs from its default",
         "description": "Options home page: advanced view legend, ringed dot"
-    },
-    "optionsHome_modeOnCount": {
-        "message": "On for $count$ of $total$ hosts",
-        "description": "Options home page: default menu, how many hosts the feature would run on with this default",
-        "placeholders": {
-            "count": {
-                "content": "$1",
-                "example": "3"
-            },
-            "total": {
-                "content": "$2",
-                "example": "4"
-            }
-        }
-    },
-    "optionsHome_modeOnNone": {
-        "message": "On for no host",
-        "description": "Options home page: default menu, the feature would run on no host"
-    },
-    "optionsHome_modeNewOn": {
-        "message": "New hosts: on",
-        "description": "Options home page: default menu, a host added later runs the feature"
-    },
-    "optionsHome_modeNewOff": {
-        "message": "New hosts: off",
-        "description": "Options home page: default menu, a host added later does not run the feature"
     },
     "optionsHome_modeFlip": {
         "message": "Exceptions are kept when the default changes, so they flip.",
@@ -3253,10 +3237,6 @@
         "message": "A new host has no exception: it follows each column's default.",
         "description": "Options home page: hint of the add row of the matrix"
     },
-    "optionsHome_hostsHeader": {
-        "message": "Hosts",
-        "description": "Options home page: first column header of the matrix"
-    },
     "optionsHome_setting_title": {
         "message": "Advanced host view",
         "description": "Settings page: title of the advanced host view switch"
@@ -3264,10 +3244,6 @@
     "optionsHome_setting_text": {
         "message": "Show Home as one grid of every host and every feature, for quick review and edits. Off: one dashboard per host.",
         "description": "Settings page: help of the advanced host view switch"
-    },
-    "optionsFeature_breadcrumb": {
-        "message": "Breadcrumb",
-        "description": "Options feature page: accessible name of the breadcrumb"
     },
     "optionsFeature_notFound": {
         "message": "Feature not found",
@@ -3278,80 +3254,72 @@
         "description": "Options feature page: text when the feature id is unknown"
     },
     "optionsFeature_back": {
-        "message": "Back to all features",
-        "description": "Options feature page: link back to the Features page"
+        "message": "All features",
+        "description": "Options feature page: link back to the Features list"
     },
-    "optionsFeature_alsoPopup": {
-        "message": "Also in the popup",
-        "description": "Options feature page: chip of a feature that has options in the toolbar popup"
+    "optionsFeature_about": {
+        "message": "About",
+        "description": "Options feature page: heading of the description"
     },
-    "optionsFeature_alsoPopupTitle": {
-        "message": "This feature also has quick options in the toolbar popup",
-        "description": "Options feature page: tooltip of the popup chip"
+    "optionsFeature_aboutHosts": {
+        "message": "About and hosts",
+        "description": "Options feature page: second tab"
     },
-    "optionsFeature_active": {
-        "message": "Active",
-        "description": "Options feature page: label of the switch when the feature is active"
-    },
-    "optionsFeature_activateMenu": {
-        "message": "Activating asks for its default",
-        "description": "Options feature page: accessible description of the switch while the feature is deactivated"
+    "optionsFeature_cancel": {
+        "message": "Cancel",
+        "description": "Options feature page: close the form that adds a host"
     },
     "optionsFeature_whereTitle": {
         "message": "Where it runs",
         "description": "Options feature page: title of the hosts card"
     },
-    "optionsFeature_whereHelp": {
-        "message": "Choose on which Odoo hosts this feature is active.",
-        "description": "Options feature page: help of the hosts card"
-    },
     "optionsFeature_limitedHelp": {
         "message": "This feature only runs on these runbot hosts. They are fixed.",
         "description": "Options feature page: help of the hosts card of a runbot feature"
     },
-    "optionsFeature_deactivatedBanner": {
-        "message": "Deactivated: it runs nowhere",
-        "description": "Options feature page: banner of the hosts card when the feature is deactivated"
-    },
-    "optionsFeature_modeLabel": {
-        "message": "Where the feature runs",
-        "description": "Options feature page: accessible name of the two mode buttons"
-    },
-    "optionsFeature_hostsTitle": {
-        "message": "Exceptions",
-        "description": "Options feature page: title of the list of hosts"
-    },
-    "optionsFeature_noHosts": {
-        "message": "No exception: it follows the default on every host.",
-        "description": "Options feature page: empty list of hosts"
-    },
-    "optionsFeature_regexChip": {
-        "message": "regex",
-        "description": "Options feature page: chip next to a host given as a regular expression (short, lowercase)"
-    },
     "optionsFeature_onHere": {
-        "message": "On here",
-        "description": "Options feature page: chip of a listed host in the \"only on listed hosts\" mode"
+        "message": "On here, off by default",
+        "description": "Options feature page: note under a host that is an exception"
     },
     "optionsFeature_offHere": {
-        "message": "Off here",
-        "description": "Options feature page: chip of a listed host in the \"everywhere except listed hosts\" mode"
+        "message": "Off here, on by default",
+        "description": "Options feature page: note under a host that is an exception"
+    },
+    "optionsFeature_onCount": {
+        "message": "On for $count$ of $total$ hosts.",
+        "description": "Options feature page: number of hosts the feature runs on, more than one",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "1"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
+    },
+    "optionsFeature_onCountOne": {
+        "message": "On for $count$ of $total$ hosts.",
+        "description": "Options feature page: number of hosts the feature runs on, none or one",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "1"
+            },
+            "total": {
+                "content": "$2",
+                "example": "4"
+            }
+        }
     },
     "optionsFeature_settings": {
         "message": "Settings",
         "description": "Options feature page: title of the settings card"
     },
-    "optionsFeature_settingsHelp": {
-        "message": "Options of this feature, saved as you edit them.",
-        "description": "Options feature page: help of the settings card"
-    },
     "optionsFeature_settingsMissing": {
         "message": "This feature has settings, but this version of Joorney cannot show them yet.",
         "description": "Options feature page: Settings card of a feature declaring settings whose block is not registered (developer mistake, should not happen in a release)"
-    },
-    "optionsFeature_sync": {
-        "message": "Last change syncs across your Chrome profile.",
-        "description": "Options feature page: footer note"
     },
     "optionsFeature_ambientSlider": {
         "message": "Compare the light and dark themes",
@@ -3549,9 +3517,15 @@
         "message": "Runbot",
         "description": "Options home page: name of the pinned built-in Runbot row"
     },
-    "optionsHome_builtIn": {
-        "message": "built-in",
-        "description": "Options home page: chip of the pinned Runbot row"
+    "optionsHome_builtInActive": {
+        "message": "Built-in, $count$ active",
+        "description": "Home, line under the pinned Runbot row of the host list",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
     },
     "optionsHome_exceptionOff": {
         "message": "Off here: an exception, it is on by default. Click to follow the default.",
@@ -3615,10 +3589,6 @@
         "message": "Close",
         "description": "Options notifications page: accessible name of the close button of a preview toast"
     },
-    "optionsFeature_settingsHelpAmbient": {
-        "message": "Which ambients may play on the Odoo home menu, and a preview of each one.",
-        "description": "Options feature page: help of the Ambient settings card"
-    },
     "optionsHome_hostsActive": {
         "message": "$count$ active",
         "description": "Options home page: number of active features for a host (under its name)",
@@ -3629,6 +3599,32 @@
             }
         }
     },
+    "optionsHome_patternActive": {
+        "message": "Pattern, $count$ active",
+        "description": "Home, line under a regex host of the host list",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "4"
+            }
+        }
+    },
+    "optionsHome_noteOnHere": {
+        "message": "On here, off by default",
+        "description": "Home, note under a feature that differs from its default on the selected host"
+    },
+    "optionsHome_noteOffHere": {
+        "message": "Off here, on by default",
+        "description": "Home, note under a feature that differs from its default on the selected host"
+    },
+    "optionsHome_deactivatedTitle": {
+        "message": "Deactivated",
+        "description": "Home, title of the group of deactivated features"
+    },
+    "optionsHome_deactivatedNote": {
+        "message": "never run, on any host",
+        "description": "Home, after the title of the group of deactivated features"
+    },
     "optionsHome_status_runbotOn": {
         "message": "On: runs on runbot builds",
         "description": "Options home page: tooltip of the switch of a runbot feature that is on"
@@ -3637,17 +3633,13 @@
         "message": "Loader",
         "description": "Options Awesome Loading: label of the group of loader tiles"
     },
-    "optionsAwl_default": {
-        "message": "Default (Odoo spinner)",
-        "description": "Options Awesome Loading: tile that keeps the loading indicator of Odoo"
-    },
     "optionsAwl_builtIn": {
         "message": "Built-in",
         "description": "Options Awesome Loading: chip of the loader shipped with Joorney"
     },
-    "optionsAwl_inUse": {
-        "message": "In use",
-        "description": "Options Awesome Loading: chip of the selected loader"
+    "optionsAwl_odoo": {
+        "message": "Odoo's own",
+        "description": "Under 'Default' in the list of loaders: the loader of Odoo itself"
     },
     "optionsAwl_deleteLabel": {
         "message": "Delete image $url$",
@@ -3693,9 +3685,9 @@
         "message": "This image is already in the list",
         "description": "Options Awesome Loading: error when the image URL already exists"
     },
-    "optionsFeature_settingsHelpAwesomeLoading": {
-        "message": "Pick the loader shown while Odoo loads. The popup offers the same choice.",
-        "description": "Options feature page: help of the Awesome Loading settings card"
+    "optionsAwl_help": {
+        "message": "Also in the popup.",
+        "description": "Under the loaders: the same choice is in the toolbar popup"
     },
     "optionsNotifications_loggedHint": {
         "message": "Written in the devtools console (F12).",
@@ -3751,14 +3743,6 @@
         "message": "Add",
         "description": "Options developers page: button adding a fallback"
     },
-    "optionsFeature_settingsHelpUnfocusApp": {
-        "message": "Choose how unfocused apps behave, pick the image shown behind superfocused apps, and review which apps Joorney remembers for each Odoo host.",
-        "description": "Options feature page: help of the Unfocus App settings card"
-    },
-    "optionsFeature_settingsHelpContextOdooMenus": {
-        "message": "Each entry is the path of an Odoo menu: the menu names shown in Odoo, separated by /. Joorney finds the menu on the database you right-click on, so one path works on every version.",
-        "description": "Options feature page: help of the Context Odoo Menus settings card"
-    },
     "optionsUnfocus_lightTitle": {
         "message": "Light theme",
         "description": "Options feature page (Unfocus App): title of the light theme image tile"
@@ -3766,10 +3750,6 @@
     "optionsUnfocus_darkTitle": {
         "message": "Dark theme",
         "description": "Options feature page (Unfocus App): title of the dark theme image tile"
-    },
-    "optionsUnfocus_imageUrl": {
-        "message": "Image URL",
-        "description": "Options feature page (Unfocus App): label of the image URL field"
     },
     "optionsUnfocus_defaultImage": {
         "message": "Default image",
@@ -3931,10 +3911,6 @@
         "message": "Runbot builds",
         "description": "Options feature page (Unfocus App): name of the list used by every runbot build (https://*.runbotNNN.odoo.com)"
     },
-    "optionsUnfocus_sharedChip": {
-        "message": "Shared",
-        "description": "Options feature page (Unfocus App): chip of the list shared by every host"
-    },
     "optionsUnfocus_notUsedWhileSharing": {
         "message": "Not used while sharing",
         "description": "Options feature page (Unfocus App): chip of a host list while sharing between hosts is on"
@@ -3947,17 +3923,9 @@
         "message": "Sharing is on: every host uses the shared list. The per-host lists are kept, not merged, and come back when sharing is turned off.",
         "description": "Options feature page (Unfocus App): note above the host list while sharing between hosts is on"
     },
-    "optionsFeature_settingsHelpPinMessage": {
-        "message": "Choose which messages you can pin, and whether records open with the pinned section shown.",
-        "description": "Options feature page: help of the Pin Message settings card"
-    },
-    "optionsFeature_behaviourTitle": {
-        "message": "Behaviour",
-        "description": "Options feature page: sub-heading of the switches also in the toolbar popup (Unfocus App, Pin Message)"
-    },
     "optionsFeature_behaviourHelp": {
-        "message": "Also in the toolbar popup. Odoo tabs pick up a change on their next page load.",
-        "description": "Options feature page: help under the Behaviour sub-heading"
+        "message": "Also in the popup. Odoo tabs pick up a change on their next page load.",
+        "description": "Under the switches of a feature that are also in the toolbar popup"
     },
     "optionsFeature_behaviourOff": {
         "message": "This feature is deactivated. These settings apply once it is active.",

@@ -2,11 +2,11 @@ import { escapeHTML } from '../../../src/html_generator.js';
 import { featureDescription, featureDetails, featureName, t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
 import { UI_EVENTS } from './events.js';
-import { featureChipsHTML, featurePageURL, stateBadgeHTML } from './feature_card.js';
+import { featureFacts, featurePageURL, stateLabel } from './feature_card.js';
 import { getFeatureState } from './state.js';
 
 /**
- * Feature info modal: video (or the big icon), name, details, category, tags, versions and state.
+ * Feature info modal: name, video if there is one, details, category, versions and state.
  * One at a time; Escape, the backdrop, "Done" and the close button close it, focus goes back to the opener.
  */
 
@@ -33,12 +33,7 @@ function mediaHTML(feature, name) {
     if (url) {
         return `<div class="joorney-modal-media"><iframe src="${escapeHTML(url.href)}" title="${escapeHTML(t('optionsUi_infoVideo', name))}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
     }
-    return `
-        <div class="joorney-modal-media">
-            ${iconHTML(feature.icon, { filled: true })}
-            <span class="joorney-modal-media-caption">${escapeHTML(t('optionsUi_videoSoon'))}</span>
-        </div>
-    `;
+    return '';
 }
 
 function modalHTML(feature, settings, openPage) {
@@ -46,11 +41,12 @@ function modalHTML(feature, settings, openPage) {
     const description = featureDescription(feature);
     const details = featureDetails(feature);
     const state = settings ? getFeatureState(settings, feature) : undefined;
+    const facts = `${featureFacts(feature)}${state ? ` ${stateLabel(state, { limited: feature.limited })}.` : ''}`;
     return `
         <div class="joorney-modal-backdrop">
             <div class="joorney-modal" role="dialog" aria-modal="true" aria-labelledby="${MODAL_TITLE_ID}">
                 <div class="joorney-modal-header">
-                    <span class="joorney-icon-box joorney-fcard-icon">${iconHTML(feature.icon, { filled: true })}</span>
+                    <span class="joorney-fcard-icon">${iconHTML(feature.icon, { filled: true })}</span>
                     <h2 id="${MODAL_TITLE_ID}" class="joorney-modal-title">${escapeHTML(name)}</h2>
                     <button type="button" class="joorney-icon-btn" data-modal-close aria-label="${escapeHTML(t('options_close'))}" title="${escapeHTML(t('options_close'))}">
                         ${iconHTML('close')}
@@ -58,12 +54,9 @@ function modalHTML(feature, settings, openPage) {
                 </div>
                 ${mediaHTML(feature, name)}
                 <div class="joorney-modal-body">
-                    <div class="joorney-chips">
-                        ${featureChipsHTML(feature)}
-                        ${state ? stateBadgeHTML(state, { short: false, limited: feature.limited }) : ''}
-                    </div>
                     ${description ? `<p class="joorney-modal-lead">${escapeHTML(description)}</p>` : ''}
                     ${details ? `<p>${escapeHTML(details)}</p>` : ''}
+                    <p class="joorney-facts">${escapeHTML(facts)}</p>
                 </div>
                 <div class="joorney-modal-footer">
                     ${openPage ? `<a class="joorney-btn is-secondary" href="${escapeHTML(featurePageURL(feature.id))}" data-modal-close>${escapeHTML(t('optionsUi_action_openPage'))}</a>` : ''}

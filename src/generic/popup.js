@@ -24,9 +24,9 @@ export function settingSwitchesHTML(rows) {
             const id = `joorney_popup_setting_${escapeHTML(setting)}`;
             const help = escapeHTML(t(helpKey));
             return `
-                <div class="joorney-popup-setting" title="${help}">
-                    <span class="joorney-popup-setting-icon">${iconHTML(icon)}</span>
-                    <label class="joorney-popup-setting-label" for="${id}">${escapeHTML(t(labelKey))}</label>
+                <div class="joorney-popup-opt" title="${help}">
+                    ${iconHTML(icon)}
+                    <label for="${id}">${escapeHTML(t(labelKey))}</label>
                     <button type="button" role="switch" class="joorney-switch" id="${id}" data-setting="${escapeHTML(setting)}" aria-checked="false" aria-description="${help}"></button>
                 </div>
             `;
@@ -35,7 +35,7 @@ export function settingSwitchesHTML(rows) {
 }
 
 /**
- * Feature in the toolbar popup. The popup page draws the card and its switch (popup/index.js), so a plain feature
+ * Feature in the toolbar popup. The popup page draws the row and its switch (popup/index.js), so a plain feature
  * has nothing to load.
  */
 export default class PopupFeature {
@@ -48,7 +48,7 @@ export default class PopupFeature {
 }
 
 /**
- * Feature with settings in the toolbar popup (configuration.customization.popup), drawn under its card.
+ * Feature with settings in the toolbar popup (configuration.customization.popup), drawn under its row.
  * - blockHTML(): the settings markup, '<button role="switch" data-setting="<key>">' switches are wired here
  *   (same contract as OptionCustomizationFeature on the options feature page)
  * - render(active): fills what blockHTML cannot (selects, previews)

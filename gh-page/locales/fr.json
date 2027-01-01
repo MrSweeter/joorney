@@ -27,7 +27,7 @@
         "message": "Installé"
     },
     "site_pitch": {
-        "message": "Joorney est une extension Chrome gratuite qui ajoute les boutons, raccourcis et petits plaisirs qui manquent à Odoo. Vous choisissez ce qui tourne, et sur quel Odoo."
+        "message": "Une extension Chrome gratuite pour celles et ceux qui travaillent dans Odoo tous les jours. Assignez-vous une tâche en un clic, épinglez un message, ouvrez un menu d'un clic droit. Vous choisissez ce qui tourne sur chaque Odoo."
     },
     "site_addToChrome": {
         "message": "Ajouter à Chrome"
@@ -48,16 +48,17 @@
         "message": "Joorney fonctionne dans Chrome, sur un ordinateur."
     },
     "site_look": {
-        "message": "Faites le tour"
+        "message": "Faites le tour",
+        "description": "Hint at the bottom of the first screen, leads to the features"
     },
     "site_orbits": {
         "message": "Les fonctionnalités, par catégorie"
     },
     "site_popup_title": {
-        "message": "Tout est à portée de clic"
+        "message": "Activez une fonctionnalité depuis la barre d'outils"
     },
     "site_popup_lead": {
-        "message": "Choisissez une situation, puis essayez la popup."
+        "message": "C'est la vraie popup de l'extension. Choisissez une situation, puis essayez les interrupteurs."
     },
     "site_popup_icon": {
         "message": "Icône Joorney de la barre d'outils"
@@ -96,43 +97,41 @@
         "message": "Sur runbot"
     },
     "site_state_runbotHelp": {
-        "message": "Les fonctionnalités Runbot rejoignent la liste."
+        "message": "Les fonctionnalités Runbot s'ajoutent à la liste."
     },
     "site_options_title": {
-        "message": "Décidez une fois, pour chaque Odoo"
+        "message": "Des fonctionnalités différentes sur chaque Odoo"
     },
     "site_options_lead": {
-        "message": "Production, test, base client : chacun peut avoir ses propres fonctionnalités. La page des options garde le tout en ordre."
+        "message": "Activez une fonctionnalité sur votre base de test et laissez-la désactivée en production. La page des options liste chaque hôte et ce qui y tourne."
+    },
+    "site_options_list": {
+        "message": "Liste des fonctionnalités",
+        "description": "View of the options page"
+    },
+    "site_options_listHelp": {
+        "message": "Choisissez le défaut de chaque fonctionnalité.",
+        "description": "View of the options page"
     },
     "site_options_hosts": {
         "message": "Tableau de bord des hôtes"
     },
     "site_options_hostsHelp": {
-        "message": "Choisissez un hôte Odoo et activez ses fonctionnalités, ou comparez tous les hôtes dans la grille avancée."
-    },
-    "site_options_board": {
-        "message": "Tableau des fonctionnalités"
-    },
-    "site_options_boardHelp": {
-        "message": "Chaque fonctionnalité selon son état : glissez une carte pour changer où elle tourne."
+        "message": "Choisissez un hôte Odoo et activez ses fonctionnalités."
     },
     "site_options_page": {
         "message": "Une page par fonctionnalité"
     },
     "site_options_pageHelp": {
-        "message": "Choisissez où une fonctionnalité tourne et modifiez ses réglages au même endroit."
-    },
-    "site_options_home": {
-        "message": "Accueil"
-    },
-    "site_options_hostList": {
-        "message": "Hôtes"
-    },
-    "site_all": {
-        "message": "Toutes"
+        "message": "Choisissez où elle tourne et modifiez ses réglages."
     },
     "site_features_title": {
-        "message": "$1 fonctionnalités, toutes facultatives"
+        "message": "$1 fonctionnalités, dont $2 actives dès l'installation",
+        "description": "Title of the features section: $1 is the number of features, $2 how many are on at installation"
+    },
+    "site_onFromStart": {
+        "message": "Active dès l'installation",
+        "description": "A feature that is on at installation"
     },
     "site_features_search": {
         "message": "Chercher une fonctionnalité"
@@ -147,7 +146,8 @@
         "message": "Afficher toutes les fonctionnalités"
     },
     "site_versions_title": {
-        "message": "Votre Odoo est du voyage"
+        "message": "Fonctionne d'Odoo $1 à $2",
+        "description": "Title of the versions section: oldest and latest supported Odoo"
     },
     "site_versions_lead": {
         "message": "Deux fonctionnalités s'arrêtent là où Odoo a ajouté la sienne : le thème en 19.0 et les messages épinglés en 19.1."
@@ -200,11 +200,27 @@
     "site_feature_next": {
         "message": "Suivante"
     },
+    "site_breadcrumb": {
+        "message": "Fil d'Ariane",
+        "description": "Accessible name of the path above a feature page"
+    },
     "site_feature_what": {
         "message": "Ce que ça fait"
     },
     "site_feature_where": {
         "message": "Fonctionne sur"
+    },
+    "site_feature_off": {
+        "message": "Inactive jusqu'à ce que vous l'activiez",
+        "description": "Feature page: a feature that is off at installation"
+    },
+    "site_feature_settings": {
+        "message": "Sur sa page dans les options.",
+        "description": "Feature page: where its settings are"
+    },
+    "site_feature_settingsPopup": {
+        "message": "Sur sa page dans les options, et dans la popup.",
+        "description": "Feature page: where its settings are"
     },
     "site_feature_same": {
         "message": "Même catégorie"

@@ -7,41 +7,35 @@ import { UI_EVENTS } from '../../src/ui/events.js';
 import {
     bindFeatureCards,
     CATEGORY_ORDER,
+    categoryTabsHTML,
     featureCardHTML,
-    getFeatureCard,
-    stateHelp,
+    modeButtonHTML,
     stateLabel,
 } from '../../src/ui/feature_card.js';
-import { openInfoModal } from '../../src/ui/info_modal.js';
-import {
-    FEATURE_STATE,
-    getFeatureState,
-    readStateSettings,
-    setFeatureActive,
-    setFeatureState,
-} from '../../src/ui/state.js';
+import { openModeMenu } from '../../src/ui/mode_menu.js';
+import { FEATURE_STATE, getFeatureState, readStateSettings, setFeatureActive } from '../../src/ui/state.js';
 
 /**
- * Features: the global state of every feature as three zones (everywhere except listed hosts, only on listed
- * hosts, deactivated). Every write goes through options/src/ui/state.js and the board re-renders on its
- * STATE_CHANGE event, so changes from the popup show up too.
+ * Features: the default of every feature, by category. Every write goes through options/src/ui/state.js and the
+ * list re-renders on its STATE_CHANGE event, so changes from the popup show up too.
  */
 
 const ALL = 'all';
-const ZONES = [FEATURE_STATE.EVERYWHERE, FEATURE_STATE.LISTED, FEATURE_STATE.DEACTIVATED];
 
-// Outlives loadPage: coming back to Features in the same tab keeps the runbot block as it was left
-let runbotOpen = true;
-const CARD = '.joorney-fcard[data-feature-id]';
-const MOVED_HIGHLIGHT_MS = 1000;
-const FLIP_MS = 250;
+const plain = (text) =>
+    text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '');
+// Redundant inside the Runbot group, the other places need it
+const runbotName = (feature) => featureName(feature).replace(/^\[Runbot\]\s*/, '');
 
 export async function loadPage(features, currentSettings) {
     const root = document.getElementById('joorney-features');
     const normal = features.filter((f) => !f.limited);
     const limited = features.filter((f) => f.limited);
     const byID = (id) => features.find((f) => f.id === id);
-    // A feature without a category must not add an empty pill
+    // A feature without a category must not add an empty tab
     const categories = [...new Set([...CATEGORY_ORDER, ...normal.map((f) => f.category)])].filter(
         (c) => c && normal.some((f) => f.category === c)
     );
@@ -49,300 +43,162 @@ export async function loadPage(features, currentSettings) {
     let settings = await readStateSettings(features, currentSettings);
     // Another page was loaded meanwhile
     if (!root.isConnected) return;
-    let previousStates;
-    const view = { search: '', category: ALL, dragId: undefined };
-    const timers = new Set();
+    const view = { search: '', category: ALL };
 
     //#region Markup
-    const zoneHTML = (state) => `
-        <section class="joorney-fb-zone is-${state}" data-zone="${state}" aria-label="${escapeHTML(stateLabel(state))}">
-            <div class="joorney-fb-zonehead">
-                <div class="joorney-fb-zonetop">
-                    <h2 class="joorney-fb-zonetitle">${escapeHTML(stateLabel(state))}</h2>
-                    <span class="joorney-fb-zonecount" data-role="count"></span>
-                </div>
-                <p class="joorney-fb-zonehelp">${escapeHTML(stateHelp(state))}</p>
-            </div>
-            <div class="joorney-fb-drop" data-role="drop" role="group" aria-label="${escapeHTML(stateLabel(state))}"></div>
-        </section>
-    `;
-    const pillHTML = (value, label) =>
-        `<button type="button" class="joorney-pill" data-action="category" data-category="${escapeHTML(value)}" aria-pressed="${view.category === value}">${escapeHTML(label)}</button>`;
-
+    const searchLabel = escapeHTML(t('optionsFeatures_search'));
+    const tabs = [
+        { value: ALL, label: t('optionsHome_categoryAll') },
+        ...categories.map((c) => ({ value: c, label: categoryName(c) })),
+    ];
     root.innerHTML = `
         <h1 class="joorney-page-title">${escapeHTML(t('optionsFeatures_title'))}</h1>
         <p class="joorney-page-subtitle">${escapeHTML(t('optionsFeatures_subtitle'))}</p>
-        ${
-            limited.length
-                ? `<section class="joorney-fb-runbot" aria-label="${escapeHTML(categoryName('runbot'))}">
-                    <h2>
-                        <button type="button" class="joorney-disclosure joorney-fb-runbot-toggle" data-action="runbot-toggle" aria-expanded="${runbotOpen}" aria-controls="joorney-fb-runbot-body">
-                            ${escapeHTML(categoryName('runbot'))}
-                            ${iconHTML('expand_more')}
-                        </button>
-                    </h2>
-                    <div id="joorney-fb-runbot-body" ${runbotOpen ? '' : 'hidden'}>
-                        <p>${escapeHTML(t('optionsFeatures_runbotNote'))}</p>
-                        <div class="joorney-fcard-grid" data-role="runbot"></div>
-                    </div>
-                </section>`
-                : ''
-        }
-        <div class="joorney-fb-toolbar">
-            <div class="joorney-fb-search">
-                <label for="joorney-fb-search">${escapeHTML(t('optionsFeatures_search'))}</label>
-                <input id="joorney-fb-search" class="joorney-input" type="search" autocomplete="off" placeholder="${escapeHTML(t('optionsFeatures_searchPlaceholder'))}">
-            </div>
-            <div class="joorney-pills" role="group" aria-label="${escapeHTML(t('optionsHome_categories'))}">
-                ${pillHTML(ALL, t('optionsHome_categoryAll'))}${categories.map((c) => pillHTML(c, categoryName(c))).join('')}
-            </div>
+        <div class="joorney-features-tools" data-role="tools">
+            <label class="joorney-search">
+                ${iconHTML('search')}
+                <input class="joorney-input" type="search" autocomplete="off" placeholder="${searchLabel}" aria-label="${searchLabel}">
+            </label>
+            ${categoryTabsHTML(tabs, view.category)}
         </div>
-        <div class="joorney-fb-zones" data-role="zones">${ZONES.map(zoneHTML).join('')}</div>
+        <div data-role="list"></div>
         <div class="joorney-visually-hidden" role="status" aria-live="polite" data-role="status"></div>
     `;
-    const zonesEl = root.querySelector('[data-role="zones"]');
-    const runbotEl = root.querySelector('[data-role="runbot"]');
-    const searchEl = root.querySelector('#joorney-fb-search');
+    const listEl = root.querySelector('[data-role="list"]');
+    const searchEl = root.querySelector('input[type="search"]');
     const statusEl = root.querySelector('[data-role="status"]');
-    const dropOf = (state) => zonesEl.querySelector(`[data-zone="${state}"] [data-role="drop"]`);
     //#endregion
 
     //#region Render
-    const matches = (feature) => {
-        if (view.category !== ALL && feature.category !== view.category) return false;
-        const query = view.search.trim().toLowerCase();
-        return !query || `${featureName(feature)} ${featureDescription(feature)}`.toLowerCase().includes(query);
-    };
+    const found = (feature, name) =>
+        plain(`${name} ${featureDescription(feature)}`).includes(plain(view.search.trim()));
 
     const announce = (message) => {
         // Same text twice in a row is not announced again
-        statusEl.textContent = statusEl.textContent === message ? `${message} ` : message;
+        statusEl.textContent = statusEl.textContent === message ? `${message} ` : message;
     };
 
-    const timeout = (callback, delay) => {
-        const timer = setTimeout(() => {
-            timers.delete(timer);
-            callback();
-        }, delay);
-        timers.add(timer);
+    const rowHTML = (feature) => {
+        const state = getFeatureState(settings, feature);
+        return featureCardHTML(feature, {
+            action: modeButtonHTML(feature, state),
+            muted: state === FEATURE_STATE.DEACTIVATED,
+            info: false,
+        });
     };
 
-    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const runbotRowHTML = (feature) => {
+        const name = runbotName(feature);
+        const enabled = Boolean(settings[`${feature.id}Enabled`]);
+        return featureCardHTML(feature, {
+            name,
+            switchOn: enabled,
+            switchLabel: t('optionsHome_runbotGlobal', name),
+            muted: !enabled,
+            info: false,
+        });
+    };
 
-    function render({ animate = false } = {}) {
+    const groupHTML = (title, note, rows) => `
+        <section class="joorney-group" aria-label="${escapeHTML(title)}">
+            <h2 class="joorney-group-title">${escapeHTML(title)}${note ? ` <span>${escapeHTML(note)}</span>` : ''}</h2>
+            ${rows}
+        </section>
+    `;
+
+    function render() {
         const active = document.activeElement;
-        const focus = root.contains(active)
-            ? { card: active.closest(CARD)?.dataset.featureId, key: active.dataset?.focus }
-            : {};
-        const before = new Map();
-        if (animate && !prefersReducedMotion()) {
-            for (const card of zonesEl.querySelectorAll(CARD))
-                before.set(card.dataset.featureId, card.getBoundingClientRect());
-        }
+        const card = listEl.contains(active) ? active.closest('.joorney-fcard') : null;
+        const focus = card
+            ? `.joorney-fcard[data-feature-id="${CSS.escape(card.dataset.featureId)}"] ${active.dataset.action ? `[data-action="${active.dataset.action}"]` : '.joorney-fcard-name'}`
+            : undefined;
 
-        const states = Object.fromEntries(normal.map((f) => [f.id, getFeatureState(settings, f)]));
-        for (const state of ZONES) {
-            const shown = normal.filter((f) => states[f.id] === state && matches(f));
-            const drop = dropOf(state);
-            drop.innerHTML = shown.length
-                ? shown
-                      .map((feature) =>
-                          featureCardHTML(feature, {
-                              grip: true,
-                              muted: state === FEATURE_STATE.DEACTIVATED,
-                              classes:
-                                  previousStates && previousStates[feature.id] !== states[feature.id] ? 'is-moved' : '',
-                          })
-                      )
-                      .join('')
-                : `<p class="joorney-fb-empty">${escapeHTML(t('optionsFeatures_empty'))}</p>`;
-            zonesEl.querySelector(`[data-zone="${state}"] [data-role="count"]`).textContent = `${shown.length}`;
-            zonesEl
-                .querySelector(`[data-zone="${state}"] [data-role="count"]`)
-                .setAttribute('aria-label', t('optionsFeatures_count', `${shown.length}`));
-        }
-        previousStates = states;
-        renderRunbot();
-
-        for (const card of zonesEl.querySelectorAll('.is-moved'))
-            timeout(() => card.classList.remove('is-moved'), MOVED_HIGHLIGHT_MS);
-
-        // FLIP: play from the old position to the new one
-        for (const card of zonesEl.querySelectorAll(CARD)) {
-            const from = before.get(card.dataset.featureId);
-            if (!from) continue;
-            const to = card.getBoundingClientRect();
-            const dx = from.left - to.left;
-            const dy = from.top - to.top;
-            if (!dx && !dy) continue;
-            card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-                duration: FLIP_MS,
-                easing: 'ease-out',
-            });
-        }
-
-        // The re-render replaced the focused element
-        if (focus.card)
-            (getFeatureCard(zonesEl, focus.card) ?? getFeatureCard(runbotEl ?? root, focus.card))?.focus({
-                preventScroll: true,
-            });
-        else if (focus.key)
-            root.querySelector(`[data-focus="${CSS.escape(focus.key)}"]`)?.focus({ preventScroll: true });
-    }
-
-    function renderRunbot() {
-        if (!runbotEl) return;
-        runbotEl.innerHTML = limited
-            .map((feature) => {
-                const enabled = Boolean(settings[`${feature.id}Enabled`]);
-                return featureCardHTML(feature, {
-                    switchOn: enabled,
-                    switchLabel: t('optionsHome_runbotGlobal', featureName(feature)),
-                    muted: !enabled,
-                    category: false,
-                });
+        const groups = categories
+            .filter((c) => view.category === ALL || view.category === c)
+            .map((category) => {
+                const list = normal.filter((f) => f.category === category && found(f, featureName(f)));
+                return list.length ? groupHTML(categoryName(category), '', list.map(rowHTML).join('')) : '';
             })
             .join('');
+        const runbot = view.category === ALL ? limited.filter((f) => found(f, runbotName(f))) : [];
+        const runbotGroup = runbot.length
+            ? groupHTML(
+                  t('optionsHome_runbotName'),
+                  t('optionsFeatures_runbotNote'),
+                  runbot.map(runbotRowHTML).join('')
+              )
+            : '';
+
+        listEl.innerHTML =
+            groups || runbotGroup
+                ? `${groups}${runbotGroup}`
+                : `<p class="joorney-empty">${escapeHTML(t('optionsFeatures_none'))} <button type="button" class="joorney-link-btn" data-action="show-all">${escapeHTML(t('optionsFeatures_showAll'))}</button></p>`;
+        if (focus) listEl.querySelector(focus)?.focus({ preventScroll: true });
+    }
+
+    function filter() {
+        for (const tab of root.querySelectorAll('[data-category]'))
+            tab.setAttribute('aria-pressed', `${tab.dataset.category === view.category}`);
+        render();
+        if (listEl.querySelector('.joorney-empty')) announce(t('optionsFeatures_none'));
+        else statusEl.textContent = '';
     }
 
     async function refresh() {
+        const states = () => normal.map((f) => getFeatureState(settings, f));
+        const before = states();
         settings = await readStateSettings(features, settings);
-        render({ animate: true });
-    }
-    //#endregion
-
-    //#region Moves
-    async function move(id, state) {
-        const feature = byID(id);
-        if (getFeatureState(settings, feature) === state) return;
-        await setFeatureState(feature, state);
-        announce(t('optionsFeatures_moved', featureName(feature), stateLabel(state)));
+        const after = states();
+        render();
+        const changed = normal.filter((_f, index) => before[index] !== after[index]);
+        if (changed.length !== 1) return;
+        const state = getFeatureState(settings, changed[0]);
+        announce(t('optionsFeatures_changed', featureName(changed[0]), stateLabel(state)));
     }
     //#endregion
 
     //#region Events
-    const selectCategory = (button) => {
-        view.category = button.dataset.category;
-        for (const pill of root.querySelectorAll('[data-action="category"]'))
-            pill.setAttribute('aria-pressed', `${pill.dataset.category === view.category}`);
-        render();
+    const ACTIONS = {
+        category: (button) => {
+            view.category = button.dataset.category;
+            filter();
+        },
+        mode: (button) => {
+            const id = button.closest('.joorney-fcard').dataset.featureId;
+            openModeMenu({ trigger: button, feature: byID(id), settings });
+        },
+        'show-all': () => {
+            view.category = ALL;
+            view.search = '';
+            searchEl.value = '';
+            filter();
+            searchEl.focus();
+        },
     };
-
-    const toggleRunbot = (button) => {
-        runbotOpen = !runbotOpen;
-        button.setAttribute('aria-expanded', `${runbotOpen}`);
-        root.querySelector('#joorney-fb-runbot-body').hidden = !runbotOpen;
-    };
-
-    const clickActions = { category: selectCategory, 'runbot-toggle': toggleRunbot };
 
     const onClick = (event) => {
         const button = event.target.closest('[data-action]');
-        if (!button || !root.contains(button) || button.closest(CARD)) return;
-        clickActions[button.dataset.action]?.(button);
+        if (button && root.contains(button)) ACTIONS[button.dataset.action]?.(button);
     };
 
     const onInput = (event) => {
         if (event.target !== searchEl) return;
         view.search = searchEl.value;
-        render();
-    };
-
-    const moveFocus = (card, key) => {
-        const cards = [...card.parentElement.querySelectorAll(CARD)];
-        const index = cards.indexOf(card);
-        const next = {
-            ArrowDown: cards[index + 1],
-            ArrowRight: cards[index + 1],
-            ArrowUp: cards[index - 1],
-            ArrowLeft: cards[index - 1],
-            Home: cards[0],
-            End: cards[cards.length - 1],
-        }[key];
-        next?.focus();
+        filter();
     };
 
     const onKeyDown = (event) => {
-        if (event.key === 'Escape') {
-            if (event.target === searchEl && searchEl.value) {
-                searchEl.value = '';
-                view.search = '';
-                render();
-            }
-            return;
-        }
-        const card = event.target.closest?.(CARD);
-        if (card && event.target === card && zonesEl.contains(card)) {
-            if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-                event.preventDefault();
-                moveFocus(card, event.key);
-            }
-        }
+        if (event.key !== 'Escape' || event.target !== searchEl || !searchEl.value) return;
+        searchEl.value = '';
+        view.search = '';
+        filter();
     };
-
-    //#region Drag and drop
-    const onDragStart = (event) => {
-        const card = event.target.closest?.(CARD);
-        if (!card || !zonesEl.contains(card)) return;
-        const id = card.dataset.featureId;
-        view.dragId = id;
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', id);
-        // After the drag image is taken, else it is dimmed too
-        timeout(() => getFeatureCard(zonesEl, id)?.classList.add('is-dragging'), 0);
-    };
-
-    const clearDragUI = () => {
-        view.dragId = undefined;
-        for (const e of zonesEl.querySelectorAll('.is-dragging, .is-over'))
-            e.classList.remove('is-dragging', 'is-over');
-    };
-
-    const dropTarget = (event) => event.target.closest?.('.joorney-fb-zone');
-
-    const onDragOver = (event) => {
-        const zone = dropTarget(event);
-        // Not our drag (a file, a link...): leave it to the browser
-        if (!zone || !view.dragId) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        zone.querySelector('[data-role="drop"]').classList.add('is-over');
-    };
-
-    const onDragLeave = (event) => {
-        const zone = dropTarget(event);
-        if (zone && !zone.contains(event.relatedTarget))
-            zone.querySelector('[data-role="drop"]').classList.remove('is-over');
-    };
-
-    const onDrop = (event) => {
-        const zone = dropTarget(event);
-        if (!zone || !view.dragId) return;
-        event.preventDefault();
-        const id = view.dragId;
-        clearDragUI();
-        move(id, zone.dataset.zone);
-    };
-    //#endregion
-
-    const showInfo = (id) => openInfoModal(byID(id), settings);
     //#endregion
 
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
     root.addEventListener('keydown', onKeyDown);
-    zonesEl.addEventListener('dragstart', onDragStart);
-    zonesEl.addEventListener('dragend', clearDragUI);
-    zonesEl.addEventListener('dragover', onDragOver);
-    zonesEl.addEventListener('dragleave', onDragLeave);
-    zonesEl.addEventListener('drop', onDrop);
-    bindFeatureCards(zonesEl, { onInfo: showInfo });
-    if (runbotEl) {
-        bindFeatureCards(runbotEl, {
-            onInfo: showInfo,
-            onSwitch: (id, value) => setFeatureActive(byID(id), value),
-        });
-    }
+    bindFeatureCards(listEl, { onSwitch: (id, value) => setFeatureActive(byID(id), value) });
     // Coalesce the events of a bulk write into one render
     let refreshTimer;
     const onStateChange = () => {
@@ -355,7 +211,6 @@ export async function loadPage(features, currentSettings) {
     };
     const onPageChange = () => {
         clearTimeout(refreshTimer);
-        for (const timer of timers) clearTimeout(timer);
         document.removeEventListener(UI_EVENTS.STATE_CHANGE, onStateChange);
         document.removeEventListener(UI_EVENTS.PAGE_CHANGE, onPageChange);
         Runtime.onMessage.removeListener(onPopupMessage);

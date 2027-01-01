@@ -16,7 +16,7 @@ export const tours = {
     },
     tour_features: {
         id: 'tour_features',
-        version: 1,
+        version: 2,
         titleKey: 'checklist_tourFeatures_title',
         descriptionKey: 'checklist_tourFeatures_description',
         steps: featuresSteps,

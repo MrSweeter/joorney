@@ -36,7 +36,7 @@
         "description": "Replaces the Install button when the extension is running on the page"
     },
     "site_pitch": {
-        "message": "Joorney is a free Chrome extension that adds the buttons, shortcuts and small pleasures Odoo is missing. You choose what runs, and on which Odoo.",
+        "message": "A free Chrome extension for people who work in Odoo every day. Assign yourself a task in one click, pin a message, open a menu with a right-click. You choose what runs on each Odoo.",
         "description": "Sentence under the title of the home page"
     },
     "site_addToChrome": {
@@ -72,11 +72,11 @@
         "description": "Accessible name of the planet and its orbits"
     },
     "site_popup_title": {
-        "message": "Everything is one click away",
+        "message": "Switch features from the toolbar",
         "description": "Title of the popup section"
     },
     "site_popup_lead": {
-        "message": "Pick a situation, then try the popup.",
+        "message": "This is the extension's own popup. Pick a situation, then try the switches.",
         "description": "Under the title: the list and the popup can both be used"
     },
     "site_popup_icon": {
@@ -128,31 +128,31 @@
         "description": "Situation of the popup section"
     },
     "site_state_runbotHelp": {
-        "message": "The Runbot features join the list.",
+        "message": "Runbot features are added to the list.",
         "description": "Situation of the popup section"
     },
     "site_options_title": {
-        "message": "Decide once, for every Odoo you use",
+        "message": "Different features on each Odoo",
         "description": "Title of the options section"
     },
     "site_options_lead": {
-        "message": "Production, staging, a customer database: each one can have its own features. The options page keeps them in order.",
+        "message": "Turn a feature on for your test database and leave it off in production. The options page lists each host and what runs on it.",
         "description": "Under the title of the options section"
+    },
+    "site_options_list": {
+        "message": "Features list",
+        "description": "View of the options page"
+    },
+    "site_options_listHelp": {
+        "message": "Choose the default of each feature.",
+        "description": "View of the options page"
     },
     "site_options_hosts": {
         "message": "Hosts dashboard",
         "description": "View of the options page"
     },
     "site_options_hostsHelp": {
-        "message": "Pick an Odoo host and switch features on or off for it, or compare every host in the advanced grid.",
-        "description": "View of the options page"
-    },
-    "site_options_board": {
-        "message": "Features board",
-        "description": "View of the options page"
-    },
-    "site_options_boardHelp": {
-        "message": "Every feature by state: drag a card to change where it runs.",
+        "message": "Pick an Odoo host and switch features on or off for it.",
         "description": "View of the options page"
     },
     "site_options_page": {
@@ -160,24 +160,16 @@
         "description": "View of the options page"
     },
     "site_options_pageHelp": {
-        "message": "Choose where a feature runs and edit its settings in one place.",
+        "message": "Choose where it runs and edit its settings.",
         "description": "View of the options page"
     },
-    "site_options_home": {
-        "message": "Home",
-        "description": "Menu entry in the picture of the options page"
-    },
-    "site_options_hostList": {
-        "message": "Hosts",
-        "description": "Title of the list of hosts in the picture of the options page"
-    },
-    "site_all": {
-        "message": "All",
-        "description": "Category filter: every category"
-    },
     "site_features_title": {
-        "message": "$1 features, each one optional",
-        "description": "Title of the features section, $1 is the number of features"
+        "message": "$1 features, $2 on from the start",
+        "description": "Title of the features section: $1 is the number of features, $2 how many are on at installation"
+    },
+    "site_onFromStart": {
+        "message": "On from the start",
+        "description": "A feature that is on at installation"
     },
     "site_features_search": {
         "message": "Search a feature",
@@ -196,8 +188,8 @@
         "description": "Button under it: clears the search and the filter"
     },
     "site_versions_title": {
-        "message": "Your Odoo is coming along",
-        "description": "Title of the versions section: every supported Odoo joins the journey"
+        "message": "Works on Odoo $1 to $2",
+        "description": "Title of the versions section: oldest and latest supported Odoo"
     },
     "site_versions_lead": {
         "message": "Two features stop where Odoo added its own: Theme Switch at 19.0 and Pin Message at 19.1.",
@@ -267,6 +259,10 @@
         "message": "Next",
         "description": "Feature page: link to the next feature"
     },
+    "site_breadcrumb": {
+        "message": "Breadcrumb",
+        "description": "Accessible name of the path above a feature page"
+    },
     "site_feature_what": {
         "message": "What it does",
         "description": "Feature page: title of the explanation"
@@ -274,6 +270,18 @@
     "site_feature_where": {
         "message": "Works on",
         "description": "Feature page: title of the Odoo versions"
+    },
+    "site_feature_off": {
+        "message": "Off until you turn it on",
+        "description": "Feature page: a feature that is off at installation"
+    },
+    "site_feature_settings": {
+        "message": "On its page in the options.",
+        "description": "Feature page: where its settings are"
+    },
+    "site_feature_settingsPopup": {
+        "message": "On its page in the options, and in the popup.",
+        "description": "Feature page: where its settings are"
     },
     "site_feature_same": {
         "message": "Same category",

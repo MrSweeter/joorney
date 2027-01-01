@@ -8,7 +8,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="index, follow">
         <meta name="theme-color" content="#13213c">
-        <meta name="description" content="Joorney is a free Chrome extension that adds the buttons, shortcuts and small pleasures Odoo is missing. You choose what runs, and on which Odoo.">
+        <meta
+            name="description"
+            content="A free Chrome extension for people who work in Odoo every day. Assign yourself a task in one click, pin a message, open a menu with a right-click. You choose what runs on each Odoo."
+        >
         <meta name="author" content="Vanden Bergh Gaëtan">
         <link rel="canonical" href="https://mrsweeter.github.io/joorney/">
         <link rel="alternate" href="https://github.com/MrSweeter/joorney" title="Joorney repository">
@@ -23,6 +26,7 @@
         <link href="./options/css/ui/base.css" rel="stylesheet">
         <link href="./options/css/ui/navbar.css" rel="stylesheet">
         <link href="./options/css/ui/feature_card.css" rel="stylesheet">
+        <link href="./options/css/ui/mode_menu.css" rel="stylesheet">
         <link href="./options/css/home/index.css" rel="stylesheet">
         <link href="./options/css/features/index.css" rel="stylesheet">
         <link href="./options/css/feature/index.css" rel="stylesheet">
@@ -38,7 +42,8 @@
                 <div class="site-hero-text">
                     <h1 class="site-hand"><span class="site-paint">IMPROVE</span> YOUR <span class="site-odoo">Odoo</span> JOURNEY</h1>
                     <p class="site-pitch" data-i18n="site_pitch">
-                        Joorney is a free Chrome extension that adds the buttons, shortcuts and small pleasures Odoo is missing. You choose what runs, and on which Odoo.
+                        A free Chrome extension for people who work in Odoo every day. Assign yourself a task in one click, pin a message, open a menu with a right-click. You choose what runs on each
+                        Odoo.
                     </p>
                     <div class="site-cta">
                         <a class="joorney-btn site-btn is-computer" href="https://chromewebstore.google.com/detail/joorney/mjbkdgpgjmmkmjbebpdhpcpoicbpjglb" data-i18n="site_addToChrome"
@@ -64,15 +69,22 @@
 
                 <section class="site-section site-first" id="features">
                     <div class="site-wrap">
-                        <h2 class="site-title" data-i18n-count="site_features_title">Features, each one optional</h2>
+                        <h2 class="site-title" id="site-features-title">Features</h2>
                         <div class="is-computer">
                             <div class="site-tools">
-                                <label class="site-search">
+                                <label class="joorney-search">
                                     <i class="joorney-icon" data-icon="search" aria-hidden="true"></i>
-                                    <span class="joorney-visually-hidden" data-i18n="site_features_search">Search a feature</span>
-                                    <input class="joorney-input" id="site-search" type="search" placeholder="Search a feature" data-i18n-placeholder="site_features_search">
+                                    <input
+                                        class="joorney-input"
+                                        id="site-search"
+                                        type="search"
+                                        placeholder="Search a feature"
+                                        aria-label="Search a feature"
+                                        data-i18n-placeholder="site_features_search"
+                                        data-i18n-aria-label="site_features_search"
+                                    >
                                 </label>
-                                <div class="joorney-pills" id="site-categories"></div>
+                                <div id="site-categories"></div>
                             </div>
                             <div id="site-features" aria-live="polite"></div>
                         </div>
@@ -83,8 +95,8 @@
                 <section class="site-section site-popup" id="popup">
                     <div class="site-wrap site-columns">
                         <div class="site-aside">
-                            <h2 class="site-title" data-i18n="site_popup_title">Everything is one click away</h2>
-                            <p class="site-lead" data-i18n="site_popup_lead">Pick a situation, then try the popup.</p>
+                            <h2 class="site-title" data-i18n="site_popup_title">Switch features from the toolbar</h2>
+                            <p class="site-lead" data-i18n="site_popup_lead">This is the extension's own popup. Pick a situation, then try the switches.</p>
                             <ul class="site-situations" id="site-situations"></ul>
                         </div>
                         <div class="site-browser">
@@ -107,15 +119,17 @@
 
                 <section class="site-section site-options" id="options">
                     <div class="site-wrap">
-                        <h2 class="site-title" data-i18n="site_options_title">Decide once, for every Odoo you use</h2>
-                        <p class="site-lead" data-i18n="site_options_lead">Production, staging, a customer database: each one can have its own features. The options page keeps them in order.</p>
+                        <h2 class="site-title" data-i18n="site_options_title">Different features on each Odoo</h2>
+                        <p class="site-lead" data-i18n="site_options_lead">
+                            Turn a feature on for your test database and leave it off in production. The options page lists each host and what runs on it.
+                        </p>
                         <div class="site-columns" id="site-options"></div>
                     </div>
                 </section>
 
                 <section class="site-section site-versions" id="versions">
                     <div class="site-wrap">
-                        <h2 class="site-title" data-i18n="site_versions_title">Your Odoo is coming along</h2>
+                        <h2 class="site-title" id="site-versions-title">Works on Odoo</h2>
                         <p class="site-lead" data-i18n="site_versions_lead">Two features stop where Odoo added its own: Theme Switch at 19.0 and Pin Message at 19.1.</p>
                         <div class="joorney-versions-box">
                             <table class="joorney-versions-matrix" id="site-versions"></table>

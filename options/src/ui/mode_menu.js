@@ -14,14 +14,13 @@ import {
 } from './state.js';
 
 /**
- * Default menu of a feature: Everywhere / Listed only / Deactivated, each with the result it would have on the
- * hosts. Used wherever the mode must be chosen: the matrix column header, and when activating a feature (Home
- * Activate, feature page switch). Not for limited (runbot) features: they have no mode.
+ * Default menu of a feature: On by default / Off by default / Deactivated, each with the result it would have on the
+ * hosts. Used wherever the mode must be chosen: the Features list, the matrix column header, the
+ * feature page, and Activate on Home. Not for limited (runbot) features: they have no mode.
  * One at a time, fixed under its trigger; Escape, Tab and a click outside close it, focus goes back to the trigger.
  */
 
 const STATES = [FEATURE_STATE.EVERYWHERE, FEATURE_STATE.LISTED, FEATURE_STATE.DEACTIVATED];
-const PILL_CLASS = { [FEATURE_STATE.EVERYWHERE]: 'is-ev', [FEATURE_STATE.LISTED]: 'is-li' };
 const ITEM = '[role^="menuitem"]';
 let current;
 
@@ -37,35 +36,33 @@ function optionHTML(state, menu) {
     const hosts = listHosts(settings);
     const result = simulate(settings, feature, state);
     const count = hosts.filter((h) => isActiveOnHost(result, feature, h)).length;
-    const onLabel = count ? t('optionsHome_modeOnCount', `${count}`, `${hosts.length}`) : t('optionsHome_modeOnNone');
-    let pills = `<span class="joorney-mode-menu-pill ${count ? (PILL_CLASS[state] ?? '') : ''}">${escapeHTML(onLabel)}</span>`;
-    if (state !== FEATURE_STATE.DEACTIVATED) {
-        const newHosts = state === FEATURE_STATE.EVERYWHERE ? t('optionsHome_modeNewOn') : t('optionsHome_modeNewOff');
-        pills += `<span class="joorney-mode-menu-pill">${escapeHTML(newHosts)}</span>`;
-    }
+    const isCurrent = state === menu.state;
+    const countText = isCurrent
+        ? t('optionsHome_modeNow', `${count}`, `${hosts.length}`)
+        : t('optionsHome_modeWould', `${count}`, `${hosts.length}`);
+    const hasCount = hosts.length > 0 && state !== FEATURE_STATE.DEACTIVATED;
     return `
-        <button type="button" role="menuitemradio" class="joorney-mode-menu-opt" aria-checked="${state === menu.state}" data-state="${state}">
-            <span class="joorney-mode-menu-mark" aria-hidden="true"></span>
+        <button type="button" role="menuitemradio" class="joorney-mode-menu-opt" aria-checked="${isCurrent}" data-state="${state}">
             <span class="joorney-mode-menu-text">
                 <span class="joorney-mode-menu-label">${escapeHTML(stateLabel(state))}</span>
                 <span class="joorney-mode-menu-help">${escapeHTML(stateHelp(state))}</span>
-                <span class="joorney-mode-menu-pills">${pills}</span>
+                ${hasCount ? `<span class="joorney-mode-menu-count">${escapeHTML(countText)}</span>` : ''}
             </span>
+            ${isCurrent ? iconHTML('check') : ''}
         </button>
     `;
 }
 
 function menuBodyHTML(menu) {
-    const { feature, settings } = menu;
+    const { feature, settings, activating } = menu;
     const name = featureName(feature);
+    const states = activating ? STATES.filter((state) => state !== FEATURE_STATE.DEACTIVATED) : STATES;
     // Changing the default keeps the exceptions, so they flip
     const exceptions = listHosts(settings).some((h) => getListingHosts(settings, h, feature.id).length > 0);
-    const flip = exceptions
-        ? `<p class="joorney-mode-menu-foot">${iconHTML('info')}<span>${escapeHTML(t('optionsHome_modeFlip'))}</span></p>`
-        : '';
+    const flip = exceptions ? `<p class="joorney-mode-menu-foot">${escapeHTML(t('optionsHome_modeFlip'))}</p>` : '';
     return `
         <div class="joorney-mode-menu-title" aria-hidden="true">${escapeHTML(name)}</div>
-        ${STATES.map((state) => optionHTML(state, menu)).join('')}
+        ${states.map((state) => optionHTML(state, menu)).join('')}
         ${flip}
     `;
 }
@@ -105,7 +102,8 @@ export function closeModeMenu({ focusTrigger = false } = {}) {
     onClose?.();
 }
 
-export function openModeMenu({ trigger, feature, settings, onClose }) {
+// activating: the feature is deactivated and the button says Activate, so staying deactivated is no choice
+export function openModeMenu({ trigger, feature, settings, activating = false, onClose }) {
     if (current?.trigger === trigger) {
         closeModeMenu({ focusTrigger: true });
         return undefined;
@@ -117,7 +115,7 @@ export function openModeMenu({ trigger, feature, settings, onClose }) {
     element.className = 'joorney-mode-menu';
     element.setAttribute('role', 'menu');
     element.setAttribute('aria-label', featureName(feature));
-    current = { element, trigger, feature, settings, state, onClose };
+    current = { element, trigger, feature, settings, state, activating, onClose };
     element.innerHTML = menuBodyHTML(current);
 
     const onMenuClick = (event) => {

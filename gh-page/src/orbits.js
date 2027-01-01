@@ -1,7 +1,7 @@
 import { escapeHTML } from '../../src/html_generator.js';
-import { categoryName, featureName } from '../../src/utils/i18n.js';
+import { categoryName } from '../../src/utils/i18n.js';
 import { iconHTML } from '../../src/utils/icons.js';
-import { featureURL, RUNBOT_CATEGORY } from './features.js';
+import { featureURL, RUNBOT_CATEGORY, shownName } from './features.js';
 
 /**
  * The planet of the home page and its orbits, one per category. The drawing is in index.html and index.css, in units
@@ -45,7 +45,7 @@ export function renderOrbits(features) {
             const rank = isLeft ? k : list.length - 1 - k;
             const delay = 0.08 + 0.08 * index + 0.035 * rank;
             const style = `--rx: ${rx}; --ry: ${ry}; --angle: ${places[k]}deg; --from: ${isLeft ? 205 : -25}deg; --delay: ${delay.toFixed(3)}`;
-            return `<a class="site-moon" href="${escapeHTML(featureURL(feature.id))}" style="${style}">${iconHTML(feature.icon, { filled: true })}<span>${escapeHTML(featureName(feature))}</span></a>`;
+            return `<a class="site-moon" href="${escapeHTML(featureURL(feature.id))}" style="${style}">${iconHTML(feature.icon, { filled: true })}<span>${escapeHTML(shownName(feature))}</span></a>`;
         });
         return `<span class="site-orbit-label" style="--ry: ${ry}; --delay: ${(0.12 + 0.09 * index).toFixed(2)}">${escapeHTML(label)}</span>${items.join('')}`;
     }).join('');
