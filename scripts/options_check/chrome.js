@@ -14,8 +14,8 @@ import { ACTIONS } from './actions.js';
 /**
  * Loaded before the real options page or popup by scripts/options_check/index.js: a browser, some settings, and what
  * the check looks for in the page.
- * In the address: 'with' lists the settings to turn on (dev, advanced) and 'tours' to leave the tours to do,
- * 'situation' is the tab of the popup.
+ * In the address: 'with' lists the settings to turn on (dev, advanced), 'tours' to leave the tours to do,
+ * 'homeTourDone' for all but the one of Home, and 'announcementClosed'; 'situation' is the tab of the popup.
  */
 
 const params = new URLSearchParams(location.search);
@@ -59,13 +59,20 @@ chromeStub.storage.sync.set({
     optionsAdvancedHostView: options.includes('advanced'),
 });
 // Done tours: their panel would cover the page
-const toursDone = Object.values(tours).flatMap(({ id, version }) => [
-    [id, true],
-    [`${id}_version`, version],
-]);
+const isTourDone = ({ id }) =>
+    !options.includes('tours') || (options.includes('homeTourDone') && id === 'tour_hostControls');
+const toursDone = Object.values(tours)
+    .filter(isTourDone)
+    .flatMap(({ id, version }) => [
+        [id, true],
+        [`${id}_version`, version],
+    ]);
 chromeStub.storage.local.set({
     offs: situation.disabled ? [situation.origin] : [],
-    ...(options.includes('tours') ? {} : Object.fromEntries(toursDone)),
+    ...Object.fromEntries(toursDone),
+    ...(options.includes('announcementClosed') && {
+        journey_announces: { [Object.values(announces).at(-1).hash]: true },
+    }),
 });
 Object.assign(chromeStub.storage.sync, { QUOTA_BYTES: 102_400, QUOTA_BYTES_PER_ITEM: 8192 });
 Object.assign(chromeStub.storage.local, { QUOTA_BYTES: 10_485_760 });

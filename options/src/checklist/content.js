@@ -78,14 +78,10 @@ export default class ChecklistContent {
         this.container.dataset.interactive = 'true';
         this.updateSteps(this.tour.steps, tourStore);
 
-        const tourState = tourStore[this.tour.id];
-        const lastTourVersion = tourStore[`${this.tour.id}_version`];
-        const tourVersion = this.tour.version;
-
         this.loaded = true;
         await Checklist.panel.refresh();
         if (run !== this.loadRun) return;
-        Checklist.manager.toggle(!tourState || lastTourVersion < tourVersion);
+        await Checklist.manager.openOnce();
     }
 
     isTourProgressComplete() {

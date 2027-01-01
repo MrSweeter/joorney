@@ -6,7 +6,6 @@ import { applyI18n, initI18n, t } from '../src/utils/i18n.js';
 import { iconHTML } from '../src/utils/icons.js';
 import { refreshMigrationBadge } from './import_export.js';
 import { PAGES } from './menu.js';
-import { getNextTourID } from './src/checklist/index.js';
 import ChecklistManager from './src/checklist/manager.js';
 import { isRouteLink, loadManifest, loadMenus, navigate, parseRoute, routeURL } from './src/layout.js';
 import { UI_EVENTS } from './src/ui/events.js';
@@ -22,7 +21,7 @@ async function onDOMContentLoaded() {
     const announce = await getAnnounce({ includeClosed: true });
     await refreshSupportedVersions();
 
-    await loadOptionMenus(announce?.closed ? undefined : announce);
+    loadOptionMenus(announce?.closed ? undefined : announce);
     refreshMigrationBadge().catch((e) => Console.warn(e));
 
     const searchParams = new URLSearchParams(window.location.search);
@@ -44,16 +43,15 @@ function toggleTechnicalMenus(force = undefined) {
     }
 }
 
-async function loadOptionMenus(announce) {
-    const defaultMenu = await getDefaultMenu(PAGES, announce);
+function loadOptionMenus(announce) {
+    const defaultMenu = getDefaultMenu(PAGES, announce);
     // Route parameters of the opened URL (e.g. ?page=page-feature&feature=<id>), for that page only
     const route = parseRoute();
-    // Opened without a route, on the page of the next tour: that page may need params (the feature page)
-    const params = route.page === defaultMenu.id ? route.params : route.page ? {} : (defaultMenu.tourParams ?? {});
+    const params = route.page === defaultMenu.id ? route.params : {};
     loadMenus(PAGES, defaultMenu, (page) => updateMenuTour(page.tour), params);
 }
 
-async function getDefaultMenu(pageMenus, announce) {
+function getDefaultMenu(pageMenus, announce) {
     // Reopened page after a reload (language change, link to a page)
     const pageParam = parseRoute().page;
     const pageMenu = pageParam && pageMenus.find((m) => m.id === pageParam);
@@ -64,11 +62,7 @@ async function getDefaultMenu(pageMenus, announce) {
         if (menu) return menu;
     }
 
-    const defaultMenuTour = await getNextTourID();
-    const defaultMenu =
-        pageMenus.find((m) => (defaultMenuTour ? m.tour === defaultMenuTour : m.default)) ?? pageMenus[0];
-
-    return defaultMenu;
+    return pageMenus.find((m) => m.default) ?? pageMenus[0];
 }
 
 function updateMenuTour(tourID) {

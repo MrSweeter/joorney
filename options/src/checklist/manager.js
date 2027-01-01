@@ -1,6 +1,7 @@
+import { StorageLocal } from '../../../src/utils/browser.js';
 import ChecklistContent from './content.js';
 import Guide from './guide.js';
-import { Checklist } from './index.js';
+import { Checklist, getNextTourID, panelStore } from './index.js';
 import ChecklistPanel from './panel.js';
 
 // A page can announce its tour before the checklist is loaded
@@ -68,6 +69,14 @@ export default class ChecklistManager {
     destroy() {
         window.removeEventListener('resize', this.onWindowResize);
         document.removeEventListener('keydown', this.onKeyDown);
+    }
+
+    // Once per device: afterwards only its button opens it, whose dot tells that tours remain
+    async openOnce() {
+        const { checklist_opened: opened } = await StorageLocal.get(panelStore);
+        if (opened || !(await getNextTourID())) return;
+        await StorageLocal.set({ checklist_opened: true });
+        this.toggle(true);
     }
 
     toggle(isOpen) {
