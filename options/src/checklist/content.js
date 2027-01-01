@@ -1,9 +1,31 @@
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { Console, StorageLocal } from '../../../src/utils/browser.js';
 import { t } from '../../../src/utils/i18n.js';
+import { iconHTML } from '../../../src/utils/icons.js';
 import { sleep } from '../../../src/utils/util.js';
 import { Checklist } from './index.js';
 import { tours } from './tour.js';
+
+// Their target only exists on some features, or once the feature is active: ticked by hand on the others
+const ALSO_BY_HAND = ['step_feature_settings', 'step_feature_where'];
+
+// A step nothing on the page completes (no 'run' trigger) is ticked by hand
+const isByHand = (step) => ALSO_BY_HAND.includes(step.id) || !step.trigger?.some((trigger) => trigger.run);
+
+export function stepHTML(step, done, { interactive = false } = {}) {
+    const byHand = interactive && !done && isByHand(step);
+    return `
+        <div class="checklist-item${done ? ' is-done' : ''}"${interactive ? ` id="${step.id}"` : ''}>
+            <span class="checklist-mark">${done ? iconHTML('check') : ''}</span>
+            <div>
+                <p>${escapeHTML(t(step.nameKey))}</p>
+                <span class="joorney-visually-hidden" data-role="sr">${done ? escapeHTML(t('checklist_tourDone')) : ''}</span>
+                ${step.descriptionKey ? `<small>${escapeHTML(t(step.descriptionKey))}</small>` : ''}
+                ${byHand ? `<button type="button" class="joorney-link-btn" data-action="mark">${escapeHTML(t('checklist_markDone'))}</button>` : ''}
+            </div>
+        </div>
+    `;
+}
 
 export default class ChecklistContent {
     constructor(id) {
@@ -81,8 +103,8 @@ export default class ChecklistContent {
     updateSteps(steps, tourStore) {
         this.container.innerHTML = `
             <div class="joorney-cl-tools">
-                <button type="button" class="joorney-cl-link" data-action="mark-all" title="${escapeHTML(t('checklist_markAllDone_tooltip'))}">${escapeHTML(t('checklist_markAllDone'))}</button>
-                <button type="button" class="joorney-cl-link" data-action="restart">${escapeHTML(t('checklist_restart'))}</button>
+                <button type="button" class="joorney-link-btn" data-action="mark-all" title="${escapeHTML(t('checklist_markAllDone_tooltip'))}">${escapeHTML(t('checklist_markAllDone'))}</button>
+                <button type="button" class="joorney-link-btn" data-action="restart">${escapeHTML(t('checklist_restart'))}</button>
             </div>
             <div class="joorney-cl-steplist"></div>
         `;
@@ -101,15 +123,7 @@ export default class ChecklistContent {
     }
 
     createStep(step, done) {
-        const stepElement = stringToHTML(`
-			<div class="checklist-item">
-				<input type="checkbox" id="${step.id}" ${done ? 'checked' : ''} ${done ? 'disabled' : ''} />
-				<label for="${step.id}">
-					<p class="m-0">${escapeHTML(t(step.nameKey))}</p>
-					${step.descriptionKey ? `<small class="text-muted">${escapeHTML(t(step.descriptionKey))}</small>` : ''}
-				</label>
-			</div>
-		`);
+        const stepElement = stringToHTML(stepHTML(step, done, { interactive: true }).trim());
         this.container.querySelector('.joorney-cl-steplist').appendChild(stepElement);
         if (!done) this.loadTrigger(step);
     }
@@ -136,19 +150,19 @@ export default class ChecklistContent {
                 if (!e.target.closest?.(trigger.selector)) return;
                 if (trigger.conditional && !trigger.conditional(e)) return;
                 // A later step of the tour waits for the previous ones
-                if (document.getElementById(step.id)?.parentElement.classList.contains('locked')) return;
+                if (document.getElementById(step.id)?.classList.contains('locked')) return;
                 next();
             };
             added.push([trigger.run, handler]);
             document.addEventListener(trigger.run, handler, true);
         }
 
-        document.getElementById(step.id).onchange = (e) => {
-            if (e.target.checked) next();
-            else {
-                if (!this.doneSteps.delete(step.id)) return;
-                this.progressStatePct -= step.progression ?? this.progressInc;
-            }
+        const mark = document.getElementById(step.id).querySelector('[data-action="mark"]');
+        if (!mark) return;
+        mark.onclick = () => {
+            // The button goes away once the step is done
+            this.container.querySelector('[data-action="restart"]').focus();
+            next();
         };
     }
 
@@ -162,9 +176,11 @@ export default class ChecklistContent {
         // Gone with the page while the storage was written
         const stepElement = document.getElementById(step.id);
         if (stepElement) {
-            stepElement.setAttribute('disabled', true);
-            stepElement.checked = true;
-            stepElement.parentElement.classList.remove('locked');
+            stepElement.classList.remove('locked');
+            stepElement.classList.add('is-done');
+            stepElement.querySelector('.checklist-mark').innerHTML = iconHTML('check');
+            stepElement.querySelector('[data-role="sr"]').textContent = t('checklist_tourDone');
+            stepElement.querySelector('[data-action="mark"]')?.remove();
         }
 
         this.progressStatePct += step.progression ?? this.progressInc;
@@ -196,20 +212,13 @@ export default class ChecklistContent {
     }
 
     unlockStep(step) {
-        // A done step stays ticked and locked
+        // A done step stays locked
         if (this.doneSteps.has(step.id)) return;
-        const stepElement = document.getElementById(step.id);
-        if (!stepElement) return;
-        stepElement.removeAttribute('disabled');
-        const parentElement = stepElement.parentElement;
-        parentElement.classList.remove('locked');
+        document.getElementById(step.id)?.classList.remove('locked');
     }
 
     lockStep(step) {
-        const stepElement = document.getElementById(step.id);
-        stepElement.setAttribute('disabled', true);
-        const parentElement = stepElement.parentElement;
-        parentElement.classList.add('locked');
+        document.getElementById(step.id).classList.add('locked');
     }
 
     async completeTour() {
@@ -217,12 +226,14 @@ export default class ChecklistContent {
         // Walked or done by hand: the panel shows the tour as done and takes the focus back from the walk
         if (Checklist.guide?.isActive()) Checklist.guide.close({ reopenPanel: true });
         else await Checklist.panel?.refresh();
+        Checklist.guide?.forget(this.tour.id);
     }
 
     async restart() {
         await StorageLocal.remove(Object.keys(this.tour.store));
         Checklist.guide?.forget(this.tour.id);
         await this.load();
+        Checklist.guide?.start(this);
     }
 }
 

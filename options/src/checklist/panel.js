@@ -4,11 +4,12 @@ import { iconHTML } from '../../../src/utils/icons.js';
 import { sleep } from '../../../src/utils/util.js';
 import { PAGES } from '../../menu.js';
 import { getCurrentPage, navigate, parseRoute } from '../layout.js';
+import { stepHTML } from './content.js';
 import { Checklist, getOnboardingProgressData, TOUR_ORDER } from './index.js';
 import { tours } from './tour.js';
 
 /**
- * "Get started with Joorney": one row per tour (done, in progress, not started) with its Start/Resume button,
+ * "Get started with Joorney": one row per tour (done, in progress, not started), its title starts or resumes it,
  * and the steps of a tour when its row is expanded. The rows are built once: the steps of the tour of the
  * current page are interactive (see content.js), the others are a read-only summary.
  */
@@ -24,23 +25,22 @@ export default class ChecklistPanel {
         for (const id of TOUR_ORDER) {
             const tour = tours[id];
             if (!tour) continue;
-            const row = stringToHTML(`
+            const row = stringToHTML(
+                `
                 <div class="joorney-cl-tour" data-tour="${id}">
                     <div class="joorney-cl-tour-main">
-                        <span class="joorney-cl-tour-icon" data-role="state">${iconHTML('play_arrow', { filled: true })}</span>
-                        <button type="button" class="joorney-disclosure joorney-cl-tour-toggle" data-action="toggle" aria-expanded="false" aria-controls="joorney_cl_steps_${id}">
-                            <span class="joorney-cl-tour-text">
-                                <span class="joorney-cl-tour-title">${escapeHTML(t(tour.titleKey))}</span>
-                                <span class="joorney-visually-hidden" data-role="sr"></span>
-                                <span class="joorney-cl-tour-desc" data-role="desc"></span>
-                            </span>
+                        <button type="button" class="joorney-cl-tour-title" data-action="start">${escapeHTML(t(tour.titleKey))}</button>
+                        <span class="joorney-cl-tour-state" data-role="state"></span>
+                        <button type="button" class="joorney-icon-btn joorney-cl-tour-toggle" data-action="toggle" aria-expanded="false" aria-controls="joorney_cl_steps_${id}"
+                            title="${escapeHTML(t('checklist_toggleSteps', t(tour.titleKey)))}" aria-label="${escapeHTML(t('checklist_toggleSteps', t(tour.titleKey)))}">
                             ${iconHTML('expand_more', { classes: 'joorney-cl-chevron' })}
                         </button>
-                        <button type="button" class="joorney-cl-start" data-action="start"></button>
                     </div>
+                    <p class="joorney-cl-tour-desc">${escapeHTML(t(tour.descriptionKey))}</p>
                     <div class="joorney-cl-steps" id="joorney_cl_steps_${id}" data-tour="${id}" hidden></div>
                 </div>
-            `);
+            `.trim()
+            );
             this.list.appendChild(row);
         }
         const actions = {
@@ -77,34 +77,14 @@ export default class ChecklistPanel {
             total++;
             if (isDone) done++;
 
-            row.classList.toggle('is-done', isDone);
-            row.classList.toggle('is-current', isCurrent);
-            row.querySelector('[data-role="desc"]').textContent = [
-                t(tour.descriptionKey),
-                isCurrent && stepsDone > 0
-                    ? t('checklist_tourStepsDone', stepsDone, stepIDs.length)
-                    : t('checklist_tourSteps', stepIDs.length),
-            ].join(' ');
-            row.querySelector('[data-role="state"]').innerHTML = iconHTML(isDone ? 'check' : 'play_arrow', {
-                filled: true,
-            });
-            row.querySelector('.joorney-cl-tour-toggle').setAttribute(
+            let state = stepIDs.length === 1 ? t('checklist_tourStepOne') : t('checklist_tourSteps', stepIDs.length);
+            if (isDone) state = t('checklist_tourDone');
+            else if (isCurrent && stepsDone > 0) state = t('checklist_tourStepsDone', stepsDone, stepIDs.length);
+            row.querySelector('[data-role="state"]').textContent = state;
+            row.querySelector('[data-action="start"]').setAttribute(
                 'aria-label',
-                t('checklist_toggleSteps', t(tour.titleKey))
+                isCurrent ? t('checklist_resumeTour', t(tour.titleKey)) : t('checklist_startTour', t(tour.titleKey))
             );
-
-            const start = row.querySelector('[data-action="start"]');
-            start.hidden = isDone;
-            if (!isDone) {
-                const resume = isCurrent;
-                start.innerHTML = `${iconHTML('play_arrow', { filled: true })}${escapeHTML(resume ? t('checklist_resume') : t('checklist_start'))}`;
-                start.setAttribute(
-                    'aria-label',
-                    resume ? t('checklist_resumeTour', t(tour.titleKey)) : t('checklist_startTour', t(tour.titleKey))
-                );
-            }
-            // The check icon is decorative: say the state too
-            row.querySelector('[data-role="sr"]').textContent = isDone ? t('checklist_tourDone') : '';
 
             // Read-only summary of the other tours, refreshed while it is open
             if (!row.querySelector('.joorney-cl-steps').hidden) this.renderSummary(row, store);
@@ -135,16 +115,7 @@ export default class ChecklistPanel {
         if (steps.dataset.interactive === 'true') return;
         const tour = tours[row.dataset.tour];
         steps.innerHTML = Object.values(tour.steps)
-            .map(
-                (step) => `
-                <div class="checklist-item">
-                    <input type="checkbox" disabled ${store[step.id] ? 'checked' : ''} aria-label="${escapeHTML(t(step.nameKey))}" />
-                    <label>
-                        <p class="m-0">${escapeHTML(t(step.nameKey))}</p>
-                        ${step.descriptionKey ? `<small>${escapeHTML(t(step.descriptionKey))}</small>` : ''}
-                    </label>
-                </div>`
-            )
+            .map((step) => stepHTML(step, store[step.id]))
             .join('');
     }
 
