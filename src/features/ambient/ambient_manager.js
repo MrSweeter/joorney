@@ -3,6 +3,8 @@ import { StorageSync } from '../../utils/browser.js';
 import { ambients } from './ambient.js';
 import configuration from './configuration.js';
 
+const COUNTDOWN_ID = 'new-year-evt';
+
 export default class AmbientManager {
     static async computeEvents() {
         const ambient_dates = {};
@@ -107,6 +109,18 @@ export default class AmbientManager {
             date1.getMonth() === date2.getMonth() &&
             date1.getDate() === date2.getDate()
         );
+    }
+
+    /** When another ambient can play on a home menu left open: the next day, or at the start of the countdown */
+    async getNextChange(date, ambient) {
+        // The countdown ends on the next day, with the new year: nothing to change before the day after
+        const nextDay = new Date(ambient?.id === COUNTDOWN_ID ? ambient.date_to : date);
+        nextDay.setHours(24, 0, 0, 0);
+        const { ambientStatus } = await StorageSync.get({ ambientStatus: {} });
+        const countdown = ambients.event.ambients.find(({ id }) => id === COUNTDOWN_ID);
+        const start = new Date(countdown.date_from);
+        const isNext = start > date && start < nextDay && this.isEnable(ambientStatus, countdown);
+        return isNext ? start : nextDay;
     }
 
     isEnable(ambientStatus, ambient) {

@@ -2,7 +2,7 @@ import { getAmbientStamps, setAmbientStamps } from '../../api/local.js';
 import ContentFeature from '../../generic/content.js';
 import { ensureJoorneyStyle } from '../../html_generator.js';
 import { isStillSameWebsite } from '../../utils/authorize.js';
-import { StorageSync } from '../../utils/browser.js';
+import { Console, StorageSync } from '../../utils/browser.js';
 import Confetti from '../../utils/confetti.js';
 import { isFestive } from './ambient.js';
 import AmbientLoader from './ambient_loader.js';
@@ -13,6 +13,10 @@ import { FESTIVE_SCENES } from './festive/index.js';
 import FestiveStage from './festive/stage.js';
 import { tileSnowCSS } from './tile_snow.js';
 
+const FADE = 600;
+// The timers stop while the computer sleeps: the time left is read again at this pace
+const TIME_CHECK = 60_000;
+
 export default class AmbientContentFeature extends ContentFeature {
     constructor() {
         super(configuration);
@@ -20,19 +24,69 @@ export default class AmbientContentFeature extends ContentFeature {
         this.layer = undefined;
         this.snowStyle = undefined;
         this.stage = undefined;
+        this.homeObserver = undefined;
+        this.nextTimer = undefined;
+        this.onVisible = undefined;
     }
 
     async loadFeature(url) {
         await this.addTileSnow();
 
         if (!(await isStillSameWebsite(2000, url))) return;
-        if (!this.isOdooHome()) return;
+        if (this._unloaded) return;
+        this.observeHomeMenu();
+        await this.playAmbient({ isPageLoad: true });
+    }
 
+    // [ODOO] 17.0+ sets this class when the home menu opens, and removes it when it closes: no page load then
+    observeHomeMenu() {
+        const isOpen = () => document.body.classList.contains('o_home_menu_background');
+        let wasOpen = isOpen();
+        this.homeObserver = new MutationObserver(() => {
+            if (this.unloadIfOrphaned()) return;
+            if (isOpen() === wasOpen) return;
+            wasOpen = !wasOpen;
+            if (wasOpen) this.playAmbient().catch((ex) => Console.warn(ex));
+            else this.stopFestive();
+        });
+        this.homeObserver.observe(document.body, { attributeFilter: ['class'] });
+    }
+
+    async playAmbient({ isPageLoad = false } = {}) {
+        if (!this.isOdooHome()) return;
+        // Nobody sees a tab in the background: its show would be over, and counted, before the first look
+        if (document.hidden) {
+            this.playWhenVisible({ isPageLoad });
+            return;
+        }
         const now = new Date();
         const ambient = await this.manager.getAmbientForDate(now);
-        if (!ambient || this._unloaded) return;
-        if (isFestive(ambient)) await this.playFestive(ambient, now);
-        else this.playSeason(ambient);
+        await this.waitForNextChange(now, ambient);
+        // Closed or unloaded meanwhile
+        if (this._unloaded || !this.isOdooHome()) return;
+        if (ambient && isFestive(ambient)) {
+            await this.playFestive(ambient, now);
+            return;
+        }
+        // The still design of the day before
+        if (this.stage) this.fadeLayer();
+        // Discreet and long: not again each time the home menu opens
+        if (ambient && isPageLoad) this.playSeason(ambient);
+    }
+
+    playWhenVisible(options) {
+        this.forgetVisible();
+        this.onVisible = () => {
+            if (document.hidden) return;
+            this.forgetVisible();
+            if (!this.unloadIfOrphaned()) this.playAmbient(options).catch((ex) => Console.warn(ex));
+        };
+        document.addEventListener('visibilitychange', this.onVisible);
+    }
+
+    forgetVisible() {
+        document.removeEventListener('visibilitychange', this.onVisible);
+        this.onVisible = undefined;
     }
 
     playSeason(season) {
@@ -46,6 +100,7 @@ export default class AmbientContentFeature extends ContentFeature {
         const data = festiveData(ambient, now, await getAmbientStamps());
         if (this._unloaded) return;
 
+        this.fadeLayer();
         this.createLayer(place === 'over');
         if (!this.layer) return;
         const grid = document.querySelector('.o_apps');
@@ -57,6 +112,45 @@ export default class AmbientContentFeature extends ContentFeature {
         if (!this.stage.play(create(data), place)) return;
 
         if (data.stamps) await setAmbientStamps(data.stamps.map(({ isFresh: _isFresh, ...stamp }) => stamp));
+    }
+
+    // A home menu can be left open until another ambient
+    async waitForNextChange(now, ambient) {
+        const next = await this.manager.getNextChange(now, ambient);
+        clearTimeout(this.nextTimer);
+        if (this._unloaded) return;
+        const wait = () => {
+            this.nextTimer = setTimeout(
+                () => {
+                    if (this.unloadIfOrphaned()) return;
+                    if (Date.now() < next) wait();
+                    else this.playAmbient().catch((ex) => Console.warn(ex));
+                },
+                Math.min(next - Date.now(), TIME_CHECK)
+            );
+        };
+        wait();
+    }
+
+    stopFestive() {
+        clearTimeout(this.nextTimer);
+        this.forgetVisible();
+        this.stage?.stop();
+        this.stage = undefined;
+        this.layer?.remove();
+        this.layer = undefined;
+    }
+
+    // A still design makes way for the next ambient
+    fadeLayer() {
+        const { stage, layer } = this;
+        this.stage = undefined;
+        this.layer = undefined;
+        if (!layer) return;
+        layer.animate({ opacity: [1, 0] }, { duration: FADE, fill: 'forwards' }).finished.finally(() => {
+            stage?.stop();
+            layer.remove();
+        });
     }
 
     // On any page: the home menu may be opened later, without a page load
@@ -108,10 +202,9 @@ export default class AmbientContentFeature extends ContentFeature {
 
     unload() {
         super.unload();
-        this.stage?.stop();
-        this.stage = undefined;
-        this.layer?.remove();
-        this.layer = undefined;
+        this.homeObserver?.disconnect();
+        this.homeObserver = undefined;
+        this.stopFestive();
         this.snowStyle?.remove();
         this.snowStyle = undefined;
     }
