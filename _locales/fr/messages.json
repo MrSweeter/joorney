@@ -1439,7 +1439,7 @@
         "message": "Versions"
     },
     "checklist_tourVersions_description": {
-        "message": "Choisissez les versions dans lesquelles utiliser Joorney !"
+        "message": "Choisissez les versions d'Odoo sur lesquelles Joorney fonctionne."
     },
     "checklist_tourToasts_title": {
         "message": "Notifications"
@@ -1951,12 +1951,6 @@
     "optionsThemeSwitch_darkStop": {
         "message": "Sombre jusqu'à"
     },
-    "optionsVersions_versions": {
-        "message": "Versions Odoo"
-    },
-    "optionsVersions_development": {
-        "message": "Développement Odoo"
-    },
     "optionsVersions_versionTitle": {
         "message": "[Version Odoo] $version$",
         "placeholders": {
@@ -1966,32 +1960,16 @@
             }
         }
     },
-    "optionsVersions_compatibility": {
-        "message": "Compatibilité"
-    },
     "optionsVersions_subtitle": {
-        "message": "Choisissez les versions d'Odoo sur lesquelles Joorney agit et voyez quelle fonctionnalité tourne sur quelle version."
+        "message": "Joorney n'agit que sur les bases dont la version est activée."
     },
-    "optionsVersions_versionsHelp": {
-        "message": "Joorney n'agit que sur les bases tournant sur une version sélectionnée. Les versions sont enregistrées dès que vous cliquez."
-    },
-    "optionsVersions_groupStable": {
-        "message": "Stables"
-    },
-    "optionsVersions_groupIntermediate": {
-        "message": "Intermédiaires (saas)"
-    },
-    "optionsVersions_groupDev": {
-        "message": "Développement"
+    "optionsVersions_switchColumn": {
+        "message": "Activez ou désactivez une version",
+        "description": "Versions page: header of the first column of the compatibility table, above the feature names; each other column has a switch"
     },
     "optionsVersions_devNote": {
-        "message": "Les versions de développement ne font pas partie de la matrice de compatibilité ci-dessous."
-    },
-    "optionsVersions_compatibilityHelp": {
-        "message": "Chaque fonctionnalité et les versions d'Odoo qu'elle supporte. Les colonnes des versions non sélectionnées sont grisées."
-    },
-    "optionsVersions_feature": {
-        "message": "Fonctionnalité"
+        "message": "Version de développement. Hors du tableau : une fonctionnalité peut y casser à tout moment.",
+        "description": "Versions page: help above the switches of the development versions"
     },
     "optionsVersions_matrixLabel": {
         "message": "Matrice de compatibilité"
@@ -2004,15 +1982,6 @@
     },
     "optionsVersions_unsupported": {
         "message": "Non supportée"
-    },
-    "optionsVersions_legendSupported": {
-        "message": "Supportée"
-    },
-    "optionsVersions_legendUnsupported": {
-        "message": "Non supportée"
-    },
-    "optionsVersions_legendUnselected": {
-        "message": "Version non sélectionnée"
     },
     "optionsNotifications_showMe": {
         "message": "Montrer"
