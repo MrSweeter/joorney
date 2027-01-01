@@ -1065,16 +1065,6 @@
         "message": "All rights reserved:",
         "description": "Options footer, followed by the \"Joorney\" link"
     },
-    "options_announce_newIn": {
-        "message": "New in $version$",
-        "description": "Announcement banner: chip of a release announcement",
-        "placeholders": {
-            "version": {
-                "content": "$1",
-                "example": "2.8"
-            }
-        }
-    },
     "options_announce_label_release": {
         "message": "Release announcement",
         "description": "Announcement banner: accessible name of a release announcement"
@@ -1118,8 +1108,8 @@
         "description": "Announcement banner: close button"
     },
     "options_announce_restore": {
-        "message": "Announcements",
-        "description": "Options footer: link showing the closed announcement again"
+        "message": "Announcement",
+        "description": "Options navbar: button showing or hiding the announcement"
     },
     "options_confirmImport": {
         "message": "Do you confirm the file upload?",

@@ -847,15 +847,6 @@
     "options_allRightsReserved": {
         "message": "Tous droits réservés :"
     },
-    "options_announce_newIn": {
-        "message": "Nouveauté $version$",
-        "placeholders": {
-            "version": {
-                "content": "$1",
-                "example": "2.8"
-            }
-        }
-    },
     "options_announce_label_release": {
         "message": "Annonce de version"
     },
@@ -890,7 +881,8 @@
         "message": "Fermer l'annonce"
     },
     "options_announce_restore": {
-        "message": "Annonces"
+        "message": "Annonce",
+        "description": "Options navbar: button showing or hiding the announcement"
     },
     "options_confirmImport": {
         "message": "Confirmer l'import du fichier ?"
