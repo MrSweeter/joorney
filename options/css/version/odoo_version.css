@@ -1,179 +1,106 @@
-/* Versions page: options/pages/version */
+/* Compatibility table of the Versions page and of the website */
 
-.joorney-versions-group {
-    margin: 0 0 18px;
-}
-
-.joorney-panel > .joorney-versions-group:last-child {
-    margin-bottom: 0;
-}
-
-.joorney-versions-heading {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin: 0 0 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--joorney-text-muted);
-}
-
-.joorney-versions-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.joorney-version-chip {
-    position: relative;
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    height: 36px;
-    padding: 0 14px 0 10px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--joorney-text-muted);
-    cursor: pointer;
-    background: var(--joorney-surface);
-    border: 1px solid var(--joorney-border-strong);
-    border-radius: 18px;
-}
-
-.joorney-version-chip:hover {
-    border-color: var(--joorney-navy);
-}
-
-.joorney-version-chip:has(input:checked) {
-    font-weight: 500;
-    color: #fff;
-    background: var(--joorney-navy);
-    border-color: var(--joorney-navy);
-}
-
-.joorney-version-chip:has(input:focus-visible) {
-    outline: 2px solid var(--joorney-focus);
-    outline-offset: 2px;
-}
-
-.joorney-version-chip input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-}
-
-.joorney-version-chip .joorney-icon {
-    font-size: 18px;
-}
-
-.joorney-version-chip input:checked ~ .joorney-icon {
-    font-variation-settings: "FILL" 1;
-}
-
-/*#region Matrix */
+/* Relative: the texts for screen readers are absolute, they would widen the page past the box that scrolls */
 .joorney-versions-box {
-    /* clip, not hidden: hidden makes a scroll container and breaks the sticky header */
-    overflow: clip;
-    border: 1px solid var(--joorney-border);
-    border-radius: var(--joorney-radius-card);
+    position: relative;
+    overflow-x: auto;
 }
 
 .joorney-versions-matrix {
     width: 100%;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--joorney-text);
-    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
 }
 
 .joorney-versions-matrix th,
 .joorney-versions-matrix td {
-    padding: 8px 2px;
+    min-width: 48px;
+    height: 36px;
+    padding: 0;
+    font-weight: 400;
     text-align: center;
     white-space: nowrap;
-    border-bottom: 1px solid var(--joorney-hover);
-}
-
-.joorney-versions-matrix thead th {
-    position: sticky;
-    /* Below the sticky options navbar (min-height 64px + border) */
-    top: 65px;
-    z-index: 2;
-    font-size: 13px;
-    font-weight: 500;
-    /* Vertical labels of different lengths start from the same baseline */
-    vertical-align: bottom;
-    background: var(--joorney-ground);
     border-bottom: 1px solid var(--joorney-border);
 }
 
-.joorney-versions-label {
-    container-type: inline-size;
+.joorney-versions-matrix thead th {
+    color: var(--joorney-text-soft);
 }
 
-/* Many versions: the column gets narrower than its longest label (NN.N), write it vertically */
-@container (max-width: 2.5em) {
-    .joorney-versions-label span {
-        display: inline-block;
-        writing-mode: vertical-rl;
-        transform: rotate(180deg);
-    }
-}
-
-.joorney-versions-matrix thead th.is-selected {
-    color: #fff;
-    background: var(--joorney-navy);
-}
-
-.joorney-versions-matrix thead th.is-unselected {
-    color: var(--joorney-text-muted);
+.joorney-versions-matrix thead th[data-col] {
+    height: 64px;
 }
 
 /* Labels carry no "saas-" prefix: each stable x.0 version opens a group of columns instead */
 .joorney-versions-matrix .is-stable {
-    border-left: 2px solid var(--joorney-border);
+    border-left: 1px solid var(--joorney-border);
 }
 
-/* On the navy selected header, the light border would disappear */
-.joorney-versions-matrix thead th.is-stable.is-selected {
-    border-left-color: rgb(255 255 255 / 40%);
+.joorney-versions-matrix thead th.is-stable {
+    font-weight: 500;
+    color: var(--joorney-text);
 }
 
 .joorney-versions-matrix .joorney-versions-feature {
-    width: 200px;
-    padding-inline: 10px;
-    font-weight: 500;
-    text-align: left;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 240px;
+    max-width: 300px;
+    padding-right: 12px;
+    text-align: start;
     white-space: normal;
-    background: var(--joorney-surface);
+    background: #fff;
 }
 
 .joorney-versions-matrix thead .joorney-versions-feature {
-    background: var(--joorney-ground);
+    color: var(--joorney-text-muted);
+}
+
+.joorney-versions-matrix thead th.is-off,
+.joorney-versions-matrix td.is-off {
+    color: #7a8393;
+    background: var(--joorney-surface-soft);
+}
+
+.joorney-versions-matrix thead .joorney-switch {
+    display: block;
+    width: 32px;
+    height: 18px;
+    margin: 4px auto 0;
+}
+
+/* The smaller switch keeps the same area to click */
+.joorney-versions-matrix thead .joorney-switch::before {
+    inset: -8px -6px;
+}
+
+.joorney-versions-matrix thead .joorney-switch::after {
+    width: 14px;
+    height: 14px;
+}
+
+.joorney-versions-matrix thead .joorney-switch[aria-checked="true"]::after {
+    left: 16px;
 }
 
 .joorney-versions-fcell {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
 }
 
 .joorney-versions-ficon {
-    display: flex;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    background: var(--joorney-state-everywhere-tint);
-    border-radius: var(--joorney-radius-control);
+    width: 20px;
+    font-size: 18px;
+    text-align: center;
 }
 
 .joorney-versions-ficon .joorney-icon {
-    font-size: 18px;
+    font-size: inherit;
 }
 
 .joorney-versions-fcell a {
@@ -185,48 +112,45 @@
     text-decoration: underline;
 }
 
-.joorney-versions-matrix td.joorney-versions-unsupported,
-.joorney-versions-legend > .joorney-versions-unsupported {
+.joorney-versions-matrix td .joorney-icon {
+    font-size: 16px;
+}
+
+.joorney-versions-matrix td.joorney-versions-unsupported {
     color: var(--joorney-text-muted);
 }
 
-.joorney-versions-matrix td.is-unselected {
-    background: var(--joorney-ground);
+.joorney-versions-matrix td.joorney-versions-unsupported .joorney-icon {
+    font-size: 14px;
 }
 
-/* Whole row and whole column, same tint as the home matrix (the navy header keeps its colours) */
+.joorney-versions-matrix thead th.is-hc,
 .joorney-versions-matrix tbody .is-hc,
 .joorney-versions-matrix tbody tr:hover > td,
 .joorney-versions-matrix tbody tr:hover > th {
-    background-color: #e3eaf9;
+    background-color: var(--joorney-hover);
 }
 
-.joorney-versions-matrix td .joorney-icon {
-    font-size: 18px;
+.joorney-versions-dev {
+    margin-top: 24px;
 }
 
-.joorney-versions-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-    margin-top: 12px;
-    font-size: 13px;
-    color: var(--joorney-text-muted);
-}
-
-.joorney-versions-legend > span {
-    display: inline-flex;
-    gap: 4px;
+.joorney-versions-dev .joorney-opt {
     align-items: center;
 }
 
-.joorney-versions-swatch {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    background: var(--joorney-ground);
-    border: 1px solid var(--joorney-border-strong);
-    border-radius: 3px;
+.joorney-versions-dev .joorney-opt > .joorney-switch {
+    margin-top: 0;
 }
-/*#endregion */
+
+@media (max-width: 640px) {
+    .joorney-versions-matrix .joorney-versions-feature {
+        min-width: 152px;
+        max-width: 152px;
+        padding-right: 8px;
+    }
+
+    .joorney-versions-fcell {
+        gap: 8px;
+    }
+}

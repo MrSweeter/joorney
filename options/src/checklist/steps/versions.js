@@ -1,4 +1,4 @@
-// Odoo versions come from the remote list: no hard-coded version, an LTS is a x.0 one, any other toggle is a sub version
+// Odoo versions come from the remote list: no hard-coded version, an LTS is a x.0 one, any other switch is a sub version
 export const store = {
     tour_versions: false,
     tour_versions_version: 1,
@@ -13,7 +13,7 @@ export const steps = {
         id: 'step_versions_addLTSVersion',
         nameKey: 'checklist_versions_addLTSVersion_name',
         descriptionKey: 'checklist_versions_addLTSVersion_description',
-        trigger: [{ selector: '#joorney-odoo-versions label[for$="_0_version"]', run: 'click' }],
+        trigger: [{ selector: '#joorney-odoo-versions [role="switch"][data-version$=".0"]', run: 'click' }],
         next: 'step_versions_addSubVersion',
     },
     step_versions_addSubVersion: {
@@ -21,9 +21,9 @@ export const steps = {
         nameKey: 'checklist_versions_addSubVersion_name',
         descriptionKey: 'checklist_versions_addSubVersion_description',
         trigger: [
-            { selector: '#joorney-odoo-versions label:not([for$="_0_version"])', run: 'click' },
-            { selector: '#joorney-odoo-dev-versions label', run: 'click' },
-            { selector: '#joorney-odoo-versions label', run: 'click' },
+            { selector: '#joorney-odoo-versions [role="switch"]:not([data-version$=".0"])', run: 'click' },
+            { selector: '#joorney-odoo-dev-versions [role="switch"]', run: 'click' },
+            { selector: '#joorney-odoo-versions [role="switch"]', run: 'click' },
         ],
         next: 'step_versions_checkCompatibility',
     },
@@ -32,7 +32,7 @@ export const steps = {
         nameKey: 'checklist_versions_checkCompatibility_name',
         descriptionKey: 'checklist_versions_checkCompatibility_description',
         // Read-only: ticked by hand
-        trigger: [{ selector: '#joorney-feature-versions-head' }],
+        trigger: [{ selector: '.joorney-versions-matrix' }],
         next: 'step_versions_removeSubVersion',
     },
     step_versions_removeSubVersion: {
@@ -40,9 +40,9 @@ export const steps = {
         nameKey: 'checklist_versions_removeSubVersion_name',
         descriptionKey: 'checklist_versions_removeSubVersion_description',
         trigger: [
-            { selector: '#joorney-odoo-versions label:not([for$="_0_version"])', run: 'click' },
-            { selector: '#joorney-odoo-dev-versions label', run: 'click' },
-            { selector: '#joorney-odoo-versions label', run: 'click' },
+            { selector: '#joorney-odoo-versions [role="switch"]:not([data-version$=".0"])', run: 'click' },
+            { selector: '#joorney-odoo-dev-versions [role="switch"]', run: 'click' },
+            { selector: '#joorney-odoo-versions [role="switch"]', run: 'click' },
         ],
     },
 };
