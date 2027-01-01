@@ -28,7 +28,7 @@ export default class ChecklistManager {
         }
         // Its triggers listen on the document: a page without tour must not complete the steps of the previous one
         Checklist.content?.destroy();
-        // Pages without a tour (Import/export, Migration): nothing to load
+        // Pages without a tour (Import/export, Settings...): nothing to load
         Checklist.content = tourID ? new ChecklistContent(tourID) : undefined;
     }
 

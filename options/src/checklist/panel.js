@@ -7,8 +7,6 @@ import { getCurrentPage, navigate, parseRoute } from '../layout.js';
 import { Checklist, getOnboardingProgressData, TOUR_ORDER } from './index.js';
 import { tours } from './tour.js';
 
-const TECHNICAL_TOUR = 'tour_technical';
-
 /**
  * "Get started with Joorney": one row per tour (done, in progress, not started) with its Start/Resume button,
  * and the steps of a tour when its row is expanded. The rows are built once: the steps of the tour of the
@@ -23,7 +21,7 @@ export default class ChecklistPanel {
 
     build() {
         this.list.innerHTML = '';
-        for (const id of [...TOUR_ORDER, TECHNICAL_TOUR]) {
+        for (const id of TOUR_ORDER) {
             const tour = tours[id];
             if (!tour) continue;
             const row = stringToHTML(`
@@ -61,15 +59,7 @@ export default class ChecklistPanel {
         return this.list.querySelector(`.joorney-cl-steps[data-tour="${tourID}"]`);
     }
 
-    isListed(tourID) {
-        if (tourID !== TECHNICAL_TOUR) return true;
-        const menu = document.querySelector('.joorney-tech-menu');
-        return Boolean(menu) && !menu.classList.contains('d-none');
-    }
-
     isDone(tour, store) {
-        // Stored done by default so it never opens by itself (steps/technical.js): done once its steps are
-        if (tour.id === TECHNICAL_TOUR) return Object.keys(tour.steps).every((id) => store[id]);
         return Boolean(store[tour.id]) && !(store[`${tour.id}_version`] < tour.version);
     }
 
@@ -79,10 +69,6 @@ export default class ChecklistPanel {
         let total = 0;
         for (const row of this.list.querySelectorAll('.joorney-cl-tour')) {
             const tour = tours[row.dataset.tour];
-            const listed = this.isListed(tour.id);
-            row.hidden = !listed;
-            if (!listed) continue;
-
             const stepIDs = Object.keys(tour.steps);
             const stepsDone = stepIDs.filter((id) => store[id]).length;
             const isDone = this.isDone(tour, store);

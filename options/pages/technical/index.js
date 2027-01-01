@@ -11,7 +11,6 @@ import { updateSupportedDevelopmentVersion } from '../../../src/utils/version.js
 import { getOnboardingProgressData } from '../../src/checklist/index.js';
 import { tours } from '../../src/checklist/tour.js';
 import { isRegexOrigin, normalizeOrigin } from '../../src/origins.js';
-import { dispatchActionDone } from '../../src/ui/events.js';
 import DoubleProgressBar from './doubleprogress.js';
 
 export async function loadPage(features, currentSettings) {
@@ -25,7 +24,6 @@ export async function loadPage(features, currentSettings) {
 }
 
 //#region Flags
-// The ids of the switches are targeted by the Developers tour
 const FLAGS = [
     {
         key: 'developerMode',
@@ -312,7 +310,6 @@ async function createFallback() {
         await StorageSync.set({ windowActionFallbacks });
 
         loadWindowActionFallback(windowActionFallbacks);
-        dispatchActionDone(document.getElementById('joorney_window_action_fallback_new_path_save'), 'add-fallback');
     } catch (ex) {
         Console.error(ex);
         renderFallbackError(t('optionsTechnical_error_save', ex?.message ?? String(ex)));
@@ -377,7 +374,6 @@ function bindRemoval(row, key, question, remove) {
     confirmRow.querySelector('.joorney-tech-yes').onclick = async () => {
         pendingRemoval = null;
         await remove();
-        dispatchActionDone(document.getElementById('joorney_window_action_fallback_list'), 'remove-fallback');
     };
     return confirmRow;
 }
@@ -542,7 +538,7 @@ function askChaos(row, button, name, run) {
 // Options menu entry, see options/menu.js
 export const PAGE = {
     id: 'page-technical',
-    tour: 'tour_technical',
+    tour: undefined,
     labelKey: 'options_menu_developers',
     path: './pages/technical/index.html',
     loader: loadPage,
