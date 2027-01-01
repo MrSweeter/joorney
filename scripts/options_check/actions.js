@@ -14,7 +14,7 @@ function countRequests() {
 
 /**
  * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
- * - page, feature, with: the options page, as in index.js; situation: the popup instead
+ * - page, feature, with: the options page, as in index.js (no page: the one they open on); situation: the popup instead
  * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
  */
 export const ACTIONS = [
@@ -448,6 +448,38 @@ export const ACTIONS = [
         },
     },
     // Tours
+    {
+        name: 'checklist-opens-once',
+        page: 'importexport',
+        with: 'tours',
+        run: async ({ click, expect, expectStored }) => {
+            const isOpen = () => document.getElementById('joorney_checklist').checkVisibility();
+            if (isOpen()) throw new Error('the checklist covers a page without a tour');
+            await click('#page-home');
+            await expect(isOpen, 'the checklist opens on the first page with a tour');
+            await expectStored('checklist_opened', true, 'local');
+            await click('#joorney_checklist_hide_btn');
+            await click('#page-features');
+            await expect(
+                () => document.querySelector('.joorney-cl-steps[data-tour="tour_features"][data-interactive]'),
+                'the tour of the page is loaded'
+            );
+            // Time for it to open, which it must not do
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            if (isOpen()) throw new Error('the checklist is back after it was hidden');
+            await expect(
+                () => document.querySelector('#joorney_checklist_show_btn.has-progress'),
+                'its button still tells that tours remain'
+            );
+        },
+    },
+    {
+        name: 'options-open-on-home',
+        with: 'tours,homeTourDone,announcementClosed',
+        run: async ({ find }) => {
+            await find('#joorney-home');
+        },
+    },
     {
         name: 'tour-tick-step',
         page: 'configuration',

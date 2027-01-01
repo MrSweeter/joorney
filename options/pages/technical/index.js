@@ -8,7 +8,7 @@ import { Console, isDevMode, StorageLocal, StorageSync } from '../../../src/util
 import { featureName, getLocaleTag, t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
 import { updateSupportedDevelopmentVersion } from '../../../src/utils/version.js';
-import { getOnboardingProgressData } from '../../src/checklist/index.js';
+import { getOnboardingProgressData, panelStore } from '../../src/checklist/index.js';
 import { tours } from '../../src/checklist/tour.js';
 import { isRegexOrigin, normalizeOrigin } from '../../src/origins.js';
 
@@ -249,6 +249,10 @@ async function localUsage() {
             usage: await getStorageUsage(...Object.keys(tour.store)),
         });
     }
+    sections.push({
+        label: t('optionsTechnical_storage_onboard', t('checklist_panelTitle')),
+        usage: await getStorageUsage(...Object.keys(panelStore)),
+    });
     for (const { labelKey, keys } of [
         { labelKey: 'optionsTechnical_storage_cache', keys: ['joorneyLocalCacheCall'] },
         { labelKey: 'optionsTechnical_storage_disabledSites', keys: ['offs'] },

@@ -67,8 +67,9 @@ const only = args.find((arg) => arg.startsWith('--only='))?.slice('--only='.leng
 const screenshots = args.find((arg) => !arg.startsWith('--'));
 if (screenshots) fs.mkdirSync(screenshots, { recursive: true });
 
+// Without a page: the options choose the one to open
 const optionsURL = ({ page, lang = 'en', ...params }) =>
-    `/options/index.html?${new URLSearchParams({ page: `page-${page}`, lang, ...params })}`;
+    `/options/index.html?${new URLSearchParams({ ...(page && { page: `page-${page}` }), lang, ...params })}`;
 const popupURL = (situation, lang = 'en') => `/popup/index.html?${new URLSearchParams({ situation, lang })}`;
 
 const cases = [

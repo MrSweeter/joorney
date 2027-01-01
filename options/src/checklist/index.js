@@ -16,6 +16,9 @@ export class Checklist {
 // Tours in the order of the menu
 export const TOUR_ORDER = ['tour_hostControls', 'tour_features', 'tour_preferences', 'tour_versions', 'tour_toasts'];
 
+// The panel already opened by itself (only once)
+export const panelStore = { checklist_opened: false };
+
 export async function getOnboardingProgressData() {
     const progress = await StorageLocal.get({
         ...homeStore,
@@ -23,6 +26,7 @@ export async function getOnboardingProgressData() {
         ...featureStore,
         ...versionsStore,
         ...toastsStore,
+        ...panelStore,
     });
     return progress;
 }
