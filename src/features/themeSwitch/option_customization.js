@@ -1,6 +1,8 @@
 import { bindChoices, setChoice } from '../../../options/src/ui/choices.js';
+import { getKnownSunRiseSunSet } from '../../api/sun.js';
 import OptionCustomizationFeature from '../../generic/option_customization.js';
-import { getUserLocation, StorageSync } from '../../utils/browser.js';
+import { escapeHTML } from '../../html_generator.js';
+import { getUserLocation, StorageLocal, StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
 import { findPlace, getPlace, placeOptionsHTML } from './places.js';
@@ -13,6 +15,8 @@ const TIME_FIELDS = [
     { id: 'joorney_theme_switch_dark_start', key: 'themeSwitchDarkStartTime' },
     { id: 'joorney_theme_switch_dark_stop', key: 'themeSwitchDarkStopTime' },
 ];
+const DAY = 24 * 60;
+const HOURS_SHOWN = [0, 6, 12, 18, 24];
 
 function parseCoordinate(text, limit) {
     const normalized = String(text ?? '')
@@ -21,6 +25,31 @@ function parseCoordinate(text, limit) {
     if (!normalized) return undefined;
     const value = Number(normalized);
     return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
+}
+
+function parseTime(time) {
+    const [hours, minutes] = String(time).split(':').map(Number);
+    return hours * 60 + minutes;
+}
+
+function formatTime(minutes) {
+    return [Math.floor(minutes / 60), minutes % 60].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+const percentOfDay = (minutes) => `${((minutes / DAY) * 100).toFixed(2)}%`;
+
+// The dark parts of the day, in minutes. Same rules as background.js: a range can go over midnight, and the sun of a
+// polar day sets when the day ends
+function getDarkParts(from, to) {
+    if (from === to) return [[0, DAY]];
+    const parts =
+        from < to
+            ? [[from, to]]
+            : [
+                  [0, to],
+                  [from, DAY],
+              ];
+    return parts.filter(([start, stop]) => start < stop);
 }
 
 export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomizationFeature {
@@ -65,8 +94,11 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
     // Also called by super.load(), before anything is set up
     unload() {
         super.unload();
+        clearInterval(this.clock);
         if (this.followStorage) StorageSync.onChanged?.removeListener(this.followStorage);
+        if (this.followSun) StorageLocal.onChanged?.removeListener(this.followSun);
         this.followStorage = null;
+        this.followSun = null;
     }
 
     follow() {
@@ -83,6 +115,13 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
             this.renderAll();
         };
         StorageSync.onChanged?.addListener(this.followStorage);
+        // An Odoo page asked the times
+        this.followSun = (changes) => {
+            const isSun = Object.keys(changes).some((key) => key.startsWith('joorney_'));
+            if (isSun && this.isOnPage()) this.renderDay();
+        };
+        StorageLocal.onChanged?.addListener(this.followSun);
+        this.clock = setInterval(() => this.isOnPage() && this.placeNow(), 60_000);
     }
 
     // The page can be left while load() waits for the storage: unload() then ran before follow()
@@ -111,6 +150,7 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
         setChoice(this.modes, mode);
         document.getElementById('joorney-ts-location').hidden = mode !== 'dynamicLocation';
         document.getElementById('joorney-ts-time').hidden = mode !== 'dynamicTime';
+        this.renderDay();
     }
 
     renderPlace(name) {
@@ -127,6 +167,84 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
             input.setAttribute('aria-invalid', 'false');
         }
     }
+
+    //#region Day
+    async renderDay() {
+        const { themeSwitchMode, themeSwitchLocationLatitude, themeSwitchLocationLongitude } = this.settings;
+        // The times of another mode or place must not stay while these ones are asked
+        if (themeSwitchMode === 'dynamicLocation') document.getElementById('joorney_theme_switch_day').innerHTML = '';
+        const day = await this.getDay();
+        // Another mode or place was chosen, or the page was left meanwhile
+        const isCurrent =
+            themeSwitchMode === this.settings.themeSwitchMode &&
+            themeSwitchLocationLatitude === this.settings.themeSwitchLocationLatitude &&
+            themeSwitchLocationLongitude === this.settings.themeSwitchLocationLongitude;
+        const element = document.getElementById('joorney_theme_switch_day');
+        if (!element || !isCurrent) return;
+        element.innerHTML = this.dayHTML(day);
+        this.placeNow();
+    }
+
+    placeNow() {
+        const today = new Date();
+        const now = document.querySelector('#joorney_theme_switch_day i');
+        if (now) now.style.left = percentOfDay(today.getHours() * 60 + today.getMinutes());
+    }
+
+    /**
+     * @returns {Promise<{text: string, parts?: number[][]}>} parts: the dark ones, none when they are not known
+     */
+    async getDay() {
+        const { themeSwitchMode, themeSwitchDarkStartTime, themeSwitchDarkStopTime } = this.settings;
+        switch (themeSwitchMode) {
+            case 'autoDark':
+                return { parts: [[0, DAY]], text: t('optionsThemeSwitch_dayDark') };
+            case 'autoLight':
+                return { parts: [], text: t('optionsThemeSwitch_dayLight') };
+            case 'dynamicTime': {
+                const [from, to] = [parseTime(themeSwitchDarkStartTime), parseTime(themeSwitchDarkStopTime)];
+                // An emptied field
+                if (Number.isNaN(from) || Number.isNaN(to)) return { text: '' };
+                return this.describeDay({ from, to, textKey: 'optionsThemeSwitch_dayHours' });
+            }
+            case 'dynamicLocation': {
+                // Never asked from here: each place tried would send its coordinates
+                const sun = await getKnownSunRiseSunSet(
+                    this.settings.themeSwitchLocationLatitude,
+                    this.settings.themeSwitchLocationLongitude
+                );
+                if (!sun) return { text: t('optionsThemeSwitch_dayLater') };
+                return this.describeDay({
+                    from: sun.joorney_sunset,
+                    to: sun.joorney_sunrise,
+                    textKey: 'optionsThemeSwitch_daySun',
+                });
+            }
+            default:
+                return { text: t('optionsThemeSwitch_daySystem') };
+        }
+    }
+
+    describeDay({ from, to, textKey }) {
+        const parts = getDarkParts(from, to);
+        if (!parts.length) return { parts, text: t('optionsThemeSwitch_dayLight') };
+        if (from === to) return { parts, text: t('optionsThemeSwitch_dayDark') };
+        return { parts, text: t(textKey, formatTime(from), formatTime(to)) };
+    }
+
+    dayHTML({ parts, text }) {
+        if (!parts) return text ? `<p class="joorney-help joorney-set-note">${escapeHTML(text)}</p>` : '';
+        const partHTML = ([from, to]) =>
+            `<span style="left: ${percentOfDay(from)}; width: ${percentOfDay(to - from)}"></span>`;
+        return `
+            <div class="joorney-ts-day" role="img" aria-label="${escapeHTML(text)}">
+                <div>${parts.map(partHTML).join('')}<i></i></div>
+                <p>${HOURS_SHOWN.map((hour) => `<small>${hour}:00</small>`).join('')}</p>
+            </div>
+            <p class="joorney-help">${escapeHTML(text)} ${escapeHTML(t('optionsThemeSwitch_dayNow'))}</p>
+        `;
+    }
+    //#endregion
 
     async selectPlace(event) {
         const place = getPlace(event.target.value);

@@ -1891,6 +1891,54 @@
     "optionsThemeSwitch_modeTimeHelp": {
         "message": "Sombre entre deux heures."
     },
+    "optionsThemeSwitch_daySystem": {
+        "message": "Joorney suit le réglage clair ou sombre de votre ordinateur.",
+        "description": "Under the modes, when the mode is 'System'"
+    },
+    "optionsThemeSwitch_dayDark": {
+        "message": "Sombre toute la journée.",
+        "description": "Under the bar that shows the 24 hours of the day"
+    },
+    "optionsThemeSwitch_dayLight": {
+        "message": "Clair toute la journée.",
+        "description": "Under the bar that shows the 24 hours of the day"
+    },
+    "optionsThemeSwitch_daySun": {
+        "message": "Sombre aujourd'hui à partir de $sunset$, jusqu'à $sunrise$.",
+        "description": "Under the bar that shows the 24 hours of the day",
+        "placeholders": {
+            "sunset": {
+                "content": "$1",
+                "example": "16:43"
+            },
+            "sunrise": {
+                "content": "$2",
+                "example": "08:44"
+            }
+        }
+    },
+    "optionsThemeSwitch_dayHours": {
+        "message": "Sombre de $start$ à $stop$.",
+        "description": "Under the bar that shows the 24 hours of the day",
+        "placeholders": {
+            "start": {
+                "content": "$1",
+                "example": "20:30"
+            },
+            "stop": {
+                "content": "$2",
+                "example": "07:30"
+            }
+        }
+    },
+    "optionsThemeSwitch_dayLater": {
+        "message": "Les heures de ce lieu s'affichent ici dès que Theme Switch les a utilisées aujourd'hui sur une page Odoo.",
+        "description": "In place of the bar of the day, when the sun times of the place are not known yet"
+    },
+    "optionsThemeSwitch_dayNow": {
+        "message": "Le trait orange est l'heure actuelle.",
+        "description": "After the text under the bar that shows the 24 hours of the day"
+    },
     "optionsThemeSwitch_latitude": {
         "message": "Latitude"
     },

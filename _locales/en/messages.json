@@ -2321,6 +2321,54 @@
         "message": "Dark between two times.",
         "description": "Theme Switch settings: Dark between two times."
     },
+    "optionsThemeSwitch_daySystem": {
+        "message": "Joorney follows the light or dark setting of your computer.",
+        "description": "Under the modes, when the mode is 'System'"
+    },
+    "optionsThemeSwitch_dayDark": {
+        "message": "Dark all day.",
+        "description": "Under the bar that shows the 24 hours of the day"
+    },
+    "optionsThemeSwitch_dayLight": {
+        "message": "Light all day.",
+        "description": "Under the bar that shows the 24 hours of the day"
+    },
+    "optionsThemeSwitch_daySun": {
+        "message": "Dark today from $sunset$, until $sunrise$.",
+        "description": "Under the bar that shows the 24 hours of the day",
+        "placeholders": {
+            "sunset": {
+                "content": "$1",
+                "example": "16:43"
+            },
+            "sunrise": {
+                "content": "$2",
+                "example": "08:44"
+            }
+        }
+    },
+    "optionsThemeSwitch_dayHours": {
+        "message": "Dark from $start$ until $stop$.",
+        "description": "Under the bar that shows the 24 hours of the day",
+        "placeholders": {
+            "start": {
+                "content": "$1",
+                "example": "20:30"
+            },
+            "stop": {
+                "content": "$2",
+                "example": "07:30"
+            }
+        }
+    },
+    "optionsThemeSwitch_dayLater": {
+        "message": "The times for this place show here once Theme Switch has used them on an Odoo page today.",
+        "description": "In place of the bar of the day, when the sun times of the place are not known yet"
+    },
+    "optionsThemeSwitch_dayNow": {
+        "message": "The orange line is now.",
+        "description": "After the text under the bar that shows the 24 hours of the day"
+    },
     "optionsThemeSwitch_latitude": {
         "message": "Latitude",
         "description": "Theme Switch settings: Latitude"
