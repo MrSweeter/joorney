@@ -623,6 +623,54 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'feature-ambient-event-over',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ ambientManager, expectStored }) => {
+            const inDays = (days) =>
+                new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 19).replace('T', ' ');
+            const event = (id, from) => ({
+                id,
+                display_name: `Event ${id}`,
+                date_begin: inDays(from),
+                date_end: inDays(from + 1),
+            });
+            globalThis.fetch = async () => Response.json({ result: [event(1, -5), event(2, 5), event(3, 15)] });
+            await ambientManager.constructor.computeEvents();
+            const hasNext = (dates) => dates['future-odoo-experience-cpt']?.name === 'Event 2';
+            await expectStored('ambient_dates', hasNext, 'local');
+        },
+    },
+    {
+        name: 'feature-ambient-event-cache',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ ambientManager, cache, checkHostsExpiration, expect, expectStored }) => {
+            const realNow = Date.now.bind(Date);
+            let requests = 0;
+            globalThis.fetch = async () => {
+                requests++;
+                return Response.json({ result: [] });
+            };
+            await cache(60 * 24 * 60, async () => 'answer', 'otherCall');
+            await ambientManager.constructor.computeEvents();
+            const first = requests;
+            await expect(() => first > 0, 'the events are requested');
+            for (const [hours, expected, message] of [
+                [13, first, 'kept after 13 hours'],
+                [29 * 24, first, 'kept after 29 days'],
+                [31 * 24, 2 * first, 'requested again after 31 days'],
+            ]) {
+                Date.now = () => realNow() + hours * 3_600_000;
+                await checkHostsExpiration();
+                const hasOther = (hosts) => Object.values(hosts).some((calls) => calls.otherCall);
+                await expectStored('joorneyLocalCacheCall', (hosts) => !hasOther(hosts), 'local');
+                await ambientManager.constructor.computeEvents();
+                await expect(() => requests === expected, message);
+            }
+        },
+    },
+    {
         name: 'feature-ambient-event-title',
         page: 'feature',
         feature: 'ambient',

@@ -282,7 +282,8 @@ export async function getMenu(menupath) {
 }
 
 //#region External Public Odoo API
-export async function getFutureEventWithName(domain, host) {
+/** @returns {Promise<object[]>} the events not over yet, the next one first. Cached: some may be over since */
+export async function getFutureEvents(domain, host) {
     const { data } = await cache(
         30 * 24 * 60,
         async () => {
@@ -296,7 +297,8 @@ export async function getFutureEventWithName(domain, host) {
                     kwargs: {
                         context: { active_test: true, lang: 'en_US' },
                         domain: [...domain, ['date_end', '>=', today]],
-                        limit: 1,
+                        limit: 20,
+                        order: 'date_begin',
                         fields: ['date_begin', 'date_end', 'name', 'display_name'],
                     },
                     model: 'event.event',
@@ -312,13 +314,10 @@ export async function getFutureEventWithName(domain, host) {
             });
             return await response.json();
         },
-        'getFutureEventWithName',
+        'getFutureEvents',
         domain,
         host
     );
-    if (!data) return undefined;
-    if (data.error) return undefined;
-    if (data.result?.length !== 1) return undefined;
-    return data.result[0];
+    return data?.result ?? [];
 }
 //#endregion

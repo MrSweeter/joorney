@@ -1,4 +1,4 @@
-import { getFutureEventWithName } from '../../api/odoo.js';
+import { getFutureEvents } from '../../api/odoo.js';
 import { shapeFromText } from '../../utils/confetti.js';
 import { yyyymmdd_hhmmssToDate } from '../../utils/util.js';
 import { bubbles } from './custom_path.js';
@@ -348,12 +348,10 @@ function randomInRange(min, max) {
 }
 
 async function getOdooEventDate(domain) {
-    const event = await getFutureEventWithName(domain, 'www.odoo.com');
-    if (!event) return undefined;
-
-    return {
+    const events = (await getFutureEvents(domain, 'www.odoo.com')).map((event) => ({
         event_name: event.display_name,
         event_date_from: yyyymmdd_hhmmssToDate(event.date_begin),
         event_date_to: yyyymmdd_hhmmssToDate(event.date_end),
-    };
+    }));
+    return events.find((event) => new Date(event.event_date_to) >= new Date());
 }

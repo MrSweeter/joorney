@@ -2,6 +2,10 @@ import { Console, Runtime, StorageSync } from '../utils/browser.js';
 import { getLocalCache, setLocalCache } from './local.js';
 import { getSessionData, SessionKey } from './session.js';
 
+const HOST_LIFETIME = 12 * 60 * 60 * 1000;
+// Kept until their own expiry, when the rest of their host is deleted
+const LONG_CALLS = ['getFutureEvents'];
+
 /**
  * Caches the result of a function call for a specified amount of time.
  * If the cached result exists and hasn't expired, it is returned;
@@ -58,14 +62,29 @@ function getHost() {
     return window.location.host;
 }
 
+function isExpired({ date, expireAfterMinute }, now) {
+    return now - date > expireAfterMinute * 60 * 1000;
+}
+
+function getLongCalls(calls, now) {
+    const kept = {};
+    for (const call of LONG_CALLS) {
+        const answers = Object.entries(calls[call] ?? {}).filter(([, answer]) => !isExpired(answer, now));
+        if (answers.length) kept[call] = Object.fromEntries(answers);
+    }
+    return kept;
+}
+
 // Clear host if last change is 12h hours old
 async function _checkHostsExpiration(cache, now) {
     let hasChange = false;
-    for (const [k, v] of Object.entries(cache)) {
-        if (now - (v.lastChange ?? 0) > 12 * 60 * 60 * 1000) {
-            delete cache[k];
-            hasChange = true;
-        }
+    for (const [host, calls] of Object.entries(cache)) {
+        if (now - (calls.lastChange ?? 0) <= HOST_LIFETIME) continue;
+        const kept = getLongCalls(calls, now);
+        // lastChange: the next check of this host is in 12h, not at each start of the background
+        if (Object.keys(kept).length) cache[host] = { ...kept, lastChange: now };
+        else delete cache[host];
+        hasChange = true;
     }
     return { changed: hasChange, cache: cache };
 }
@@ -100,11 +119,9 @@ async function readCacheCall(call, ...params) {
     let cache = await getLocalCache();
     cache = cache?.[host]?.[call]?.[hash];
     if (!cache) return undefined;
-    const { date, expireAfterMinute, data } = cache;
 
-    const now = Date.now();
-    if (now - date > expireAfterMinute * 60 * 1000) return undefined;
-    const decodeData = jatob(data, cacheEncodingBase64);
+    if (isExpired(cache, Date.now())) return undefined;
+    const decodeData = jatob(cache.data, cacheEncodingBase64);
     return decodeData ? JSON.parse(decodeData) : undefined;
 }
 
