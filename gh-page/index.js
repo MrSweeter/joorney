@@ -4,7 +4,7 @@ import { t } from '../src/utils/i18n.js';
 import { renderFeatureList } from './src/feature_list.js';
 import { loadSiteFeatures } from './src/features.js';
 import { renderOptions } from './src/options_window.js';
-import { followScroll, renderOrbits } from './src/orbits.js';
+import { followScroll, renderHeroFeatures, renderOrbits } from './src/orbits.js';
 import { startPage } from './src/page.js';
 import { renderPopupDemo, startPopupDemo } from './src/popup_demo.js';
 import { renderVersionsTable } from './src/versions_table.js';
@@ -18,6 +18,7 @@ async function start() {
     startPopupDemo();
     bindSendButton();
     await startPage(features.length, () => {
+        renderHeroFeatures(features);
         renderOrbits(features);
         if (!phone.matches) renderPopupDemo();
         renderOptions(features);

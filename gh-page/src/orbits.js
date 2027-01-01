@@ -1,7 +1,7 @@
 import { escapeHTML } from '../../src/html_generator.js';
 import { categoryName } from '../../src/utils/i18n.js';
 import { iconHTML } from '../../src/utils/icons.js';
-import { featureURL, RUNBOT_CATEGORY, shownName } from './features.js';
+import { featureURL, isOnByDefault, ODOO_VERSIONS, RUNBOT_CATEGORY, shownName, worksOn } from './features.js';
 
 /**
  * The planet of the home page and its orbits, one per category. The drawing is in index.html and index.css, in units
@@ -45,10 +45,31 @@ export function renderOrbits(features) {
             const rank = isLeft ? k : list.length - 1 - k;
             const delay = 0.08 + 0.08 * index + 0.035 * rank;
             const style = `--rx: ${rx}; --ry: ${ry}; --angle: ${places[k]}deg; --from: ${isLeft ? 205 : -25}deg; --delay: ${delay.toFixed(3)}`;
-            return `<a class="site-moon" href="${escapeHTML(featureURL(feature.id))}" style="${style}">${iconHTML(feature.icon, { filled: true })}<span>${escapeHTML(shownName(feature))}</span></a>`;
+            return moonHTML(feature, style);
         });
         return `<span class="site-orbit-label" style="--ry: ${ry}; --delay: ${(0.12 + 0.09 * index).toFixed(2)}">${escapeHTML(label)}</span>${items.join('')}`;
     }).join('');
+}
+
+// First screen: angles from the lowest point of the planet, to the right. The Joorney planet is at -8.6, see index.css
+const HERO_ANGLES = [-16.5, -12.6, -4.6, -0.6, 3.4, 7.4, 11.4, 15.4];
+// After the features that are on from the start, while there is room
+const HERO_ALSO = ['assignMeTask', 'followUnfollow', 'ambient'];
+
+// Only what a visitor can use on the newest Odoo
+export function renderHeroFeatures(features) {
+    const newest = ODOO_VERSIONS.at(-1);
+    const list = features.filter((feature) => worksOn(feature, newest));
+    const also = HERO_ALSO.map((id) => list.find((feature) => feature.id === id)).filter(Boolean);
+    const shown = new Set([...list.filter(isOnByDefault), ...also]);
+    document.getElementById('site-hero-features').innerHTML = [...shown]
+        .slice(0, HERO_ANGLES.length)
+        .map((feature, index) => moonHTML(feature, `--at: ${HERO_ANGLES[index]}deg`))
+        .join('');
+}
+
+function moonHTML(feature, style) {
+    return `<a class="site-moon" href="${escapeHTML(featureURL(feature.id))}" style="${style}">${iconHTML(feature.icon, { filled: true })}<span>${escapeHTML(shownName(feature))}</span></a>`;
 }
 
 const GLIDE_MS = 110;

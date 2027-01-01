@@ -36,7 +36,7 @@
         "description": "Replaces the Install button when the extension is running on the page"
     },
     "site_pitch": {
-        "message": "A free Chrome extension for people who work in Odoo every day. Assign yourself a task in one click, pin a message, open a menu with a right-click. You choose what runs on each Odoo.",
+        "message": "A free Chrome extension for people who work in Odoo every day. Assign yourself a task in one click, follow a record, open a menu with a right-click. You choose what runs on each Odoo.",
         "description": "Sentence under the title of the home page"
     },
     "site_addToChrome": {
