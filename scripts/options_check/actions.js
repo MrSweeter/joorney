@@ -673,6 +673,19 @@ export const ACTIONS = [
             await click('[data-ambient-category-id="season"] .ambient-category-none-toggle');
             await expectStored('ambientStatus', (status) => status?.['winter-ssn'] === false);
             await expect(() => isChosen('frost'), 'the snow does not follow the switches of the seasons');
+            const designs = [...document.querySelectorAll('#joorney-ambient-snow [role="radio"]')];
+            await click('#joorney-ambient-snow-switch');
+            await expectStored('ambientSnowEnabled', false);
+            await expect(
+                () => designs.every(({ disabled }) => disabled) && isChosen('frost'),
+                'the designs are disabled, not hidden, while the snow is off'
+            );
+            await click('#joorney-ambient-snow-switch');
+            await expectStored('ambientSnowEnabled', true);
+            await expect(
+                () => !designs.some(({ disabled }) => disabled) && isChosen('frost'),
+                'the design is remembered'
+            );
         },
     },
     // Versions

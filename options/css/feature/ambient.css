@@ -65,24 +65,40 @@
     font-size: 13px;
 }
 
-.joorney-fpage-set #joorney-ambient-snow-title {
-    margin-top: 0;
-}
-
 #joorney-ambient-list {
     margin-top: 32px;
 }
 
-/* The home menu of Odoo, a bit smaller */
+/* The home menu of Odoo 20.0, its icons at their real size: an app in the light theme, one in the dark theme */
 .joorney-amb-apps {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    padding: 28px 0 20px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     overflow: hidden;
+    border-radius: 4px;
+}
+
+/* The frame goes over the apps: around them, it leaves light corners and a light line next to the dark theme */
+#joorney-ambient-snow .joorney-tiles-art {
+    border: 0;
+}
+
+.joorney-amb-apps::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    border: 1px solid rgb(19 33 60 / 22%);
+    border-radius: inherit;
+}
+
+.joorney-amb-apps .o_draggable {
+    padding: 22px 0 16px;
     background: #f8f9fa;
-    border-radius: 3px;
-    zoom: 0.8;
+}
+
+.joorney-amb-apps .o_draggable:last-child {
+    background: #1f1f23;
 }
 
 .joorney-amb-apps .o_app {
@@ -94,10 +110,22 @@
 .joorney-amb-apps img {
     width: 70px;
     height: 70px;
-    padding: 12px;
+    padding: 10px;
     background: #fff;
-    border-radius: 6px;
+    border-radius: 8px;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.joorney-amb-apps .o_draggable:last-child img {
+    background: #2c2e35;
+    box-shadow: inset 0 0 0 1px #3e3f47;
+}
+
+/* Snow switched off: the design it comes back with stays visible */
+#joorney-ambient-snow [role="radio"]:disabled {
+    cursor: default;
+    filter: grayscale(1);
+    opacity: 0.45;
 }
 
 /* Two by two: four in a row would cut their icons */
