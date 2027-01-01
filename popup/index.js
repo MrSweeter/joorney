@@ -20,6 +20,7 @@ import { Console, Runtime, sendTabMessage, Tabs } from '../src/utils/browser.js'
 import { applyI18n, categoryName, featureName, initI18n, t } from '../src/utils/i18n.js';
 import { iconHTML } from '../src/utils/icons.js';
 import { MESSAGE_ACTION } from '../src/utils/messaging.js';
+import { siteIcon } from '../src/utils/site_icon.js';
 
 /**
  * Toolbar popup: the features of the tab's host, as options Home shows one host. Every write goes through
@@ -95,12 +96,17 @@ async function switchWebsite(tab, origin, disabled) {
     window.close();
 }
 
+function showSiteIcon(state) {
+    document.getElementById('joorney-popup-logo').src = Runtime.getURL(siteIcon(state));
+}
+
 // Disabled from the header button: nothing runs on this site, its features are not listed
 function renderDisabled(tab, origin) {
     const hostEl = document.getElementById('joorney-popup-host');
     hostEl.textContent = origin.replace(/^https?:\/\//, '');
     hostEl.title = origin;
     document.getElementById('joorney-popup-hostinfo').textContent = t('popup_disabled');
+    showSiteIcon({ disabled: true });
     const root = document.getElementById('joorney-popup');
     root.innerHTML = `
         <div class="joorney-popup-message">
@@ -168,6 +174,12 @@ async function loadPopup(tab, origin, features, currentSettings, odoo) {
         feature.limited || !odoo.version || includeVersion(feature.supported_version ?? [], odoo.version, true);
     // What the counts tell: switched on here, and able to run on this page's Odoo
     const runs = (feature) => on(feature) && supported(feature) && (feature.limited || odoo.versionOn);
+    showSiteIcon({
+        isOdoo: !odoo.known || odoo.isOdoo,
+        versionOff: !odoo.versionOn,
+        runbotHere: runbot.length > 0,
+    });
+
     // Not for this page's Odoo: out of the categories, in one folded section at the end. Their switches still set
     // the host, for the other versions it may run (localhost)
     const fitting = normal.filter(supported);
