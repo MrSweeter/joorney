@@ -5,13 +5,12 @@ import { getOdooData } from '../../../src/api/github.js';
 import { getLocal, getStorageUsage } from '../../../src/api/local.js';
 import { escapeHTML, stringToHTML } from '../../../src/html_generator.js';
 import { Console, isDevMode, StorageLocal, StorageSync } from '../../../src/utils/browser.js';
-import { featureName, t } from '../../../src/utils/i18n.js';
+import { featureName, getLocaleTag, t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
 import { updateSupportedDevelopmentVersion } from '../../../src/utils/version.js';
 import { getOnboardingProgressData } from '../../src/checklist/index.js';
 import { tours } from '../../src/checklist/tour.js';
 import { isRegexOrigin, normalizeOrigin } from '../../src/origins.js';
-import DoubleProgressBar from './doubleprogress.js';
 
 export async function loadPage(features, currentSettings) {
     loadFlags(currentSettings);
@@ -63,12 +62,12 @@ function loadFlags(currentSettings) {
     for (const flag of FLAGS) {
         const row = stringToHTML(`
             <div class="joorney-tech-flag">
-                <button type="button" role="switch" class="joorney-switch" id="${flag.id}" aria-checked="${!!currentSettings[flag.key]}"></button>
                 <div>
-                    <label class="joorney-tech-flag-label" for="${flag.id}">${escapeHTML(t(flag.labelKey))}</label>
-                    <span class="joorney-mono">${flag.key}</span>
-                    <p class="joorney-help">${escapeHTML(t(flag.helpKey))}</p>
+                    <label for="${flag.id}">${escapeHTML(t(flag.labelKey))}</label>
+                    <code class="joorney-mono">${flag.key}</code>
+                    <p class="joorney-opt-help">${escapeHTML(t(flag.helpKey))}</p>
                 </div>
+                <button type="button" role="switch" class="joorney-switch" id="${flag.id}" aria-checked="${!!currentSettings[flag.key]}"></button>
             </div>
         `);
         const toggle = row.querySelector('button');
@@ -110,12 +109,11 @@ async function loadStorage(features, currentSettings) {
         onboarding: () => getOnboardingProgressData(),
     };
     const trees = new Map();
-    const bars = {};
     let tab = 'sync';
     let view = 'config';
+    let showAll = false;
 
-    bars.sync = await syncUsage(features);
-    bars.local = await localUsage();
+    const usages = { sync: await syncUsage(features), local: await localUsage() };
 
     const tabsElement = document.getElementById('joorney-tech-tabs');
     const panel = document.getElementById('joorney-tech-panel');
@@ -137,8 +135,8 @@ async function loadStorage(features, currentSettings) {
         }
         panel.setAttribute('aria-labelledby', `joorney-tech-tab-${tab}`);
 
-        usageElement.replaceChildren();
-        if (bars[tab]) usageElement.appendChild(bars[tab].container);
+        panel.classList.toggle('is-one', !usages[tab]);
+        renderUsage();
 
         viewsElement.hidden = tab !== 'sync';
         for (const button of viewsElement.children) button.setAttribute('aria-pressed', button.dataset.view === view);
@@ -147,7 +145,11 @@ async function loadStorage(features, currentSettings) {
         titleElement.textContent = t(selected.titleKey);
         if (!trees.has(selected.id)) {
             const tree = stringToHTML(`<div id="${selected.domId}"></div>`);
-            tree.appendChild(buildDom(await sources[selected.id](), false, true));
+            const root = buildDom(await sources[selected.id](), false, true, sizeLabel);
+            // Only the first level is open
+            root.classList.remove('json-collapsed');
+            root.querySelector(':scope > .expander')?.setAttribute('aria-expanded', 'true');
+            tree.appendChild(root);
             trees.set(selected.id, tree);
         }
         if (token !== renderToken) return;
@@ -155,14 +157,30 @@ async function loadStorage(features, currentSettings) {
         handleExpanderClick();
     }
 
+    function renderUsage() {
+        usageElement.replaceChildren();
+        if (!usages[tab]) return;
+        usageElement.appendChild(stringToHTML(usageHTML(usages[tab], showAll)));
+        const button = usageElement.querySelector('.joorney-tech-all');
+        if (!button) return;
+        button.onclick = () => {
+            showAll = !showAll;
+            renderUsage();
+            usageElement.querySelector('.joorney-tech-all').focus();
+        };
+    }
+
+    const select = (id) => {
+        tab = id;
+        showAll = false;
+        render();
+    };
+
     for (const { id, labelKey } of STORAGE_TABS) {
         const button = stringToHTML(
-            `<button type="button" role="tab" class="joorney-tech-tab" id="joorney-tech-tab-${id}" data-tab="${id}" aria-controls="joorney-tech-panel">${escapeHTML(t(labelKey))}</button>`
+            `<button type="button" role="tab" id="joorney-tech-tab-${id}" data-tab="${id}" aria-controls="joorney-tech-panel">${escapeHTML(t(labelKey))}</button>`
         );
-        button.onclick = () => {
-            tab = id;
-            render();
-        };
+        button.onclick = () => select(id);
         tabsElement.appendChild(button);
     }
     tabsElement.onkeydown = (e) => {
@@ -176,8 +194,7 @@ async function loadStorage(features, currentSettings) {
         }[e.key];
         if (!next) return;
         e.preventDefault();
-        tab = next;
-        render();
+        select(next);
         document.getElementById(`joorney-tech-tab-${next}`).focus();
     };
 
@@ -196,6 +213,12 @@ async function loadStorage(features, currentSettings) {
     await render();
 }
 
+const SHOWN_SECTIONS = 6;
+
+const formatNumber = (value) => value.toLocaleString(getLocaleTag());
+const sizeLabel = (count) =>
+    ` ${count === 1 ? t('optionsTechnical_itemCountOne') : t('optionsTechnical_itemCountMany', formatNumber(count))}`;
+
 async function syncUsage(features) {
     const sections = [];
     for (const feature of features) {
@@ -208,13 +231,12 @@ async function syncUsage(features) {
         label: t('optionsTechnical_storage_base'),
         usage: await StorageSync.getBytesInUse(Object.keys(baseSettings)),
     });
-    return new DoubleProgressBar(
-        stringToHTML('<div></div>'),
-        t('optionsTechnical_storage_sync'),
-        StorageSync.QUOTA_BYTES,
-        await StorageSync.getBytesInUse(undefined),
-        sections
-    );
+    return {
+        name: t('optionsTechnical_storage_sync'),
+        quota: StorageSync.QUOTA_BYTES,
+        total: await StorageSync.getBytesInUse(undefined),
+        sections,
+    };
 }
 
 async function localUsage() {
@@ -244,13 +266,48 @@ async function localUsage() {
     ]) {
         sections.push({ label: t(labelKey), usage: await getStorageUsage(...keys) });
     }
-    return new DoubleProgressBar(
-        stringToHTML('<div></div>'),
-        t('optionsTechnical_storage_local'),
-        StorageLocal.QUOTA_BYTES,
-        await getStorageUsage(),
-        sections
+    const total = await getStorageUsage();
+    // Settings backups and the other keys without a section of their own
+    const other = total - sections.reduce((sum, { usage }) => sum + usage, 0);
+    if (other > 0) sections.push({ label: t('optionsTechnical_storage_other'), usage: other });
+    return { name: t('optionsTechnical_storage_local'), quota: StorageLocal.QUOTA_BYTES, total, sections };
+}
+
+// The quota, then what takes it, the biggest first. Each bar has its value written next to it
+function usageHTML({ name, quota, total, sections }, showAll) {
+    const percent = quota ? (total / quota) * 100 : 0;
+    const percentText =
+        percent < 0.1
+            ? t('optionsTechnical_usagePercentLow')
+            : t('optionsTechnical_usagePercent', formatNumber(Number(percent.toFixed(1))));
+    const sorted = [...sections].sort((a, b) => b.usage - a.usage);
+    const max = sorted[0]?.usage || 1;
+    const rows = (showAll ? sorted : sorted.slice(0, SHOWN_SECTIONS)).map(
+        ({ label, usage }) => `
+            <li title="${escapeHTML(`${label}: ${formatNumber(usage)} / ${formatNumber(total)}`)}">
+                <span>${escapeHTML(label)}</span>
+                <i aria-hidden="true"><b style="width: ${usage ? Math.max(0.5, (usage / max) * 100).toFixed(1) : 0}%"></b></i>
+                <small>${escapeHTML(formatNumber(usage))}</small>
+            </li>
+        `
     );
+    const toggleLabel = showAll
+        ? t('optionsTechnical_showLargest')
+        : t('optionsTechnical_showAll', formatNumber(sorted.length));
+    return `
+        <div>
+            <p class="joorney-tech-total">
+                <b>${escapeHTML(t('optionsTechnical_storageUsage', formatNumber(total), formatNumber(quota)))}</b>
+                <span>${escapeHTML(percentText)}</span>
+            </p>
+            <div class="joorney-tech-quota" role="img" aria-label="${escapeHTML(t('optionsTechnical_usageAria', name, percent.toFixed(1)))}">
+                <div style="width: ${Math.max(0.3, percent).toFixed(2)}%"></div>
+            </div>
+            <h3 class="joorney-tech-usage-title">${escapeHTML(t('optionsTechnical_takesSpace'))}</h3>
+            <ul class="joorney-tech-sections">${rows.join('')}</ul>
+            ${sorted.length > SHOWN_SECTIONS ? `<button type="button" class="joorney-link-btn joorney-tech-all">${escapeHTML(toggleLabel)}</button>` : ''}
+        </div>
+    `;
 }
 //#endregion
 
@@ -262,9 +319,9 @@ let currentFallbacks = {};
 function handleWindowActionFallback(windowActionFallbacks) {
     pendingRemoval = null;
     loadWindowActionFallback(windowActionFallbacks);
-    document.getElementById('joorney_window_action_fallback_new_path_save').onclick = createFallback;
-    document.getElementById('joorney_window_action_fallback_form').onkeydown = (e) => {
-        if (e.key === 'Enter' && e.target.tagName === 'INPUT') createFallback();
+    document.getElementById('joorney_window_action_fallback_form').onsubmit = (e) => {
+        e.preventDefault();
+        createFallback();
     };
 }
 
@@ -358,7 +415,6 @@ function bindRemoval(row, key, question, remove) {
         <div class="joorney-tech-row is-confirm">
             <div class="joorney-ask joorney-tech-ask" role="group" aria-label="${escapeHTML(question)}">
                 <span>${escapeHTML(question)}</span>
-                <span class="joorney-tech-grow"></span>
                 <button type="button" class="joorney-btn is-secondary is-small joorney-tech-no">${escapeHTML(t('optionsTechnical_cancel'))}</button>
                 <button type="button" class="joorney-btn is-small joorney-tech-yes">${escapeHTML(t('optionsTechnical_remove'))}</button>
             </div>
@@ -386,11 +442,8 @@ function renderOriginFallback(origin, values) {
         <section class="joorney-tech-host">
             <header class="joorney-tech-host-head">
                 <h3>${escapeHTML(origin)}</h3>
-                <span class="joorney-chip">${escapeHTML(countLabel)}</span>
-                <span class="joorney-tech-grow"></span>
-                <button type="button" class="joorney-btn is-text is-small joorney-tech-delete joorney-tech-origin-delete">
-                    ${iconHTML('delete')}${escapeHTML(t('optionsTechnical_deleteAllFallbacks'))}
-                </button>
+                <small>${escapeHTML(countLabel)}</small>
+                <button type="button" class="joorney-link-btn joorney-tech-delete joorney-tech-origin-delete">${escapeHTML(t('optionsTechnical_deleteAllFallbacks'))}</button>
             </header>
         </section>
     `);
@@ -413,8 +466,7 @@ function renderFallback(origin, actionPath, actionModel) {
             <span class="joorney-mono">${escapeHTML(actionPath)}</span>
             ${iconHTML('arrow_forward')}
             <span class="joorney-mono">${escapeHTML(actionModel)}</span>
-            <span class="joorney-tech-grow"></span>
-            <button type="button" class="joorney-icon-btn is-small joorney-tech-delete" title="${title}" aria-label="${title}">
+            <button type="button" class="joorney-icon-btn joorney-tech-delete" title="${title}" aria-label="${title}">
                 ${iconHTML('delete')}
             </button>
         </div>
@@ -484,22 +536,18 @@ async function loadChaos() {
 
     for (const action of CHAOS_ACTIONS) {
         const name = t(action.labelKey);
-        const row = stringToHTML(`
-            <div class="joorney-tech-danger-row">
-                <b>${escapeHTML(name)}</b>
-                <button type="button" class="joorney-btn is-secondary" id="${action.id}" aria-expanded="false">
-                    ${iconHTML('delete')}<span>${escapeHTML(name)}</span>
-                </button>
-            </div>
-        `);
-        const button = row.querySelector('button');
-        button.onclick = () => askChaos(row, button, name, action.run);
-        actions.appendChild(row);
+        const button = stringToHTML(
+            `<button type="button" class="joorney-btn is-danger" id="${action.id}" aria-expanded="false">${escapeHTML(name)}</button>`
+        );
+        button.onclick = () => askChaos(actions, button, name, action.run);
+        actions.appendChild(button);
     }
 }
 
-function askChaos(row, button, name, run) {
-    row.querySelector('.joorney-tech-panel-confirm')?.remove();
+// One question at a time, under the buttons
+function askChaos(actions, button, name, run) {
+    actions.querySelector('.joorney-tech-panel-confirm')?.remove();
+    for (const other of actions.querySelectorAll('button[aria-expanded]')) other.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-expanded', 'true');
     const panel = stringToHTML(`
         <div class="joorney-tech-panel-confirm" role="alertdialog" aria-label="${escapeHTML(name)}">
@@ -510,7 +558,7 @@ function askChaos(row, button, name, run) {
             </div>
         </div>
     `);
-    row.appendChild(panel);
+    actions.appendChild(panel);
     const cancel = panel.querySelector('.joorney-tech-no');
     cancel.onclick = () => {
         panel.remove();

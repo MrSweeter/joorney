@@ -2520,7 +2520,7 @@
         "description": "Notifications options page: body of the demo success toast (fake example text)"
     },
     "optionsTechnical_chaosTitle": {
-        "message": "[Chaos Mode] What are you doing here? You should not use these buttons!!!",
+        "message": "Neither can be undone. The page reloads afterwards.",
         "description": "Options developers page: warning above destructive buttons"
     },
     "optionsTechnical_destroyLocal": {
@@ -2536,7 +2536,7 @@
         "description": "Options developers page: switch label"
     },
     "optionsTechnical_developerModeHelp": {
-        "message": "Developer mode allows some Odoo/Joorney development flows (e.g. master branch)",
+        "message": "Adds the development versions to the Versions page.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_simulatedUi": {
@@ -2544,7 +2544,7 @@
         "description": "Options developers page: switch label"
     },
     "optionsTechnical_simulatedUiHelp": {
-        "message": "Instead of reloading the page when assigning a task with the \"Assign Me\" feature, add simulated UI elements.",
+        "message": "Assign Me adds the new assignee to the page instead of reloading it.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_omniboxCurrentTab": {
@@ -2552,7 +2552,7 @@
         "description": "Options developers page: switch label"
     },
     "optionsTechnical_omniboxCurrentTabHelp": {
-        "message": "By default, the omnibox result opens in a new tab.",
+        "message": "An address bar result opens in the current tab instead of a new one.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_base64Cache": {
@@ -2560,7 +2560,7 @@
         "description": "Options developers page: switch label"
     },
     "optionsTechnical_base64CacheHelp": {
-        "message": "Convert locally cached data to Base64 encoding.",
+        "message": "For the data cached on this device.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_fallbacks": {
@@ -2640,22 +2640,50 @@
         "description": "Options developers page: heading"
     },
     "optionsTechnical_storageUsage": {
-        "message": "$name$: $used$ / $max$ bytes",
+        "message": "$used$ of $max$ bytes",
         "description": "Options developers page: storage usage label",
         "placeholders": {
-            "name": {
-                "content": "$1",
-                "example": "Sync storage"
-            },
             "used": {
-                "content": "$2",
-                "example": "1024"
+                "content": "$1",
+                "example": "1,024"
             },
             "max": {
-                "content": "$3",
-                "example": "102400"
+                "content": "$2",
+                "example": "102,400"
             }
         }
+    },
+    "optionsTechnical_usagePercentLow": {
+        "message": "less than 0.1%",
+        "description": "Developers page: share of the storage quota used, when it is very small"
+    },
+    "optionsTechnical_usagePercent": {
+        "message": "$percent$%",
+        "placeholders": {
+            "percent": {
+                "content": "$1",
+                "example": "3.3"
+            }
+        },
+        "description": "Developers page: share of the storage quota used"
+    },
+    "optionsTechnical_takesSpace": {
+        "message": "What takes the space, in bytes",
+        "description": "Developers page: title above the storage sections, the biggest first"
+    },
+    "optionsTechnical_showAll": {
+        "message": "Show all $count$",
+        "description": "Developers page: button under the six biggest storage sections, shows all of them",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "14"
+            }
+        }
+    },
+    "optionsTechnical_showLargest": {
+        "message": "Show the six largest",
+        "description": "Developers page: button back to the six biggest storage sections"
     },
     "optionsTechnical_storage_sync": {
         "message": "Sync storage",
@@ -2666,8 +2694,12 @@
         "description": "Options developers page: storage bar name"
     },
     "optionsTechnical_storage_base": {
-        "message": "Base",
+        "message": "Hosts and preferences",
         "description": "Options developers page: storage section (base settings)"
+    },
+    "optionsTechnical_storage_other": {
+        "message": "Other",
+        "description": "Developers page: the storage taken by everything that has no line of its own"
     },
     "optionsTechnical_storage_onboard": {
         "message": "[Onboard] $tour$",
@@ -2700,15 +2732,19 @@
         "description": "Options developers page: storage section"
     },
     "optionsTechnical_tipSameLevel": {
-        "message": "expands or collapses all elements at the same level.",
-        "description": "Options developers page: tip after [Ctrl/Cmd + Click]"
+        "message": "click opens or closes the whole level,",
+        "description": "Developers page: help under the data tree, follows the Ctrl key"
+    },
+    "optionsTechnical_keyShift": {
+        "message": "Shift",
+        "description": "Name of the Shift key"
     },
     "optionsTechnical_tipChildren": {
-        "message": "expands or collapses an element and all its children.",
-        "description": "Options developers page: tip after [Shift + Click]"
+        "message": "click everything inside.",
+        "description": "Developers page: help under the data tree, follows the Shift key"
     },
     "optionsTechnical_featuresState": {
-        "message": "Extension features state",
+        "message": "Features state",
         "description": "Options developers page: JSON viewer heading"
     },
     "optionsTechnical_onboarding": {
@@ -2716,31 +2752,41 @@
         "description": "Options developers page: JSON viewer heading"
     },
     "optionsTechnical_features": {
-        "message": "Extension features",
+        "message": "Features",
         "description": "Options developers page: JSON viewer heading"
     },
     "optionsTechnical_configuration": {
-        "message": "Extension configuration",
+        "message": "Configuration",
         "description": "Options developers page: JSON viewer heading"
     },
     "optionsTechnical_localData": {
         "message": "Extension local data",
         "description": "Options developers page: JSON viewer heading"
     },
+    "optionsTechnical_itemCountOne": {
+        "message": "1 item",
+        "description": "Developers page: size of a folded level of the data tree"
+    },
+    "optionsTechnical_itemCountMany": {
+        "message": "$count$ items",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        },
+        "description": "Developers page: size of a folded level of the data tree, more than one item"
+    },
     "optionsTechnical_subtitle": {
-        "message": "Experimental flags and storage inspection, for people working on Joorney or on Odoo itself.",
+        "message": "Experimental options and storage, for people working on Joorney or Odoo. This page shows because debug mode is on.",
         "description": "Options developers page: subtitle"
     },
-    "optionsTechnical_banner": {
-        "message": "Developer tools: visible because debug mode is on.",
-        "description": "Options developers page: grey banner"
-    },
     "optionsTechnical_flags": {
-        "message": "Flags",
+        "message": "Experimental options",
         "description": "Options developers page: card title"
     },
     "optionsTechnical_flagsHelp": {
-        "message": "Experimental. These are saved with your synced settings.",
+        "message": "Saved with your synced settings.",
         "description": "Options developers page: flags card help"
     },
     "optionsTechnical_fallbacksHelp": {
@@ -2778,10 +2824,6 @@
     "optionsTechnical_syncData": {
         "message": "Sync data",
         "description": "Options developers page: label of the switch between the sync views"
-    },
-    "optionsTechnical_swapUsage": {
-        "message": "Switch between total usage and usage by section",
-        "description": "Options developers page: tooltip of the usage bar switch"
     },
     "optionsTechnical_usageAria": {
         "message": "$name$ usage: $percent$ percent",
