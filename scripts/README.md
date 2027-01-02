@@ -22,3 +22,7 @@ Each one ends with the exit code 1 on error, and its first lines say what it che
 | [options/](./checks/options): options page and popup, with a simulated extension | `npm run options-check` | Google Chrome | No |
 
 A new check goes in `checks/`, with its command in `package.json` and a line in this table.
+
+A check on real Odoo servers uses [checks/lib/](./checks/lib): `runChecks` of `run.js` starts Chrome with the extension, logs
+in on each address and runs the checks, and `OdooPage` of `odoo_page.js` is the page they act on, to extend with what the
+feature adds. `message_actions.js` is an example.
