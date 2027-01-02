@@ -21,6 +21,7 @@ FEATURES
 • Assign Me: one click assigns you to a task or Helpdesk ticket, or sets you as technician on Maintenance equipment.
 • Follow/Unfollow: follow or unfollow a record from the chatter header.
 • Pin Message: pin and unpin chatter messages in one click.
+• Message Actions: show the message buttons you choose in the chatter.
 • Tooltip Metadata: hover over the debug icon to see the current record's metadata.
 • Context Odoo Menus: open your favorite Odoo menus from the right-click menu.
 • Server Action Code: new server actions open with the "Execute Code" type already set.
@@ -110,7 +111,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | Health info                  | No         | No                      |  | No |
 | Financial info               | No         | No                      |  | No |
 | Authentication info          | No         | No                      | Odoo calls rely on the browser sending the user's own session cookie. Joorney never reads or stores credentials. | No |
-| Personal communications      | No         | No                      | Pin Message works on chatter messages on the user's Odoo site, and nothing is kept outside it. | No |
+| Personal communications      | No         | No                      | Pin Message and Message Actions work on chatter messages on the user's Odoo site, and nothing is kept outside it. | No |
 | Location                     | **Yes**    | **Yes**                 | Theme Switch sunrise/sunset dark mode, only after the user clicks "get location" or types in coordinates. | **Yes**: latitude, longitude and the browser time zone go to SunriseSunset.io, at most once a day |
 | Web history                  | **Yes**    | Google Sync only        | The Odoo site addresses the user adds for per-site rules are kept in synced storage. | No |
 | User activity                | No         | No                      |  | No |

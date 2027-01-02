@@ -3314,5 +3314,62 @@
     },
     "optionsPinMessage_defaultShownHelp": {
         "message": "Les enregistrements s'ouvrent avec les messages épinglés déjà affichés dans le chatter."
+    },
+    "feature_messageActions_name": {
+        "message": "Actions des messages"
+    },
+    "feature_messageActions_description": {
+        "message": "Affichez dans le chatter les boutons de message que vous choisissez."
+    },
+    "feature_messageActions_details": {
+        "message": "Odoo range la plupart des actions d'un message du chatter dans un menu. Cette fonctionnalité place celles que vous choisissez à côté du smiley : modifier, répondre, transférer, copier le lien... C'est toujours Odoo qui fait le travail, avec ses propres droits."
+    },
+    "messageActions_reply": {
+        "message": "Répondre"
+    },
+    "messageActions_replyAll": {
+        "message": "Répondre à tous"
+    },
+    "messageActions_edit": {
+        "message": "Modifier"
+    },
+    "messageActions_forward": {
+        "message": "Transférer"
+    },
+    "messageActions_pin": {
+        "message": "Épingler ou désépingler"
+    },
+    "messageActions_copyLink": {
+        "message": "Copier le lien"
+    },
+    "optionsMessageActions_help": {
+        "message": "Cliquez sur une action pour ajouter ou retirer son bouton"
+    },
+    "optionsMessageActions_previewText": {
+        "message": "Merci, le devis est parfait !"
+    },
+    "optionsMessageActions_columnAction": {
+        "message": "Action"
+    },
+    "optionsMessageActions_columnWhere": {
+        "message": "Apparaît sur"
+    },
+    "optionsMessageActions_columnFrom": {
+        "message": "Dès Odoo"
+    },
+    "optionsMessageActions_whereNotes": {
+        "message": "Notes des autres"
+    },
+    "optionsMessageActions_whereMessages": {
+        "message": "Messages et e-mails"
+    },
+    "optionsMessageActions_whereOwn": {
+        "message": "Vos messages, ou tous pour un administrateur"
+    },
+    "optionsMessageActions_whereSent": {
+        "message": "Messages, notes et e-mails"
+    },
+    "optionsMessageActions_whereAll": {
+        "message": "Tous les messages"
     }
 }

@@ -17,5 +17,6 @@
     "contextOdooMenus": true,
     "pinMessage": true,
     "ambient": true,
-    "followUnfollow": true
+    "followUnfollow": true,
+    "messageActions": true
 }

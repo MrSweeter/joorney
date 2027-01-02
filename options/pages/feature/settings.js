@@ -279,7 +279,29 @@ const pinMessage = () => `
     ${popupHelpHTML(t('optionsFeature_behaviourHelp'))}
 `;
 
-const BLOCKS = { awesomeLoading, awesomeStyle, unfocusApp, themeSwitch, contextOdooMenus, pinMessage };
+// The bar and the menu are rendered by src/features/messageActions/option_customization.js
+const messageActions = () => `
+    <div class="joorney-ma-message" aria-hidden="true">
+        <span class="joorney-ma-avatar">MD</span>
+        <p data-i18n="optionsMessageActions_previewText">Thanks, the quote looks good!</p>
+        <div>
+            ${iconHTML('add_reaction')}
+            <span class="joorney-ma-bar" id="joorney_message_actions_bar"></span>
+            ${iconHTML('more_horiz')}
+        </div>
+    </div>
+    <p class="joorney-help" id="joorney_message_actions_help" data-i18n="optionsMessageActions_help">Click an action to add or remove its button</p>
+    <div class="joorney-ma-menu" role="group" aria-labelledby="joorney_message_actions_help">
+        <div class="joorney-ma-row">
+            <span data-i18n="optionsMessageActions_columnAction">Action</span>
+            <span data-i18n="optionsMessageActions_columnWhere">Shows on</span>
+            <span id="joorney_message_actions_from" data-i18n="optionsMessageActions_columnFrom">From Odoo</span>
+        </div>
+        <div id="joorney_message_actions_menu"></div>
+    </div>
+`;
+
+const BLOCKS = { awesomeLoading, awesomeStyle, unfocusApp, themeSwitch, contextOdooMenus, pinMessage, messageActions };
 
 export function settingsBlockHTML(featureID) {
     const block = SHARED_BLOCK[featureID] ?? featureID;

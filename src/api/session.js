@@ -6,6 +6,7 @@ export const SessionKey = {
     SERVER_VERSION_INFO: 'server_version_info',
     DB: 'db',
     USER_CONTEXT: 'user_context',
+    IS_ADMIN: 'is_admin',
 };
 
 export function isDebugSession() {

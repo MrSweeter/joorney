@@ -27,7 +27,7 @@ export function hasMaterialIcons() {
 /**
  * @param {{fa: string, oi?: string}} icon Font Awesome class and Material Symbols name
  */
-function odooIconHTML(icon) {
+export function odooIconHTML(icon) {
     if (!icon) return '';
     if (icon.oi && hasMaterialIcons())
         return `<i class="oi" data-icon="${escapeHTML(icon.oi)}" aria-hidden="true"></i>`;

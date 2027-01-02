@@ -872,3 +872,164 @@
     }
 }
 /*#endregion */
+
+/*#region Message Actions */
+/* A message of Odoo, which is light: its own colors in both themes */
+.joorney-ma-message {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.joorney-ma-message p {
+    padding: 12px 16px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    background: #e6f4f6;
+    border-radius: 8px;
+}
+
+.joorney-ma-message > div {
+    display: flex;
+    gap: 8px;
+}
+
+.joorney-ma-avatar,
+.joorney-ma-message .joorney-icon {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+}
+
+.joorney-ma-avatar {
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+    background: #4b6b8a;
+}
+
+.joorney-ma-message .joorney-icon {
+    font-size: 20px;
+}
+
+/* Odoo's own buttons. The menu below is the one of "..." */
+.joorney-ma-message > div > .joorney-icon {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-ma-message > div > .joorney-icon:last-child {
+    color: var(--joorney-text);
+    background: var(--joorney-hover);
+}
+
+.joorney-ma-bar {
+    display: flex;
+    min-width: 42px;
+    height: 42px;
+    margin: -1px 0;
+    border: 1px dashed #8a93a6;
+    border-radius: 8px;
+}
+
+/* No button, no frame: as in Odoo */
+.joorney-ma-bar:empty {
+    display: none;
+}
+
+.joorney-ma-message + .joorney-help {
+    margin: 24px 0 8px;
+}
+
+.joorney-ma-menu {
+    padding: 4px;
+    border: 1px solid var(--joorney-border);
+    border-radius: var(--joorney-radius-card);
+    box-shadow: var(--joorney-shadow);
+}
+
+.joorney-ma-row {
+    display: grid;
+    grid-template-columns: 32px 184px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 12px 4px 8px;
+    font: inherit;
+    color: var(--joorney-text-muted);
+    text-align: start;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+}
+
+/* The names of the columns */
+div.joorney-ma-row {
+    min-height: 32px;
+}
+
+div.joorney-ma-row > :first-child {
+    grid-column-start: 2;
+}
+
+.joorney-ma-row > :last-child {
+    font-variant-numeric: tabular-nums;
+}
+
+button.joorney-ma-row {
+    cursor: pointer;
+}
+
+button.joorney-ma-row:hover {
+    background: var(--joorney-hover);
+}
+
+.joorney-ma-row b {
+    font-weight: 400;
+}
+
+.joorney-ma-row > .joorney-icon {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+    border: 1px dashed transparent;
+    border-radius: 4px;
+}
+
+.joorney-ma-row[aria-pressed="true"] {
+    color: var(--joorney-text);
+}
+
+.joorney-ma-row[aria-pressed="true"] b {
+    font-weight: 500;
+}
+
+.joorney-ma-row[aria-pressed="true"] > .joorney-icon {
+    border-color: currentcolor;
+}
+
+@media (max-width: 640px) {
+    .joorney-ma-row {
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+    }
+
+    .joorney-ma-row > :nth-last-child(2) {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .joorney-ma-row > :last-child {
+        grid-row: 1;
+        grid-column: 3;
+    }
+}
+/*#endregion */

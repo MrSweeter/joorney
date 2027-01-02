@@ -123,6 +123,42 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'settings-message-actions',
+        page: 'feature',
+        feature: 'messageActions',
+        run: async ({ click, find, expect, expectStored }) => {
+            const row = (id) => `#joorney_message_actions_menu [data-id="${id}"]`;
+            const expectBar = (icons, message) =>
+                expect(
+                    () =>
+                        [...document.querySelectorAll('#joorney_message_actions_bar .joorney-icon')]
+                            .map((icon) => icon.dataset.icon)
+                            .join() === icons,
+                    `${message}: ${icons}`
+                );
+            await expectBar('reply,edit', 'at first');
+            const { top } = (await find(row('reply-to'))).getBoundingClientRect();
+            await click(row('forward'));
+            await expectStored('messageActionsVisible', ['reply-to', 'edit', 'forward']);
+            await expectBar('reply,edit,forward', "added in Odoo's order");
+            await expect(() => document.activeElement === document.querySelector(row('forward')), 'the focus stays');
+            for (const id of ['reply-to', 'edit', 'forward']) {
+                await click(row(id));
+                await find(`${row(id)}[aria-pressed="false"]`);
+            }
+            await expectBar('', 'empty');
+            await expect(
+                () => !document.getElementById('joorney_message_actions_bar').checkVisibility(),
+                'no empty frame'
+            );
+            await expectStored('messageActionsVisible', []);
+            await expect(
+                () => document.querySelector(row('reply-to')).getBoundingClientRect().top === top,
+                'the menu stays in place'
+            );
+        },
+    },
+    {
         name: 'settings-loader-choice',
         page: 'feature',
         feature: 'awesomeLoadingSmall',

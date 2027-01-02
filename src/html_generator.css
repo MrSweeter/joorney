@@ -124,6 +124,41 @@
     padding: 4px 8px;
 }
 
+/*#region Message Actions (src/features/messageActions) */
+/* Among the buttons Odoo shows on hover: the same greys, in a dashed frame */
+.joorney-message-actions {
+    display: inline-flex;
+    align-items: stretch;
+    margin: 0 2px;
+    border: 1px dashed #8a93a6;
+    border-radius: 4px;
+}
+.joorney-message-actions > button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 4px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+}
+.joorney-message-actions > button > i {
+    opacity: 0.65;
+}
+.joorney-message-actions > button:hover {
+    background-color: rgba(138, 147, 166, 0.25);
+}
+.joorney-message-actions > button:is(:hover, :focus-visible) > i {
+    opacity: 1;
+}
+.joorney-message-actions > button:focus-visible {
+    outline: 2px solid #fca311;
+    outline-offset: -1px;
+}
+/*#endregion*/
+
 .joorney-flash {
     animation: joorney-flash 1s ease-out;
 }

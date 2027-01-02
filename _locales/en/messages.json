@@ -4006,5 +4006,81 @@
     "optionsPinMessage_defaultShownHelp": {
         "message": "Records open with the pinned messages already shown in the chatter.",
         "description": "Options feature page (Pin Message): help of the 'Open the pinned section on load' switch"
+    },
+    "feature_messageActions_name": {
+        "message": "Message Actions",
+        "description": "Feature name (popup, options, right-click menu)"
+    },
+    "feature_messageActions_description": {
+        "message": "Show the message buttons you choose in the chatter.",
+        "description": "Feature one-line description (options)"
+    },
+    "feature_messageActions_details": {
+        "message": "Odoo keeps most actions of a chatter message in a menu. This feature puts the ones you choose next to the smiley: edit, reply, forward, copy the link... Odoo still does the work, with its own rights.",
+        "description": "Feature details, a few sentences (options)"
+    },
+    "messageActions_reply": {
+        "message": "Reply",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_replyAll": {
+        "message": "Reply all",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_edit": {
+        "message": "Edit",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_forward": {
+        "message": "Forward",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_pin": {
+        "message": "Pin or unpin",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_copyLink": {
+        "message": "Copy the link",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "optionsMessageActions_help": {
+        "message": "Click an action to add or remove its button",
+        "description": "Options feature page (Message Actions): help above the list of actions"
+    },
+    "optionsMessageActions_previewText": {
+        "message": "Thanks, the quote looks good!",
+        "description": "Options feature page (Message Actions): text of the example message"
+    },
+    "optionsMessageActions_columnAction": {
+        "message": "Action",
+        "description": "Options feature page (Message Actions): name of a column, above the name of each action"
+    },
+    "optionsMessageActions_columnWhere": {
+        "message": "Shows on",
+        "description": "Options feature page (Message Actions): name of a column, above the kind of messages that have the button: 'Notes of other people'"
+    },
+    "optionsMessageActions_columnFrom": {
+        "message": "From Odoo",
+        "description": "Options feature page (Message Actions): name of a column, above the first Odoo version that has the action: '19.0'"
+    },
+    "optionsMessageActions_whereNotes": {
+        "message": "Notes of other people",
+        "description": "Options feature page (Message Actions): column 'Shows on'"
+    },
+    "optionsMessageActions_whereMessages": {
+        "message": "Messages and emails",
+        "description": "Options feature page (Message Actions): column 'Shows on'"
+    },
+    "optionsMessageActions_whereOwn": {
+        "message": "Your messages, or all of them for an administrator",
+        "description": "Options feature page (Message Actions): column 'Shows on'"
+    },
+    "optionsMessageActions_whereSent": {
+        "message": "Messages, notes and emails",
+        "description": "Options feature page (Message Actions): column 'Shows on'"
+    },
+    "optionsMessageActions_whereAll": {
+        "message": "Every message",
+        "description": "Options feature page (Message Actions): column 'Shows on'"
     }
 }
