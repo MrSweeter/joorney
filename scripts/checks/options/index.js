@@ -257,6 +257,7 @@ async function check(tab, { name, url, width, tour, action }, port) {
         await openPage(tab, `http://127.0.0.1:${port}${url}`);
         await evaluate(tab, READY);
         errors.push(...(await evaluate(tab, 'joorneyCheck.findOverflows()')));
+        errors.push(...(await evaluate(tab, 'joorneyCheck.findNarrowSettings()')));
         if (tour) errors.push(...(await evaluate(tab, `joorneyCheck.findMissingTargets('${tour}')`)));
         if (action) await evaluate(tab, `joorneyCheck.runAction('${action}')`);
         if (screenshots) {

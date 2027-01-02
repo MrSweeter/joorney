@@ -130,6 +130,19 @@ function findOverflows() {
     return [...new Set(errors)];
 }
 
+// The settings of a feature use the whole page, as the line of the tabs above them. Only the texts can stop before
+function findNarrowSettings() {
+    const panel = document.querySelector('.joorney-fpage-set');
+    if (!panel?.checkVisibility()) return [];
+    const width = document.querySelector('[role="tablist"]').clientWidth;
+    const blocks = panel.querySelectorAll('[data-feature-customization], [data-feature-customization] > :is(div, ul)');
+    return [panel, ...blocks]
+        .filter((element) => element.checkVisibility() && element.offsetWidth < width)
+        .map(
+            (element) => `${element.id || element.className || 'the settings'}: ${element.offsetWidth}px of ${width}px`
+        );
+}
+
 function getBlock(element) {
     let block = element;
     while (getComputedStyle(block).display === 'inline') block = block.parentElement;
@@ -196,6 +209,7 @@ const actionTools = {
 
 globalThis.joorneyCheck = {
     findOverflows,
+    findNarrowSettings,
     findMissingTargets: (tourID) =>
         Object.values(tours[tourID].steps)
             .filter(({ trigger }) => !findTarget(trigger))

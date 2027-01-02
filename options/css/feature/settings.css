@@ -44,7 +44,7 @@
 
 /*#region Theme Switch */
 .joorney-tiles.joorney-ts-modes {
-    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
     margin-top: 0;
 }
 
@@ -537,10 +537,6 @@
 /*#endregion */
 
 /*#region Context Odoo Menus */
-.joorney-cm-main {
-    max-width: 760px;
-}
-
 .joorney-cm-add {
     display: flex;
     flex-wrap: wrap;
