@@ -474,6 +474,15 @@
     "assignMeTask_error_title": {
         "message": "Une erreur est survenue lors de l'assignation de l'enregistrement"
     },
+    "assignMeTask_notShown_title": {
+        "message": "Vous êtes assigné"
+    },
+    "assignMeTask_notShown_message": {
+        "message": "Joorney ne peut pas l'afficher sur cette page sans la recharger."
+    },
+    "assignMeTask_notShown_reload": {
+        "message": "Recharger la page"
+    },
     "assignMeTask_label_assignees": {
         "message": "Assignés"
     },
