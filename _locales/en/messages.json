@@ -2537,14 +2537,6 @@
         "message": "Assign Me adds the new assignee to the page instead of reloading it.",
         "description": "Options developers page: switch help"
     },
-    "optionsTechnical_base64Cache": {
-        "message": "Cache encoding: Base64",
-        "description": "Options developers page: switch label"
-    },
-    "optionsTechnical_base64CacheHelp": {
-        "message": "For the data cached on this device.",
-        "description": "Options developers page: switch help"
-    },
     "optionsTechnical_fallbacks": {
         "message": "Window action fallbacks",
         "description": "Options developers page: heading"

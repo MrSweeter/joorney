@@ -2,13 +2,13 @@
 // Leftovers: until the options fix of 2026-10-28, migrations marked obsolete keys undefined, which storage.sync
 // set() ignores, so the v0/v1 keys stayed in sync next to the choices made since. Nothing reads them: they are
 // removed, never applied, so no feature changes its state, mode or hosts here. The pre-upgrade backup keeps them.
-// Removed option: the address bar follows the choice made in Chrome.
+// Removed options: the address bar follows the choice made in Chrome, and the cache is no longer encoded.
 // Coordinates: strings when typed or left at their default, numbers from the location button. A string that is
 // not a coordinate is removed (the default applies, the pre-upgrade backup keeps it).
 // Superfocus images: an install stores the defaults, so the old ones are replaced here. An image of the user is kept.
 
 const LEFTOVER_KEYS = ['originsFilterIsBlacklist', 'starringTaskEffectEnabled', 'starringTaskEffectWhitelistMode'];
-const REMOVED_OPTIONS = ['omniboxFocusCurrentTab'];
+const REMOVED_OPTIONS = ['omniboxFocusCurrentTab', 'cacheEncodingBase64'];
 const LEFTOVER_HOST_KEYS = ['starringTaskEffect'];
 
 const COORDINATES = { themeSwitchLocationLatitude: 90, themeSwitchLocationLongitude: 180 };

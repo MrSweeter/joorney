@@ -42,12 +42,6 @@ const FLAGS = [
         labelKey: 'optionsTechnical_simulatedUi',
         helpKey: 'optionsTechnical_simulatedUiHelp',
     },
-    {
-        key: 'cacheEncodingBase64',
-        id: 'joorney_experimentalBase64CacheEncoding',
-        labelKey: 'optionsTechnical_base64Cache',
-        helpKey: 'optionsTechnical_base64CacheHelp',
-    },
 ];
 
 function loadFlags(currentSettings) {
