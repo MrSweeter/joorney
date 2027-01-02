@@ -1,6 +1,49 @@
 /* Developers page: options/pages/technical */
 
 /*#region Flags */
+.joorney-tech-dev {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.joorney-tech-dev > .joorney-switch {
+    margin-top: 4px;
+}
+
+.joorney-tech-dev code {
+    font-weight: 400;
+    color: var(--joorney-text-muted);
+}
+
+.joorney-tech-dev .joorney-panel-title code {
+    margin-left: 4px;
+}
+
+.joorney-tech-dev .joorney-help {
+    margin-bottom: 4px;
+}
+
+.joorney-tech-dev ul {
+    padding-left: 20px;
+    margin: 0;
+    color: var(--joorney-text-soft);
+}
+
+.joorney-tech-dev li {
+    padding: 4px 0;
+}
+
+.joorney-tech-dev li::marker {
+    color: var(--joorney-text-muted);
+}
+
+.joorney-tech-dev b {
+    font-weight: 500;
+    color: var(--joorney-text);
+}
+
 .joorney-tech-flag {
     display: flex;
     gap: 16px;
@@ -8,6 +51,12 @@
     justify-content: space-between;
     padding: 12px 0;
     border-top: 1px solid var(--joorney-border);
+}
+
+/* The section already has a line above its title */
+.joorney-tech-flag:first-child {
+    padding-top: 8px;
+    border-top: 0;
 }
 
 .joorney-tech-flag label {

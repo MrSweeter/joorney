@@ -316,7 +316,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_assignMeTask_details": {
-        "message": "Adds a button to assign yourself in one click: on a task or a Helpdesk ticket, or as technician of a piece of Maintenance equipment. Before Odoo 16.3, Odoo had a standard button for tasks, this feature brings it back. As it is not standard, the button reloads the page, which can lose navigation history. A developer option appends a simulated UI instead of reloading.",
+        "message": "Adds a button to assign yourself in one click: on a task or a Helpdesk ticket, or as technician of a piece of Maintenance equipment. Before Odoo 16.3, Odoo had a standard button for tasks, this feature brings it back. As it is not standard, the button reloads the page, which can lose navigation history. An option of the Developers page updates the page instead of reloading it.",
         "description": "Feature details, a few sentences (options)"
     },
     "feature_pinMessage_description": {
@@ -2537,16 +2537,60 @@
         "message": "Developer mode",
         "description": "Options developers page: switch label"
     },
-    "optionsTechnical_developerModeHelp": {
-        "message": "Adds the development versions to the Versions page.",
-        "description": "Options developers page: switch help"
+    "optionsTechnical_developerModeOn": {
+        "message": "When it is on:",
+        "description": "Options developers page: before the list of what developer mode does"
+    },
+    "optionsTechnical_developerMode_versions": {
+        "message": "The $page$ page also lists the saas versions released since the last stable Odoo, to use Joorney on them.",
+        "description": "Options developers page: what developer mode does, one line of a list. Keep $page$ (name of the page)",
+        "placeholders": {
+            "page": {
+                "content": "$1",
+                "example": "Versions"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_menu": {
+        "message": "This page stays in the $menu$ menu. Otherwise, it needs $parameter$ in the address.",
+        "description": "Options developers page: what developer mode does, one line of a list. Keep $menu$ (name of the menu) and $parameter$ (part of an address)",
+        "placeholders": {
+            "menu": {
+                "content": "$1",
+                "example": "More"
+            },
+            "parameter": {
+                "content": "$2",
+                "example": "?debug=1"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_ambient": {
+        "message": "In the settings of $feature$, the mouse over an effect shows its raw data.",
+        "description": "Options developers page: what developer mode does, one line of a list. Keep $feature$ (name of the feature)",
+        "placeholders": {
+            "feature": {
+                "content": "$1",
+                "example": "Ambient"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_danger": {
+        "message": "With $parameter$ in the address, the buttons that delete all the data of Joorney work.",
+        "description": "Options developers page: what developer mode does, one line of a list. Keep $parameter$ (part of an address)",
+        "placeholders": {
+            "parameter": {
+                "content": "$1",
+                "example": "?chaos"
+            }
+        }
     },
     "optionsTechnical_simulatedUi": {
-        "message": "Use simulated UI",
+        "message": "Update the page without reloading it",
         "description": "Options developers page: switch label"
     },
     "optionsTechnical_simulatedUiHelp": {
-        "message": "Assign Me adds the new assignee to the page instead of reloading it.",
+        "message": "After an action, Joorney shows the result on the page. When it can't, a notification offers to reload. Used by Assign Me.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_fallbacks": {
@@ -2764,16 +2808,12 @@
         "description": "Developers page: size of a folded level of the data tree, more than one item"
     },
     "optionsTechnical_subtitle": {
-        "message": "Experimental options and storage, for people working on Joorney or Odoo. This page shows because debug mode is on.",
+        "message": "Options and storage, for people working on Joorney or Odoo.",
         "description": "Options developers page: subtitle"
     },
     "optionsTechnical_flags": {
-        "message": "Experimental options",
+        "message": "On Odoo pages",
         "description": "Options developers page: card title"
-    },
-    "optionsTechnical_flagsHelp": {
-        "message": "Saved with your synced settings.",
-        "description": "Options developers page: flags card help"
     },
     "optionsTechnical_fallbacksHelp": {
         "message": "For each host, the Odoo action path (the URL part after /odoo/) and the model it opens, used when the action cannot be resolved.",

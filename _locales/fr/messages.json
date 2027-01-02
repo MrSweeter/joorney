@@ -246,7 +246,7 @@
         "message": "Assignez-vous une tâche, un ticket ou un équipement en un clic."
     },
     "feature_assignMeTask_details": {
-        "message": "Ajoute un bouton pour vous assigner en un clic : sur une tâche ou un ticket d'assistance, ou comme technicien d'un équipement de maintenance. Avant Odoo 16.3, Odoo avait un bouton standard pour les tâches, cette fonctionnalité le remet en place. Comme il n'est pas standard, le bouton recharge la page, ce qui peut faire perdre l'historique de navigation. Une option développeur ajoute plutôt une interface simulée, sans rechargement."
+        "message": "Ajoute un bouton pour vous assigner en un clic : sur une tâche ou un ticket d'assistance, ou comme technicien d'un équipement de maintenance. Avant Odoo 16.3, Odoo avait un bouton standard pour les tâches, cette fonctionnalité le remet en place. Comme il n'est pas standard, le bouton recharge la page, ce qui peut faire perdre l'historique de navigation. Une option de la page Développeurs met la page à jour au lieu de la recharger."
     },
     "feature_pinMessage_description": {
         "message": "Épinglez un message en haut du chatter."
@@ -2071,14 +2071,54 @@
     "optionsTechnical_developerMode": {
         "message": "Mode développeur"
     },
-    "optionsTechnical_developerModeHelp": {
-        "message": "Ajoute les versions de développement à la page Versions."
+    "optionsTechnical_developerModeOn": {
+        "message": "Quand il est activé :"
+    },
+    "optionsTechnical_developerMode_versions": {
+        "message": "La page $page$ liste aussi les versions saas sorties depuis la dernière version stable d'Odoo, pour y utiliser Joorney.",
+        "placeholders": {
+            "page": {
+                "content": "$1",
+                "example": "Versions"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_menu": {
+        "message": "Cette page reste dans le menu $menu$. Sinon, il faut $parameter$ dans l'adresse.",
+        "placeholders": {
+            "menu": {
+                "content": "$1",
+                "example": "Plus"
+            },
+            "parameter": {
+                "content": "$2",
+                "example": "?debug=1"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_ambient": {
+        "message": "Dans les paramètres de $feature$, la souris sur un effet affiche ses données brutes.",
+        "placeholders": {
+            "feature": {
+                "content": "$1",
+                "example": "Effets d'ambiance"
+            }
+        }
+    },
+    "optionsTechnical_developerMode_danger": {
+        "message": "Avec $parameter$ dans l'adresse, les boutons qui suppriment toutes les données de Joorney fonctionnent.",
+        "placeholders": {
+            "parameter": {
+                "content": "$1",
+                "example": "?chaos"
+            }
+        }
     },
     "optionsTechnical_simulatedUi": {
-        "message": "Utiliser l'interface simulée"
+        "message": "Mettre à jour la page sans la recharger"
     },
     "optionsTechnical_simulatedUiHelp": {
-        "message": "« M'assigner » ajoute la personne à la page au lieu de la recharger."
+        "message": "Après une action, Joorney affiche le résultat sur la page. S'il ne peut pas, une notification propose de recharger. Utilisé par « M'assigner »."
     },
     "optionsTechnical_fallbacks": {
         "message": "Replis des actions de fenêtre"
@@ -2267,13 +2307,10 @@
         "description": "Developers page: size of a folded level of the data tree, more than one item"
     },
     "optionsTechnical_subtitle": {
-        "message": "Options expérimentales et stockage, pour les personnes qui travaillent sur Joorney ou Odoo. Cette page est visible car le mode debug est activé."
+        "message": "Options et stockage, pour les personnes qui travaillent sur Joorney ou Odoo."
     },
     "optionsTechnical_flags": {
-        "message": "Options expérimentales"
-    },
-    "optionsTechnical_flagsHelp": {
-        "message": "Enregistrées avec vos paramètres synchronisés."
+        "message": "Sur les pages d'Odoo"
     },
     "optionsTechnical_fallbacksHelp": {
         "message": "Pour chaque hôte, le chemin de l'action Odoo (la partie de l'URL après /odoo/) et le modèle qu'elle ouvre, utilisés quand l'action ne peut pas être résolue."
