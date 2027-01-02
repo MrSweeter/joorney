@@ -10,7 +10,7 @@ import {
 import RecordFormContentFeature from '../../shared/projectTaskShare/content.js';
 import { ToastManager } from '../../toast/index.js';
 import { isStillSamePage } from '../../utils/authorize.js';
-import { StorageSync } from '../../utils/browser.js';
+import { Console, StorageSync } from '../../utils/browser.js';
 import { getLocaleTag, t } from '../../utils/i18n.js';
 import { toOdooBackendDate, waitForElement } from '../../utils/util.js';
 import configuration from './configuration.js';
@@ -166,8 +166,8 @@ export default class AssignMeTaskContentFeature extends RecordFormContentFeature
                     case ASSIGN_TYPE.RELOAD: {
                         for (const e of Array.from(document.getElementsByName(BUTTON_NAME))) e.remove();
                         const { useSimulatedUI } = await StorageSync.get({ useSimulatedUI: false });
-                        if (useSimulatedUI) this.addUserInUI(!this.hasConcurrentAssignment(record));
-                        else window.location.reload();
+                        if (!useSimulatedUI) window.location.reload();
+                        else if (!this.addUserInUI(!this.hasConcurrentAssignment(record))) this.proposeReload();
                         break;
                     }
                     case ASSIGN_TYPE.REDIRECT: {
@@ -181,8 +181,22 @@ export default class AssignMeTaskContentFeature extends RecordFormContentFeature
         }
     }
 
+    // The user chose not to reload: never done without them
+    proposeReload() {
+        ToastManager.warn(
+            this.configuration.id,
+            t('assignMeTask_notShown_title'),
+            t('assignMeTask_notShown_message'),
+            true,
+            { label: t('assignMeTask_notShown_reload'), onClick: () => window.location.reload() }
+        );
+    }
+
+    /**
+     * Each part on its own: a form can have the field without a chatter, or the reverse.
+     * @returns {boolean} false: nothing on the page shows the assignment
+     */
     addUserInUI(isWarning) {
-        // Fake assigned element
         const avatarSrc =
             document.querySelector('.o_user_avatar, .oe_topbar_avatar')?.src ??
             document.querySelector('.o_user_menu img')?.src;
@@ -190,11 +204,28 @@ export default class AssignMeTaskContentFeature extends RecordFormContentFeature
         const userName = getSessionData(SessionKey.NAME) || this.getTopbarUserName();
         if (!userName || userName.length <= 0) return false;
 
-        // Fake chat message
-        const chatParent = document.querySelector('.o-mail-Chatter-content .o-mail-Thread')?.firstChild;
-        if (!chatParent) return false;
+        // The assignment is saved: an error here must neither stop the other parts nor be shown as a failure of it
+        const isAdded = (add) => {
+            try {
+                return add();
+            } catch (error) {
+                Console.warn(error);
+                return false;
+            }
+        };
+        const hasTag = isAdded(() => this.addUserTag(userName, avatarSrc));
+        const hasMessage = isAdded(() => this.addTrackingMessage(userName, avatarSrc, isWarning));
+        // Odoo only shows the date in debug mode, and it does not tell who is assigned: not counted
+        if (this.activeModel.date_field) isAdded(() => this.addDateTag(new Date().toLocaleDateString(getLocaleTag())));
+
+        return hasTag || hasMessage;
+    }
+
+    addTrackingMessage(userName, avatarSrc, isWarning) {
+        const thread = document.querySelector('.o-mail-Chatter-content .o-mail-Thread');
+        if (!thread) return false;
         // Simulated messages reuse Odoo message markup inside their frame: skip them
-        const previousElement = Array.from(chatParent.querySelectorAll('.o-mail-Message, .o-mail-DateSection')).find(
+        const previousElement = Array.from(thread.querySelectorAll('.o-mail-Message, .o-mail-DateSection')).find(
             (e) => !e.closest(`.${SIMULATED_CLASS}`)
         );
         if (!previousElement) return false;
@@ -207,13 +238,7 @@ export default class AssignMeTaskContentFeature extends RecordFormContentFeature
             isWarning,
             extraClass: SIMULATED_CLASS,
         });
-
-        this.addUserTag(userName, avatarSrc);
         previousElement.before(messageElement);
-
-        // Fake date element
-        if (this.activeModel.date_field) this.addDateTag(new Date().toLocaleDateString(getLocaleTag()));
-
         return true;
     }
 

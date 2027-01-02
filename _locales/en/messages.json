@@ -609,6 +609,18 @@
         "message": "An error occurred during record assignment",
         "description": "Notification title when the assignment fails"
     },
+    "assignMeTask_notShown_title": {
+        "message": "You are assigned",
+        "description": "Notification title when the assignment is saved but can't be shown without a reload"
+    },
+    "assignMeTask_notShown_message": {
+        "message": "Joorney can't show it on this page without a reload.",
+        "description": "Notification text, follows 'You are assigned'"
+    },
+    "assignMeTask_notShown_reload": {
+        "message": "Reload the page",
+        "description": "Button of the notification"
+    },
     "assignMeTask_label_assignees": {
         "message": "Assignees",
         "description": "Odoo field label (project task), shown in the simulated tracking message. Use the Odoo wording"
