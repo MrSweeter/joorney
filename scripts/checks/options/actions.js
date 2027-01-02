@@ -15,7 +15,7 @@ function countRequests() {
 /**
  * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
  * - page, feature, with: the options page, as in index.js (no page: the one they open on); situation: the popup instead
- * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
+ * - run({ click, type, press, find, expect, expectStored, ToastManager }): throws when something is missing or not saved
  */
 export const ACTIONS = [
     {
@@ -444,6 +444,35 @@ export const ACTIONS = [
         run: async ({ click, expectStored }) => {
             await click('#joorney-toast-mode-success');
             await expectStored('toastType', (types) => JSON.parse(types).success === true);
+        },
+    },
+    {
+        name: 'notifications-button',
+        page: 'toast',
+        run: async ({ click, find, expect, ToastManager }) => {
+            // The default mode also logs each notification: index.js takes a logged warning for an error of the page
+            console.info = () => undefined;
+            await ToastManager.load();
+            let clicks = 0;
+            const message = 'A message to read to its end before choosing. '.repeat(4);
+            ToastManager.warn('assignMeTask', 'With a button', message, true, {
+                label: 'Reload',
+                onClick: () => clicks++,
+            });
+            ToastManager.warn('assignMeTask', 'Without', 'Closes by itself');
+            const text = (await find('.toast-action')).parentElement.querySelector('.toast-text');
+            await expect(() => text.scrollWidth <= text.clientWidth, 'the whole message is readable');
+            await expect(() => document.querySelectorAll('.joorney-toasty').length === 2, 'two notifications');
+            // The time an ordinary one stays, see src/toast/html.js
+            await new Promise((resolve) => setTimeout(resolve, 4500));
+            await expect(
+                () => document.querySelectorAll('.joorney-toasty').length === 1,
+                'the one without a button is closed'
+            );
+            if (clicks > 0) throw new Error('the action ran without a click');
+            await click('.toast-action');
+            await expect(() => clicks === 1, 'the action runs once');
+            await expect(() => !document.querySelector('.joorney-toasty'), 'then the notification closes');
         },
     },
     // Import & export

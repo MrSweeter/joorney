@@ -49,9 +49,10 @@ export function getToastBadge(feature) {
     return feature === 'notification' ? t('toast_badgeNotification') : featureName({ id: feature });
 }
 
-export function buildToastItem(feature, title, message, type, large) {
+// A toast with an action waits for the user: no progress bar, and its whole message even when compact
+export function buildToastItem(feature, title, message, type, large, action = undefined) {
     const toastID = generateToastID('toast');
-    const textHeight = !large ? 'height: 20px; white-space: nowrap;' : '';
+    const textHeight = !large && !action ? 'height: 20px; white-space: nowrap;' : '';
     const item = stringToHTML(html`
         <div id="${toastID}" class="${ToastItemElementClass} ${ToastItemElementClass}-${type} alert alert-${type}">
             <div class="toast-icon"><i class="${iconForType[type]}"></i></div>
@@ -67,9 +68,10 @@ export function buildToastItem(feature, title, message, type, large) {
                     class="toast-text"
                     style="${textHeight}"
                 >${escapeHTML(message)}</div>
+                ${action ? `<button type="button" class="toast-action">${escapeHTML(action.label)}</button>` : ''}
             </div>
             <button id="close-${toastID}" class="toast-close"><i class="fa-solid fa-xmark"></i></button>
-            <div class="toast-progress"></div>
+            ${action ? '' : '<div class="toast-progress"></div>'}
         </div>
     `);
     return item;
