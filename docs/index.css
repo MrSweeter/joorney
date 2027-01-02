@@ -670,6 +670,10 @@ a:hover > .site-moon,
     gap: 24px;
 }
 
+.site-window .joorney-panel-title {
+    font-size: 16px;
+}
+
 .site-window .joorney-home-sidehead .joorney-panel-title {
     font-size: 20px;
 }

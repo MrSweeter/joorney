@@ -35,8 +35,8 @@
 }
 
 .joorney-panel {
-    padding-top: 24px;
-    margin-top: 24px;
+    padding-top: 32px;
+    margin-top: 32px;
     border-top: 1px solid var(--joorney-border);
 }
 
@@ -54,11 +54,12 @@
     border-radius: var(--joorney-radius-control);
 }
 
+/* Bigger than the label of a row, or it reads as a first one */
 .joorney-panel-title {
     margin: 0 0 4px;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 500;
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--joorney-text);
 }
 
@@ -415,6 +416,12 @@
     font-weight: 500;
     line-height: 1.45;
     color: var(--joorney-text);
+}
+
+/* A section of the page (Features), not a part of one (Home, under the name of the host) */
+h2.joorney-group-title {
+    font-size: 20px;
+    line-height: 1.4;
 }
 
 .joorney-group-title span {
