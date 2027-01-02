@@ -5,13 +5,22 @@ import { Console, StorageSync, SYNC_ITEM_BYTES, sendTabMessage, syncItemBytes, T
 import { t } from '../../utils/i18n.js';
 import { iconHTML } from '../../utils/icons.js';
 import { MESSAGE_ACTION } from '../../utils/messaging.js';
-import { JOORNEY_LOADER, JOORNEY_LOADER_LABEL, resolveLoaderImage, withBuiltInLoader } from './loader.js';
+import {
+    builtInLoaderName,
+    isBuiltInLoader,
+    JOORNEY_LOADER,
+    resolveLoaderImage,
+    withBuiltInLoaders,
+} from './loader.js';
 
 // '' is Odoo's own spinner: no image, the content script removes its style
 const DEFAULT_LOADER = '';
 
+// Fewer requests to the hosts of half-typed addresses
+const PREVIEW_DELAY = 400;
+
 /**
- * Loaders of the feature page: one drawing per loader (Joorney, Odoo's default, the stored images), the
+ * Loaders of the feature page: one drawing per loader (the built-in ones, Odoo's default, the stored images), the
  * selected one is written in `<id>Image` and pushed to the open Odoo tabs like the popup does.
  */
 export default class AwesomeLoadingShareOptionCustomizationFeature extends OptionCustomizationFeature {
@@ -47,15 +56,30 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         for (const element of [this.tilesEl, this.addEl]) element.onclick = (e) => this.onClick(e);
         this.addEl.onkeydown = (e) => this.onKeydown(e);
         this.addEl.oninput = (e) => {
-            if (e.target.matches('input')) this.newUrl = e.target.value;
+            if (!e.target.matches('input')) return;
+            this.newUrl = e.target.value;
+            clearTimeout(this.previewTimer);
+            this.previewTimer = setTimeout(() => this.updateNewPreview(), PREVIEW_DELAY);
         };
 
         const configuration = await StorageSync.get(this.configuration.defaultSettings);
-        // The built-in loader is injected at render time, so it is never stored
+        // The built-in loaders are injected at render time, so they are never stored
         this.images = this.cleanImages(configuration.awesomeLoadingImages);
         this.selected = configuration[this.imageKey] ?? DEFAULT_LOADER;
 
         this.render();
+        await this.setupSettingSwitches(container);
+    }
+
+    // The content script reads the setting when it draws the loader again
+    async onSettingSwitch() {
+        // The popup or another options page may have changed the image since this page was drawn
+        const { [this.imageKey]: stored } = await StorageSync.get({ [this.imageKey]: DEFAULT_LOADER });
+        if (stored !== this.selected) {
+            this.selected = stored;
+            this.render();
+        }
+        await this.notifyTabs(stored);
     }
 
     get imageKey() {
@@ -64,7 +88,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
 
     cleanImages(images) {
         return Array.from(new Set(images || []))
-            .filter((img) => img !== JOORNEY_LOADER)
+            .filter((img) => !isBuiltInLoader(img))
             .sort();
     }
 
@@ -211,7 +235,7 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
     //#region UI
     // name and detail of a loader: the file and the host of an image
     describe(value) {
-        if (value === JOORNEY_LOADER) return { name: JOORNEY_LOADER_LABEL, detail: t('optionsAwl_builtIn') };
+        if (isBuiltInLoader(value)) return { name: builtInLoaderName(value, t), detail: t('optionsAwl_builtIn') };
         if (value === DEFAULT_LOADER) return { name: t('common_default'), detail: t('optionsAwl_odoo') };
         try {
             const url = new URL(value);
@@ -221,16 +245,45 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         }
     }
 
+    // On the light and the dark theme of Odoo
     previewHTML(value) {
-        if (value === DEFAULT_LOADER) return '<span class="joorney-loader-ring"></span>';
-        return `<img src="${escapeHTML(resolveLoaderImage(value))}" alt="" loading="lazy">`;
+        const loader =
+            value === DEFAULT_LOADER
+                ? '<span class="joorney-loader-odoo"><span class="joorney-loader-ring"></span></span>'
+                : `<img src="${escapeHTML(resolveLoaderImage(value))}" alt="" loading="lazy">`;
+        return ['is-light', 'is-dark']
+            .map((theme) => `<span class="joorney-loader-theme ${theme}">${loader}</span>`)
+            .join('');
+    }
+
+    // The image of the address in the form, as soon as it is a valid one
+    newPreviewHTML() {
+        const { href } = this.validateUrl(this.newUrl);
+        if (href) return `<span class="joorney-loader-art">${this.previewHTML(href)}</span>`;
+        return `<span class="joorney-loader-art is-empty">${iconHTML('add_photo_alternate')}</span>`;
+    }
+
+    // Only the image: a whole render would move the cursor out of the field
+    updateNewPreview() {
+        if (!this.adding) return;
+        this.addEl.querySelector('.joorney-loader-art').outerHTML = this.newPreviewHTML();
+        this.replaceBrokenImages(this.addEl);
+    }
+
+    // A remote image that does not load must not leave an empty box
+    replaceBrokenImages(container) {
+        for (const img of container.querySelectorAll('.joorney-loader-art img')) {
+            img.onerror = () => {
+                img.parentElement.innerHTML = iconHTML('image');
+            };
+        }
     }
 
     loaderHTML(value, tabbable) {
         const { name, detail, full = `${name}. ${detail}` } = this.describe(value);
         const attr = escapeHTML(value);
         const label = escapeHTML(full);
-        const isOwn = value !== JOORNEY_LOADER && value !== DEFAULT_LOADER;
+        const isOwn = value !== DEFAULT_LOADER && !isBuiltInLoader(value);
         const deleteLabel = escapeHTML(t('optionsAwl_deleteLabel', full));
         let actions = '';
         if (isOwn && this.confirming === value) {
@@ -260,9 +313,15 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
 
     addHTML() {
         if (!this.adding) {
-            return `<button type="button" class="joorney-btn is-secondary" data-action="start-add">${iconHTML('add')}${escapeHTML(t('optionsAwl_add'))}</button>`;
+            return `
+                <button type="button" class="joorney-loader-new" data-action="start-add">
+                    <span class="joorney-loader-art is-empty">${iconHTML('add')}</span>
+                    <b>${escapeHTML(t('optionsAwl_add'))}</b>
+                </button>
+            `;
         }
         return `
+            ${this.newPreviewHTML()}
             <label class="joorney-label" for="joorney_awe_loading_new_image">${escapeHTML(t('optionsPreferences_imageUrl'))}</label>
             <div class="joorney-loader-form">
                 <input id="joorney_awe_loading_new_image" class="joorney-input" type="text" inputmode="url"
@@ -276,19 +335,14 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
     }
 
     render(focus) {
-        const [builtIn, ...stored] = withBuiltInLoader(this.images);
-        const all = [builtIn, DEFAULT_LOADER, ...stored];
+        clearTimeout(this.previewTimer);
+        const [joorney, ...others] = withBuiltInLoaders(this.images);
+        const all = [joorney, DEFAULT_LOADER, ...others];
         // Nothing chosen: the first one still takes the focus
-        const tabbable = all.includes(this.selected) ? this.selected : builtIn;
+        const tabbable = all.includes(this.selected) ? this.selected : joorney;
         this.tilesEl.innerHTML = all.map((value) => this.loaderHTML(value, value === tabbable)).join('');
         this.addEl.innerHTML = this.addHTML();
-
-        // A remote image that does not load must not leave an empty box
-        for (const img of this.tilesEl.querySelectorAll('.joorney-loader-art img')) {
-            img.onerror = () => {
-                img.parentElement.innerHTML = iconHTML('image');
-            };
-        }
+        for (const element of [this.tilesEl, this.addEl]) this.replaceBrokenImages(element);
         focus?.()?.focus({ preventScroll: true });
     }
     //#endregion

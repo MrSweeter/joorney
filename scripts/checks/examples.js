@@ -102,6 +102,36 @@ async function checkNewerChoices() {
     });
     assert.equal(images.unfocusAppLightImageURL, 'https://example.com/sky.png', 'v2: an image of the user is replaced');
     assert.equal(images.unfocusAppDarkImageURL, 'joorney://superfocus-dark', 'v2: an old default image is kept');
+
+    const mona = 'https://github.githubassets.com/images/mona-loading-dark.gif';
+    const tenor = 'https://media.tenor.com/nBt6RZkFJh8AAAAi/never-gonna.gif';
+    const own = 'https://example.com/loader.gif';
+    const awesomeLoadingImages = ['joorney://loader', mona, tenor, own];
+    const loaders = await migrate(2, {
+        awesomeLoadingImages,
+        awesomeLoadingSmallImage: mona,
+        awesomeLoadingLargeImage: tenor,
+    });
+    assert.deepStrictEqual(
+        loaders.awesomeLoadingImages,
+        ['joorney://loader', mona, own],
+        'v2: only the old loader images that the small loader does not show are removed'
+    );
+    assert.equal(loaders.awesomeLoadingSmallImage, mona, 'v2: the small loader changes');
+    assert.equal(loaders.awesomeLoadingLargeImage, 'joorney://loader', 'v2: the large loader shows a removed image');
+
+    const ownLoaders = await migrate(2, {
+        awesomeLoadingImages,
+        awesomeLoadingSmallImage: '',
+        awesomeLoadingLargeImage: own,
+    });
+    assert.deepStrictEqual(
+        ownLoaders.awesomeLoadingImages,
+        ['joorney://loader', own],
+        'v2: an unused old loader image is kept, or an image of the user is removed'
+    );
+    assert.equal(ownLoaders.awesomeLoadingSmallImage, '', 'v2: the loader of Odoo is replaced');
+    assert.equal(ownLoaders.awesomeLoadingLargeImage, own, 'v2: a loader of the user is replaced');
 }
 
 async function main() {

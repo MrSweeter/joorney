@@ -27,17 +27,13 @@
         }
     },
     "autoOpenRunbotEnabled": true,
-    "awesomeLoadingImages": [
-        "joorney://loader",
-        "https://github.githubassets.com/images/mona-loading-dark.gif",
-        "https://media.tenor.com/nBt6RZkFJh8AAAAi/never-gonna.gif",
-        "https://static.wikia.nocookie.net/fbbc7304-c0ac-44dc-9ccd-a839ee627a9a/scale-to-width/370"
-    ],
+    "awesomeLoadingImages": ["joorney://loader"],
     "awesomeLoadingLargeEnabled": false,
     "awesomeLoadingLargeImage": "joorney://loader",
     "awesomeLoadingLargeWhitelistMode": false,
     "awesomeLoadingSmallEnabled": true,
     "awesomeLoadingSmallImage": "joorney://loader",
+    "awesomeLoadingSmallPillEnabled": true,
     "awesomeLoadingSmallWhitelistMode": false,
     "awesomeStyleCSS": "/* Joorney example: wider form sheets on large screens */\n@media (min-width: 1600px) {\n    .o_form_view .o_form_sheet_bg > .o_form_sheet {\n        max-width: 1400px;\n    }\n}\n",
     "awesomeStyleEnabled": true,

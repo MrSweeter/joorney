@@ -13,14 +13,22 @@ body {
 }
 
 .joorney-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    justify-content: center;
     padding: 16px 24px 24px;
     font-size: 13px;
     color: var(--joorney-text-muted);
-    text-align: center;
 }
 
 .joorney-footer a {
     color: inherit;
+}
+
+.joorney-footer a.active {
+    font-weight: 500;
+    color: var(--joorney-text);
 }
 
 .joorney-menu-item {

@@ -60,6 +60,7 @@ const OPTIONS_PAGES = [
     { name: 'importexport', page: 'importexport' },
     { name: 'migration', page: 'migration' },
     { name: 'technical', page: 'technical', with: 'dev', debug: '1', chaos: '1' },
+    { name: 'credits', page: 'credits' },
 ];
 
 const args = process.argv.slice(2);

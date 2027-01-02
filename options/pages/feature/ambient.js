@@ -31,20 +31,13 @@ export function ambientSettingsHTML() {
         <div id="joorney-ambient-list"></div>
         <!-- Ambients play full page on Odoo: the preview covers the viewport while one plays -->
         <div class="joorney-amb-stage" id="joorney-ambient-stage" role="dialog" aria-modal="true" aria-labelledby="joorney-playing-ambient-info" hidden>
-            <div class="images-comparison">
-                <!-- https://github.com/livebloggerofficial/Image-Comparison/tree/main -->
-                <div class="themes-container">
-                    <img class="left-image" src="../../../images/odoo_homepage_light.webp" alt="">
-                    <img class="right-image" src="../../../images/odoo_homepage_dark.webp" alt="">
-                    <div class="slider-line"></div>
-                    <div class="slider-icon">
-                        ${iconHTML('chevron_left', { filled: true, classes: 'joorney-icon-2x' })}
-                        ${iconHTML('chevron_right', { filled: true, classes: 'joorney-icon-2x' })}
-                    </div>
-                    <input type="range" class="slider" min="0" max="100" aria-label="${escapeHTML(t('optionsFeature_ambientSlider'))}">
-                </div>
-                <canvas id="previewAmbient"></canvas>
+            <div class="joorney-amb-compare" id="joorney-ambient-compare">
+                <img src="../../../images/odoo_homepage_dark.webp" alt="">
+                <img class="is-light" src="../../../images/odoo_homepage_light.webp" alt="">
+                <input type="range" min="0" max="100" value="50" aria-label="${escapeHTML(t('optionsFeature_ambientSlider'))}">
+                <span class="joorney-amb-divider" aria-hidden="true"></span>
             </div>
+            <canvas id="previewAmbient"></canvas>
             <div class="joorney-amb-stagebar">
                 <span id="joorney-playing-ambient-info" role="status"></span>
                 <button type="button" class="joorney-btn is-secondary is-small" id="joorney-ambient-stop">${escapeHTML(t('optionsAmbient_stop'))}</button>
@@ -54,7 +47,7 @@ export function ambientSettingsHTML() {
 }
 
 export async function loadAmbientSettings() {
-    setupSlider();
+    setupCompare();
 
     const canva = document.getElementById('previewAmbient');
     ambientManager = new AmbientManager();
@@ -502,7 +495,7 @@ const STILL_PREVIEW = 3000;
 function openStage(opener) {
     const stage = document.getElementById('joorney-ambient-stage');
     stageOpener = opener;
-    const slider = stage.querySelector('.slider');
+    const slider = stage.querySelector('input');
     slider.value = 50;
     slider.dispatchEvent(new Event('input'));
     clearTimeout(stageHideTimer);
@@ -592,17 +585,7 @@ function previewApps({ width, height }) {
     return { left: left + SCREENSHOT.left * scale, right: left + SCREENSHOT.right * scale };
 }
 
-function setupSlider() {
-    const slider = document.querySelector('.images-comparison .slider');
-    const leftImageElement = document.querySelector('.images-comparison .left-image');
-    const sliderLineElement = document.querySelector('.images-comparison .slider-line');
-    const sliderIconElement = document.querySelector('.images-comparison .slider-icon');
-
-    slider.addEventListener('input', (e) => {
-        const sliderValue = `${e.target.value}%`;
-
-        leftImageElement.style.clipPath = `inset(0 ${100 - e.target.value}% 0 0)`;
-        sliderLineElement.style.left = sliderValue;
-        sliderIconElement.style.left = sliderValue;
-    });
+function setupCompare() {
+    const compare = document.getElementById('joorney-ambient-compare');
+    compare.querySelector('input').oninput = (event) => compare.style.setProperty('--split', `${event.target.value}%`);
 }

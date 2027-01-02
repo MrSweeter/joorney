@@ -34,10 +34,22 @@ const popupHelpHTML = (text) => `<p class="joorney-help joorney-set-note">${esca
 const SHARED_BLOCK = { awesomeLoadingLarge: 'awesomeLoading', awesomeLoadingSmall: 'awesomeLoading' };
 
 // The loaders and the form are rendered by src/shared/awesomeLoadingShare/option_customization.js
-const awesomeLoading = () => `
-    <div id="joorney_awe_loading_tiles" class="joorney-loaders" role="radiogroup" aria-label="${escapeHTML(t('optionsAwl_group'))}"></div>
-    <div id="joorney_awe_loading_add" class="joorney-loader-add"></div>
-    ${popupHelpHTML(t('optionsAwl_help'))}
+// The pill is around the small loader only
+const awesomeLoading = (featureID) => `
+    ${
+        featureID === 'awesomeLoadingSmall'
+            ? optHTML({
+                  setting: 'awesomeLoadingSmallPillEnabled',
+                  icon: 'chat_bubble',
+                  labelKey: 'optionsAwl_pill',
+                  helpKey: 'optionsAwl_pillHelp',
+              })
+            : ''
+    }
+    <div class="joorney-loaders">
+        <div id="joorney_awe_loading_tiles" role="radiogroup" aria-label="${escapeHTML(t('optionsAwl_group'))}"></div>
+        <div id="joorney_awe_loading_add" class="joorney-loader"></div>
+    </div>
 `;
 
 const awesomeStyle = () => `
@@ -284,5 +296,5 @@ const BLOCKS = { awesomeLoading, awesomeStyle, unfocusApp, themeSwitch, contextO
 export function settingsBlockHTML(featureID) {
     const block = SHARED_BLOCK[featureID] ?? featureID;
     if (!BLOCKS[block]) return undefined;
-    return `<div data-feature-customization="${escapeHTML(block)}">${BLOCKS[block]()}</div>`;
+    return `<div data-feature-customization="${escapeHTML(block)}">${BLOCKS[block](featureID)}</div>`;
 }

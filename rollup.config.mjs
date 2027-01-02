@@ -49,7 +49,16 @@ export default () => {
                 }),
                 copy({ targets: [{ src: 'images', dest: bundleOutput }] }),
                 // Icon font + stylesheet, shared by the extension pages and injected in Odoo pages (web accessible)
-                copy({ targets: [{ src: 'assets/icons/*.{css,woff2}', dest: `${bundleOutput}/assets/icons` }] }),
+                copy({
+                    targets: [
+                        {
+                            src: ['assets/icons/*.{css,woff2}', 'assets/icons/LICENSE'],
+                            dest: `${bundleOutput}/assets/icons`,
+                        },
+                    ],
+                }),
+                // Their licenses ask for the notice in every copy
+                copy({ flatten: false, targets: [{ src: 'lib/*/LICENSE', dest: `${bundleOutput}/lib` }] }),
                 watchAssets({ assets: ['manifest.json', '_locales/**/*.json'] }),
             ],
         },
@@ -85,6 +94,7 @@ export default () => {
                 'importexport',
                 'migration',
                 'technical',
+                'credits',
             ],
             [...defaultPlugins, optionsWatchAssets]
         ),
@@ -99,7 +109,10 @@ export default () => {
                         { src: ['gh-page/public/*', '!gh-page/public/*.html'], dest: publicOutput },
                         { src: 'gh-page/public/*.html', dest: publicOutput, transform: websitePage },
                         // The extension's own look: same folders as in the bundle, so the popup page finds them too
-                        { src: 'assets/icons/*.{css,woff2}', dest: `${publicOutput}/assets/icons` },
+                        {
+                            src: ['assets/icons/*.{css,woff2}', 'assets/icons/LICENSE'],
+                            dest: `${publicOutput}/assets/icons`,
+                        },
                         // Only what the pages link: a change to the options page alone must not change the website
                         ...[
                             'ui/{tokens,base,navbar,feature_card,mode_menu}.css',

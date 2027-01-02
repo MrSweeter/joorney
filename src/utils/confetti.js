@@ -1,4 +1,5 @@
 // Based on: https://github.com/catdad/canvas-confetti/blob/master/src/confetti.js
+// Copyright (c) 2020, Kiril Vatev, ISC License, see lib/canvas-confetti/LICENSE
 
 const global = globalThis;
 

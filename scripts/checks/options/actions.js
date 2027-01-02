@@ -135,6 +135,68 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'settings-loader-included',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, expect, expectStored }) => {
+            for (const loader of ['joorney://loader-moon', 'joorney://loader-signal']) {
+                await click(`#joorney_awe_loading_tiles [role="radio"][data-value="${loader}"]`);
+                await expectStored('awesomeLoadingSmallImage', loader);
+            }
+            await expect(
+                () => !document.querySelector('#joorney_awe_loading_tiles [data-action="ask-delete"]'),
+                'an included loader has no delete button'
+            );
+            const previews = ['.is-light', '.is-dark'].map((theme) => `.joorney-loader-theme${theme} > img`);
+            const isInPill = (preview) => getComputedStyle(document.querySelector(preview)).borderTopWidth !== '0px';
+            await expect(() => previews.every(isInPill), 'the light and dark previews are in the pill');
+            await click('[data-setting="awesomeLoadingSmallPillEnabled"]');
+            await expectStored('awesomeLoadingSmallPillEnabled', false);
+            await expect(() => !previews.some(isInPill), 'the previews are without the pill');
+            await expect(() => isInPill('.joorney-loader-odoo'), "Odoo's own loader keeps its pill");
+        },
+    },
+    {
+        name: 'settings-loader-changed-elsewhere',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, find, store, sentToTabs, expect, expectStored }) => {
+            await find('[data-setting="awesomeLoadingSmallPillEnabled"][aria-checked="true"]');
+            await store({ awesomeLoadingSmallImage: 'joorney://loader-moon' });
+            await click('[data-setting="awesomeLoadingSmallPillEnabled"]');
+            await expectStored('awesomeLoadingSmallPillEnabled', false);
+            await expect(
+                () => sentToTabs.at(-1)?.awesomeLoadingSmallImage === 'joorney://loader-moon',
+                'the pill switch sends the stored loader to the tabs'
+            );
+            await find('#joorney_awe_loading_tiles [aria-checked="true"][data-value="joorney://loader-moon"]');
+        },
+    },
+    {
+        name: 'settings-loader-form',
+        page: 'feature',
+        feature: 'awesomeLoadingSmall',
+        run: async ({ click, press, type, find, expect }) => {
+            await click('[data-action="start-add"]');
+            await press('#joorney_awe_loading_new_image', 'Escape');
+            await expect(() => document.activeElement?.dataset.action === 'start-add', 'the tile takes the focus back');
+            await click('[data-action="start-add"]');
+            await type('#joorney_awe_loading_new_image', 'https://example.com/a-loader-with-a-long-name.gif');
+            await click('[data-action="add"]');
+            const topOf = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+            const cardTop = topOf('#joorney_awe_loading_add');
+            await click('[data-action="start-add"]');
+            await expect(() => topOf('#joorney_awe_loading_add') === cardTop, 'the form takes the place of the card');
+            const previews = () => document.querySelectorAll('#joorney_awe_loading_add .joorney-loader-theme').length;
+            await type('#joorney_awe_loading_new_image', 'https://example.com/other.gif');
+            await expect(() => previews() === 2, 'the new image is shown on light and dark before it is added');
+            await type('#joorney_awe_loading_new_image', 'http://example.com/no.gif');
+            await click('[data-action="add"]');
+            await find('#joorney_awe_loading_error');
+            await expect(() => previews() === 0, 'an invalid address has no preview');
+        },
+    },
+    {
         name: 'settings-loader-own-image',
         page: 'feature',
         feature: 'awesomeLoadingSmall',
@@ -146,11 +208,11 @@ export const ACTIONS = [
             await find('#joorney_awe_loading_error');
             await type('#joorney_awe_loading_new_image', image);
             await click('[data-action="add"]');
-            await expectStored('awesomeLoadingImages', (images) => images.includes(image) && images.length === 4);
+            await expectStored('awesomeLoadingImages', (images) => images.includes(image) && images.length === 1);
             await expectStored('awesomeLoadingSmallImage', image);
             await click(`[data-action="ask-delete"][data-value="${image}"]`);
             await click(`[data-action="remove"][data-value="${image}"]`);
-            await expectStored('awesomeLoadingImages', (images) => !images.includes(image) && images.length === 3);
+            await expectStored('awesomeLoadingImages', (images) => images.length === 0);
             await expectStored('awesomeLoadingSmallImage', 'joorney://loader');
         },
     },
@@ -694,6 +756,55 @@ export const ACTIONS = [
         run: async ({ findHomeMenuProblems }) => {
             const problems = await findHomeMenuProblems();
             if (problems.length) throw new Error(problems.join('\n'));
+        },
+    },
+    {
+        name: 'feature-ambient-divider',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, type, expect }) => {
+            await click('[data-ambient-category-id="season"] .joorney-disclosure');
+            await click('[data-ambient-id="winter-ssn"] .joorney-play-ambient');
+            const compare = document.getElementById('joorney-ambient-compare');
+            const light = compare.querySelector('.is-light');
+            const divider = compare.querySelector('.joorney-amb-divider');
+            const isAt = (share) => {
+                const { left, width } = compare.getBoundingClientRect();
+                const line = divider.getBoundingClientRect();
+                return Math.abs(line.left + line.width / 2 - left - width * share) < 1;
+            };
+            await expect(() => isAt(0.5), 'the divider starts in the middle');
+            await type('#joorney-ambient-compare input', '20');
+            await expect(() => isAt(0.2), 'the divider follows the slider');
+            await expect(() => getComputedStyle(light).clipPath.includes('80%'), 'the light screenshot too');
+            await click('#joorney-ambient-stop');
+            await expect(() => document.getElementById('joorney-ambient-stage').hidden, 'the preview is closed');
+            await click('[data-ambient-id="winter-ssn"] .joorney-play-ambient');
+            await expect(() => isAt(0.5), 'the divider is back in the middle');
+            await click('#joorney-ambient-stop');
+        },
+    },
+    {
+        name: 'credits-licenses',
+        page: 'home',
+        run: async ({ click, expect }) => {
+            await click('.joorney-footer #page-credits');
+            await expect(() => document.querySelectorAll('#joorney-credits details').length === 3, 'three licenses');
+            await expect(
+                () => document.getElementById('page-credits').getAttribute('aria-current') === 'page',
+                'the footer marks the page'
+            );
+            for (const [file, notice] of [
+                ['lib/canvas-confetti/LICENSE', 'Copyright (c) 2020, Kiril Vatev'],
+                ['lib/json-formatter/LICENSE', 'Copyright (c) 2023, Callum Locke'],
+                ['assets/icons/LICENSE', 'Apache License'],
+            ]) {
+                await click(`[data-license="${file}"] .joorney-fcard-side`);
+                await expect(
+                    () => document.querySelector(`[data-license="${file}"] pre`).textContent.includes(notice),
+                    `the text of ${file}`
+                );
+            }
         },
     },
     {

@@ -33,6 +33,7 @@
     "awesomeLoadingLargeImage": "joorney://loader",
     "awesomeLoadingSmallEnabled": true,
     "awesomeLoadingSmallImage": "joorney://loader",
+    "awesomeLoadingSmallPillEnabled": true,
     "awesomeStyleCSS": "/* Joorney example: wider form sheets on large screens */\n@media (min-width: 1600px) {\n    .o_form_view .o_form_sheet_bg > .o_form_sheet {\n        max-width: 1400px;\n    }\n}\n",
     "awesomeStyleEnabled": true,
     "cacheEncodingBase64": true,

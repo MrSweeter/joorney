@@ -132,7 +132,7 @@ The audit was done on 2026-11-12 on `release-2.7.0`. It found no analytics, no t
 | raw.githubusercontent.com | none | `store/odoo.json`, `store/announce.json` |
 | www.odoo.com | none (public event search) | every background start, cached 30 days |
 | cdnjs.cloudflare.com, fonts.googleapis.com | none | popup and options CSS and fonts |
-| media.tenor.com, github.githubassets.com, static.wikia.nocookie.net | none | default images (Awesome Loading) |
+| any image address the user enters | none | own images (Awesome Loading, Unfocus App). media.tenor.com, github.githubassets.com or static.wikia.nocookie.net only while one of their old default loaders stays in the list of an older install |
 
 ## Privacy Policy
 

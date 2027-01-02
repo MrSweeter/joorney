@@ -6,6 +6,7 @@
 -   Odoo 16 is no longer supported: Joorney now requires Odoo 17.0 or later
     -   "Awesome Loading Large" and "Save Knowledge" (Odoo 16 only) are disabled
 -   Updated feature: "Assign Me" also works on Helpdesk tickets and on Maintenance equipment (sets you as technician) [:link:](https://mrsweeter.github.io/joorney/feature.html#assignMeTask)
+-   New Credits page, opened from the footer of the options: the people, code and services behind Joorney, with their licenses
 -   Security: Odoo data displayed by Joorney is now escaped
 -   More reliable background worker, context menu and notifications
 -   Bug fixes (Ambient, Theme Switch, Checklist, Pin Message, runbot features, ...)
