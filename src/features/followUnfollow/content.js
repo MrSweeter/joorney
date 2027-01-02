@@ -1,7 +1,7 @@
 import ContentFeature from '../../generic/content.js';
 import { escapeHTML, stringToHTML } from '../../html_generator.js';
 import { t } from '../../utils/i18n.js';
-import { sleep } from '../../utils/util.js';
+import { clickInMenu } from '../../utils/util.js';
 import configuration from './configuration.js';
 
 const buttonClass = 'joorney_follow_unfollow_button';
@@ -80,16 +80,15 @@ export default class FollowUnfollowContentFeature extends ContentFeature {
         if (label.textContent.trim() === unfollowLabel()) label.textContent = followingLabel();
     }
 
-    async onClick(e, followed, userButton, icon) {
+    async onClick(followed, followersButton, icon) {
+        const isDone = await clickInMenu({
+            menu: '.o-mail-Followers-dropdown',
+            getToggler: () => followersButton,
+            findItem: (menu) => menu.querySelector(`.o-mail-FollowerList-${followed ? 'unfollowBtn' : 'followBtn'}`),
+        });
+        if (!isDone) return;
+        // Odoo only changes it with the answer of its server
         setFollowedIcon(icon, !followed);
-
-        userButton.click();
-        await sleep(200);
-        const actionButton = document.querySelector(
-            `.o-mail-Followers-dropdown .${followed ? 'o-mail-FollowerList-unfollowBtn' : 'o-mail-FollowerList-followBtn'}`
-        );
-        actionButton.click();
-        e.target.remove();
         this.appendFollowButton();
     }
 
@@ -114,7 +113,7 @@ export default class FollowUnfollowContentFeature extends ContentFeature {
 
         followButton.addEventListener('mouseenter', this.onMouseEnter);
         followButton.addEventListener('mouseleave', this.onMouseLeave);
-        followButton.onclick = (e) => this.onClick(e, followed, mailFollowersButton, mailFollowersIcon);
+        followButton.onclick = () => this.onClick(followed, mailFollowersButton, mailFollowersIcon);
 
         mailFollowersButton.parentNode.parentNode.insertBefore(followButton, mailFollowersButton.nextSibling);
 
