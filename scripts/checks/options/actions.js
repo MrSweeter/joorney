@@ -15,7 +15,7 @@ function countRequests() {
 /**
  * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
  * - page, feature, with: the options page, as in index.js (no page: the one they open on); situation: the popup instead
- * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
+ * - run({ click, type, press, drag, find, expect, expectStored }): throws when something is missing or not saved
  */
 export const ACTIONS = [
     {
@@ -267,7 +267,7 @@ export const ACTIONS = [
         name: 'settings-menus-star-and-move',
         page: 'feature',
         feature: 'contextOdooMenus',
-        run: async ({ click, press, find, expect, expectStored }) => {
+        run: async ({ click, press, drag, find, expect, expectStored }) => {
             const paths = ['Settings/General Settings', 'Technical/User Interface/Views', 'Users & Companies/Users'];
             const isOrder = (order) => (menus) =>
                 Object.values(menus)
@@ -288,16 +288,20 @@ export const ACTIONS = [
             await press(inRow('default_users', 'grip'), 'ArrowUp');
             await expect(() => document.activeElement.dataset.action === 'grip', 'the focus stays on the grip');
             await expectStored(MENUS, isOrder('021'));
-            const dataTransfer = new DataTransfer();
-            const drag = async (type, id) =>
-                (await find(`[data-id="${id}"][draggable="true"]`)).dispatchEvent(
-                    new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true })
-                );
-            await drag('dragstart', 'default_technical_views');
-            await drag('dragover', 'default_settings');
-            await drag('drop', 'default_settings');
+            const row = (id) => `[draggable="true"][data-id="${id}"]`;
+            await drag('default_technical_views', row('default_settings'), 'top');
             await expectStored(MENUS, isOrder('102'));
-            await click(inRow('default_users', 'favorite'));
+            await drag('default_technical_views', row('default_users'), 'top');
+            await expectStored(MENUS, isOrder('012'));
+            await drag('default_settings', row('default_users'), 'bottom');
+            await expectStored(MENUS, isOrder('120'));
+            await drag('default_settings', row('default_technical_views'), 'bottom');
+            await expectStored(MENUS, isOrder('102'));
+            await expect(
+                async () => !(await drag('default_settings', row('default_technical_views'), 'bottom')),
+                'no drop in its own place'
+            );
+            await drag('default_users', '[data-drop="sub"]');
             await expectStored(MENUS, isOrder('10'));
         },
     },

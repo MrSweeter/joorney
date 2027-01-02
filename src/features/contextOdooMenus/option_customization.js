@@ -4,6 +4,7 @@ import { Console, I18n, StorageSync, SYNC_ITEM_BYTES, sendRuntimeMessage, syncIt
 import { featureName, t } from '../../utils/i18n.js';
 import { iconHTML } from '../../utils/icons.js';
 import { MESSAGE_ACTION } from '../../utils/messaging.js';
+import { placeBeside, setupReorder } from '../../utils/reorder.js';
 import configuration from './configuration.js';
 
 const NEW_PATH_ID = 'joorney_contextOdooMenus_new_path';
@@ -81,9 +82,8 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         this.editingId = null;
         this.pendingId = null;
         this.editError = '';
-        // Row whose ⋮ menu is open, row being dragged
+        // Row whose ⋮ menu is open
         this.menuId = null;
-        this.dragId = null;
         this.filter = '';
         // App name -> open, set by the user; apps not in it follow OPEN_APPS_MAX
         this.openApps = new Map();
@@ -219,13 +219,8 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
     }
 
     place(id, targetId, after) {
-        const ids = this.sortedMenus()
-            .map((m) => m.id)
-            .filter((k) => k !== id);
-        ids.splice(ids.indexOf(targetId) + (after ? 1 : 0), 0, id);
-        ids.forEach((k, i) => {
-            this.menus[k].order = i;
-        });
+        const ids = this.sortedMenus().map((m) => m.id);
+        for (const [order, other] of placeBeside(ids, id, targetId, after).entries()) this.menus[other].order = order;
     }
 
     // Keyboard reorder (Up / Down on the grip, top level only): swaps with the neighbour
@@ -248,21 +243,18 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         return Boolean(other) && other.id !== menu.id && sectionOf(other) === 'top';
     }
 
-    async drop(menu, target) {
+    async drop(id, target, after) {
         if (target.dataset.drop) {
-            await this.favorite(menu.id, 'menu');
+            await this.favorite(id, 'menu');
             return;
         }
-        if (!(await this.refresh(menu.id))) return;
-        const moved = this.menus[menu.id];
-        const other = this.menus[target.dataset.id];
-        if (!this.canDrop(moved, target)) {
+        if (!(await this.refresh(id))) return;
+        if (!this.canDrop(this.menus[id], target)) {
             this.render();
             return;
         }
-        const sorted = this.sortedMenus();
-        this.place(moved.id, other.id, sorted.indexOf(moved) < sorted.indexOf(other));
-        await this.save(this.rowFocus(menu.id, 'grip'));
+        this.place(id, target.dataset.id, after);
+        await this.save(this.rowFocus(id, 'grip'));
     }
 
     async saveEdit(id) {
@@ -726,7 +718,11 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
                 this.closeMenu();
             }
         });
-        this.setupDrag(list);
+        setupReorder(list, {
+            canDrop: (id, target) => this.canDrop(this.menus[id], target),
+            onDrop: (id, target, after) => this.run(() => this.drop(id, target, after)),
+            onStart: () => this.closeMenu(),
+        });
     }
 
     onKeyDown(event) {
@@ -759,51 +755,6 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
             event.preventDefault();
             this.cancel();
         }
-    }
-
-    // Native drag and drop; the classes change in place during the drag, the list renders once, on the drop
-    setupDrag(list) {
-        let over = null;
-        const setOver = (element) => {
-            over?.classList.remove('is-over');
-            over = element;
-            over?.classList.add('is-over');
-        };
-        const targetOf = (event) => event.target.closest('[data-drop], .joorney-cm-row[data-id]');
-
-        list.addEventListener('dragstart', (event) => {
-            const row = event.target.closest('.joorney-cm-row[draggable="true"]');
-            if (!row) return;
-            this.closeMenu();
-            this.dragId = row.dataset.id;
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', this.menus[this.dragId].path);
-            row.classList.add('is-dragging');
-        });
-        list.addEventListener('dragover', (event) => {
-            const target = targetOf(event);
-            if (!this.canDrop(this.menus[this.dragId], target)) {
-                setOver(null);
-                return;
-            }
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'move';
-            setOver(target);
-        });
-        list.addEventListener('drop', async (event) => {
-            const target = targetOf(event);
-            const menu = this.menus[this.dragId];
-            setOver(null);
-            this.dragId = null;
-            if (!this.canDrop(menu, target)) return;
-            event.preventDefault();
-            await this.run(() => this.drop(menu, target));
-        });
-        list.addEventListener('dragend', () => {
-            setOver(null);
-            list.querySelector('.is-dragging')?.classList.remove('is-dragging');
-            this.dragId = null;
-        });
     }
 
     // Back to the button that opened the edit or the question

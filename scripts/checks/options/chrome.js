@@ -193,6 +193,40 @@ const actionTools = {
         (await find(selector)).dispatchEvent(
             new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers })
         ),
+    // Drags an item (src/utils/reorder.js) on the top or bottom half of a target: false when it is refused.
+    // Throws when the item does not land where the line was
+    drag: async (id, targetSelector, half = 'top') => {
+        const rowSelector = `[draggable="true"][data-id="${id}"]`;
+        const [row, target] = [await find(rowSelector), await find(targetSelector)];
+        const { top, height } = target.getBoundingClientRect();
+        const clientY = top + height * (half === 'top' ? 0.25 : 0.75);
+        const dataTransfer = new DataTransfer();
+        const fire = (element, type) =>
+            element.dispatchEvent(new DragEvent(type, { dataTransfer, clientY, bubbles: true, cancelable: true }));
+        fire(row, 'dragstart');
+        const isAccepted = !fire(target, 'dragover');
+        const lines = [...document.querySelectorAll('.is-line-before, .is-line-after, .is-over')];
+        if (lines.length !== (isAccepted ? 1 : 0)) throw new Error(`${lines.length} lines while ${id} is dragged`);
+        const [line] = lines;
+        const isBefore = line?.classList.contains('is-line-before');
+        const neighbour = line?.dataset.id;
+        const isBand = line?.classList.contains('is-over');
+        fire(target, 'drop');
+        fire(row, 'dragend');
+        if (document.querySelector('.is-line-before, .is-line-after, .is-over, .is-dragging'))
+            throw new Error(`still shown as dragged after the drop: ${id}`);
+        if (isAccepted && !isBand) {
+            await waitFor(
+                () => {
+                    const moved = document.querySelector(rowSelector);
+                    const beside = isBefore ? moved?.nextElementSibling : moved?.previousElementSibling;
+                    return beside?.dataset.id === neighbour;
+                },
+                `${id} did not land where the line was, ${isBefore ? 'before' : 'after'} ${neighbour}`
+            );
+        }
+        return isAccepted;
+    },
     // expected: a value, or a function of the stored one
     expectStored: async (key, expected, area = 'sync') => {
         const read = async () => (await chromeStub.storage[area].get(key))[key];
