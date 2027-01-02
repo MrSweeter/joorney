@@ -151,6 +151,7 @@
     "saveKnowledgeWhitelistMode": false,
     "showMyBadgeEnabled": true,
     "showMyBadgeWhitelistMode": true,
+    "showSimulatedClicks": false,
     "starringPriorityEffectEnabled": false,
     "starringPriorityEffectWhitelistMode": false,
     "supportedDevVersions": [],

@@ -2071,6 +2071,12 @@
     "optionsTechnical_simulatedUiHelp": {
         "message": "« M'assigner » ajoute la personne à la page au lieu de la recharger."
     },
+    "optionsTechnical_simulatedClicks": {
+        "message": "Montrer les clics simulés"
+    },
+    "optionsTechnical_simulatedClicksHelp": {
+        "message": "« Suivre/Ne plus suivre » et « Actions des messages » cliquent dans un menu caché d'Odoo. Ce réglage montre le menu une seconde avant le clic."
+    },
     "optionsTechnical_omniboxCurrentTab": {
         "message": "Omnibox : ouvrir dans l'onglet actuel"
     },

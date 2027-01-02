@@ -2537,6 +2537,14 @@
         "message": "Assign Me adds the new assignee to the page instead of reloading it.",
         "description": "Options developers page: switch help"
     },
+    "optionsTechnical_simulatedClicks": {
+        "message": "Show simulated clicks",
+        "description": "Options developers page: switch label"
+    },
+    "optionsTechnical_simulatedClicksHelp": {
+        "message": "Follow/Unfollow and Message Actions click in a hidden menu of Odoo. This shows the menu for one second before the click.",
+        "description": "Options developers page: switch help"
+    },
     "optionsTechnical_omniboxCurrentTab": {
         "message": "Omnibox: open in current tab",
         "description": "Options developers page: switch label"

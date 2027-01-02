@@ -41,6 +41,7 @@ export const baseSettings = {
     // Experimental
     developerMode: false,
     useSimulatedUI: false,
+    showSimulatedClicks: false,
     omniboxFocusCurrentTab: false,
     cacheEncodingBase64: true,
 };

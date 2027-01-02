@@ -1,4 +1,4 @@
-import { Console } from './browser.js';
+import { Console, StorageSync } from './browser.js';
 
 export function isNumeric(value) {
     return Boolean(value?.match(/^\d+$/));
@@ -83,7 +83,8 @@ export async function clickInMenu({ menu, getToggler, findItem }) {
         return false;
     };
     try {
-        document.head.append(style);
+        const { showSimulatedClicks } = await StorageSync.get({ showSimulatedClicks: false });
+        if (!showSimulatedClicks) document.head.append(style);
         // The click of the user closes the menu that was open, Odoo removes it a bit later
         await waitForNoElement(menu, 1000);
         const toggler = getToggler();
@@ -91,6 +92,7 @@ export async function clickInMenu({ menu, getToggler, findItem }) {
         toggler.click();
         const opened = await waitForElement(menu, 3000);
         if (!opened) return fail('it did not open');
+        if (showSimulatedClicks) await sleep(1000);
         const item = findItem(opened);
         if (!item) return fail('it does not have the item');
         item.click();

@@ -43,6 +43,12 @@ const FLAGS = [
         helpKey: 'optionsTechnical_simulatedUiHelp',
     },
     {
+        key: 'showSimulatedClicks',
+        id: 'joorney_experimentalShowSimulatedClicks',
+        labelKey: 'optionsTechnical_simulatedClicks',
+        helpKey: 'optionsTechnical_simulatedClicksHelp',
+    },
+    {
         key: 'omniboxFocusCurrentTab',
         id: 'joorney_experimentalOmniboxFocusCurrentTab',
         labelKey: 'optionsTechnical_omniboxCurrentTab',

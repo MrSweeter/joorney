@@ -146,6 +146,7 @@
     "saveKnowledgeWhitelistMode": false,
     "showMyBadgeEnabled": true,
     "showMyBadgeWhitelistMode": true,
+    "showSimulatedClicks": false,
     "starringTaskEffectEnabled": false,
     "starringTaskEffectWhitelistMode": false,
     "supportedDevVersions": [],

@@ -768,6 +768,8 @@ export const ACTIONS = [
         run: async ({ click, expectStored }) => {
             await click('#joorney_experimentalSimulatedUI');
             await expectStored('useSimulatedUI', true);
+            await click('#joorney_experimentalShowSimulatedClicks');
+            await expectStored('showSimulatedClicks', true);
         },
     },
     {
