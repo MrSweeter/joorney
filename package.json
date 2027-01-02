@@ -12,6 +12,7 @@
         "lint": "biome check .",
         "clean-build": "rm -rf ./bundle && rm -rf ./docs",
         "cloc": "cloc --exclude-dir=node_modules,bundle,docs,lib .",
+        "feature-check": "node scripts/checks/feature.js",
         "i18n-check": "node scripts/checks/i18n.js",
         "examples-check": "node scripts/checks/examples.js",
         "options-check": "node scripts/checks/options/index.js"
