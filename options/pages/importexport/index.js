@@ -39,7 +39,7 @@ import { setupDropzone } from '../../src/ui/dropzone.js';
 
 const PAGE_ID = IMPORT_EXPORT_PAGE_ID;
 
-// The *Key names let scripts/i18n_check.js see them
+// The *Key names let scripts/checks/i18n.js see them
 // Same keys as SETTINGS_BACKUP_LIMITS, in the order of the counters
 const BACKUP_REASONS = {
     manual: {

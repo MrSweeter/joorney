@@ -37,6 +37,6 @@ Hosts, menus and apps are public Odoo ones only: change them to yours after the 
 
 ## Keep them in sync
 
-`npm run examples-check` (scripts/examples_check.js) checks that each file migrates exactly into the next one, and into the
+`npm run examples-check` (scripts/checks/examples.js) checks that each file migrates exactly into the next one, and into the
 current one. When `CONFIGURATION_VERSION` goes up (src/migration/index.js), add `joorney_settings_v<N>.json`: the previous
 current file migrated, with the `__joorney` metadata moved to the new one.
