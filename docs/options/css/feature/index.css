@@ -50,12 +50,6 @@
     opacity: 1;
 }
 
-/* Two columns, or the lists and the tiles of Ambient: the rest reads better narrow */
-.joorney-fpage-set:not(.is-awesomeStyle, .is-contextOdooMenus, .is-ambient),
-.joorney-fpage-add > div {
-    max-width: 760px;
-}
-
 .joorney-fpage-off {
     padding-bottom: 20px;
     margin: 0;
