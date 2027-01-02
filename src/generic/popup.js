@@ -16,8 +16,8 @@ export function notifyOptionPages(message = {}) {
     });
 }
 
-// Rows of setting switches, wired by PopupCustomizableFeature.setupSettingSwitches. Same keys, icons and labels as
-// the Behaviour group of the options feature page (options/pages/feature/settings.js)
+// Rows of setting switches, wired by PopupCustomizableFeature.setupSettingSwitches. Same rows as the ones of the
+// options feature page (src/generic/option_customization.js)
 export function settingSwitchesHTML(rows) {
     return rows
         .map(({ setting, icon, labelKey, helpKey }) => {
@@ -50,7 +50,7 @@ export default class PopupFeature {
 /**
  * Feature with settings in the toolbar popup (configuration.customization.popup), drawn under its row.
  * - blockHTML(): the settings markup, '<button role="switch" data-setting="<key>">' switches are wired here
- *   (same contract as OptionCustomizationFeature on the options feature page)
+ *   (as in OptionCustomizationFeature on the options feature page)
  * - render(active): fills what blockHTML cannot (selects, previews)
  * - getNotificationMessage(data): the POPUP_HAS_CHANGE message the content script follows without reload
  *

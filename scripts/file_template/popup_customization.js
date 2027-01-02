@@ -8,9 +8,7 @@ export default class FEATURE_CLASS_NAMEPopupFeature extends PopupCustomizableFea
 
     // Drawn under the feature card in the toolbar popup; '<button role="switch" data-setting>' switches are wired
     blockHTML() {
-        TODO('Complete empty generated method for the popup settings markup (settingSwitchesHTML for switches)');
+        // TODO: one row per setting, { setting, icon, labelKey, helpKey }
         return settingSwitchesHTML([]);
     }
-
-    async render(_active) {}
 }

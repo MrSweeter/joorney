@@ -92,8 +92,43 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         this.changes = Promise.resolve();
     }
 
-    async load() {
-        await super.load();
+    blockHTML() {
+        return `
+            <div class="joorney-cm">
+                <div class="joorney-cm-main">
+                    <label class="joorney-label" for="joorney_contextOdooMenus_new_path" data-i18n="optionsContextMenus_path">Menu path</label>
+                    <div class="joorney-cm-add">
+                        <input type="text" class="joorney-input" id="joorney_contextOdooMenus_new_path" placeholder="Lunch / Configuration / Products" autocomplete="off" spellcheck="false" aria-describedby="joorney_contextOdooMenus_new_hint joorney_contextOdooMenus_new_error">
+                        <button type="button" id="joorney_contextOdooMenus_new_save" class="joorney-btn" data-i18n="options_add">Add</button>
+                    </div>
+                    <p class="joorney-error" id="joorney_contextOdooMenus_new_error" role="alert" hidden></p>
+                    <p class="joorney-help is-small" id="joorney_contextOdooMenus_new_hint" data-i18n="optionsContextMenus_addHint">The menu names shown in Odoo, separated by /.</p>
+                    <p class="joorney-help is-small" id="joorney_contextOdooMenus_space" role="status" hidden></p>
+                    <div id="joorney_contextOdooMenus_box">
+                        <div class="joorney-cm-head">
+                            <h2 id="joorney_contextOdooMenus_count"></h2>
+                            <div class="joorney-search">
+                                ${iconHTML('search')}
+                                <input type="search" class="joorney-input" id="joorney_contextOdooMenus_filter" autocomplete="off" spellcheck="false" placeholder="${escapeHTML(t('optionsContextMenus_filterLabel'))}" aria-label="${escapeHTML(t('optionsContextMenus_filterLabel'))}">
+                            </div>
+                            <div class="joorney-cm-headacts" id="joorney_contextOdooMenus_head_actions"></div>
+                        </div>
+                        <p class="joorney-help is-small" id="joorney_contextOdooMenus_filter_note" data-i18n="optionsContextMenus_filterNote" hidden>Clear the filter to reorder.</p>
+                        <div id="joorney_contextOdooMenus_list"></div>
+                    </div>
+                    <div class="joorney-empty" id="joorney_contextOdooMenus_empty" hidden></div>
+                </div>
+                <aside class="joorney-cm-view" aria-labelledby="joorney-cm-view-title">
+                    <h2 class="joorney-panel-title" id="joorney-cm-view-title" data-i18n="optionsContextMenus_previewTitle">Preview of the right-click menu</h2>
+                    <p class="joorney-help is-small" data-i18n="optionsContextMenus_previewHelp">What a right-click shows on an Odoo page.</p>
+                    <div class="joorney-cm-cascade" id="joorney_contextOdooMenus_preview" role="img"></div>
+                </aside>
+            </div>
+        `;
+    }
+
+    async load(container) {
+        await super.load(container);
         this.menus = await this.getItems();
         this.setup();
         // In memory only: opening the page must not rewrite the user's order. A list saved before the submenu was
@@ -390,9 +425,8 @@ export default class ContextOdooMenusOptionCustomizationFeature extends OptionCu
         this.renderPreview(menus);
 
         if (!focus) return;
-        const block = box.closest('[data-feature-customization]');
         for (const selector of [focus].flat()) {
-            const element = block.querySelector(selector);
+            const element = this.container.querySelector(selector);
             if (element) {
                 element.focus();
                 return;

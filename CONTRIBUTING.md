@@ -18,6 +18,7 @@ Thank you for considering contributing to this project! Below is a guide on how 
    `npm install`
 3. **Make Your Changes**: Implement the desired modifications.
     - User-facing text goes in `_locales/<lang>/messages.json` (every language) and is read with `t('key')` from `src/utils/i18n.js`, or `data-i18n*` attributes + `applyI18n()` in HTML. Check the keys with `npm run i18n-check`.
+    - Start a new feature with `node scripts/feature.js create <name> 17+ -l -n` (`--help` for every option). It creates the feature folder and adds the feature to the state, texts and example settings files. `update` adds options to an existing feature.
 4. **Build for Development/Testing**:
    `npm run dev`
 5. **Update** the `CONTRIBUTORS.md` file to add your name.
@@ -26,7 +27,7 @@ Thank you for considering contributing to this project! Below is a guide on how 
     - Link to any relevant GitHub issues in your PR description. Here's a helpful [reference guide](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#referencing-issues-and-pull-requests) [closing keyword](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue).
     - After a change to the options page or the popup, run `npm run options-check`. It needs Google Chrome, so the CI doesn't run it.
     - [scripts/README.md](./scripts/README.md) lists every script and check.
-    - The CI checks every PR: `biome ci`, `npm run i18n-check` and a production build. Run `npm run lint` and `npm run i18n-check` before pushing.
+    - The CI checks every PR: `biome ci`, `npm run i18n-check`, `npm run examples-check`, `npm run feature-check` (the script above still gives a working feature) and a production build. Run `npm run lint` and `npm run i18n-check` before pushing.
 
 ## Building the Project
 

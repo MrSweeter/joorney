@@ -1,5 +1,6 @@
 import { PopupCustomizableFeature, settingSwitchesHTML } from '../../generic/popup.js';
 import configuration from './configuration.js';
+import { SETTING_ROWS } from './setting_rows.js';
 
 export default class UnfocusAppPopupFeature extends PopupCustomizableFeature {
     constructor() {
@@ -7,19 +8,6 @@ export default class UnfocusAppPopupFeature extends PopupCustomizableFeature {
     }
 
     blockHTML() {
-        return settingSwitchesHTML([
-            {
-                setting: 'unfocusAppReorderEnabled',
-                icon: 'swap_vert',
-                labelKey: 'optionsUnfocus_reorder',
-                helpKey: 'optionsUnfocus_reorderHelp',
-            },
-            {
-                setting: 'unfocusAppShareEnabled',
-                icon: 'share',
-                labelKey: 'optionsUnfocus_share',
-                helpKey: 'optionsUnfocus_shareHelp',
-            },
-        ]);
+        return settingSwitchesHTML(SETTING_ROWS);
     }
 }
