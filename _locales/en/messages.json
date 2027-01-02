@@ -4118,5 +4118,81 @@
     "optionsMessageActions_whereText": {
         "message": "Every message with text, added by Joorney",
         "description": "Options feature page (Message Actions): column 'Shows on'. The button is made by Joorney, the other ones are actions of Odoo"
+    },
+    "feature_chatterLayout_name": {
+        "message": "Chatter Layout",
+        "description": "Feature name (popup, options, right-click menu)"
+    },
+    "feature_chatterLayout_description": {
+        "message": "Resize or hide the chatter of a record.",
+        "description": "Feature one-line description (options)"
+    },
+    "feature_chatterLayout_details": {
+        "message": "Odoo decides the width of the chatter. This feature adds a thin line on top of it: drag the grip on its left to resize it, hide it, or hide the form to read only the messages. The form takes the room left. The width is remembered on this device, for every record.",
+        "description": "Feature details, a few sentences (options)"
+    },
+    "chatterLayout_title": {
+        "message": "Chatter",
+        "description": "Chatter Layout: title of the line added on top of the Odoo chatter"
+    },
+    "chatterLayout_hide": {
+        "message": "Hide the chatter",
+        "description": "Chatter Layout: button of the line, tooltip"
+    },
+    "chatterLayout_show": {
+        "message": "Show the chatter",
+        "description": "Chatter Layout: button of the strip left by a hidden chatter, tooltip"
+    },
+    "chatterLayout_reset": {
+        "message": "Back to the Odoo width",
+        "description": "Chatter Layout: button of the line, shown once the chatter is resized, tooltip"
+    },
+    "chatterLayout_focus": {
+        "message": "Show only the chatter",
+        "description": "Chatter Layout: button of the line, hides the form, tooltip"
+    },
+    "chatterLayout_unfocus": {
+        "message": "Show the form again",
+        "description": "Chatter Layout: button leaving the chatter-only view, tooltip"
+    },
+    "chatterLayout_resize": {
+        "message": "Drag to resize, double-click for the Odoo width",
+        "description": "Chatter Layout: tooltip of the handle between the form and the chatter"
+    },
+    "chatterLayout_newMessage": {
+        "message": "New message",
+        "description": "Chatter Layout: tooltip of the dot on a hidden chatter"
+    },
+    "optionsChatterLayout_resize": {
+        "message": "Resize",
+        "description": "Options feature page (Chatter Layout): switch (also in the popup)"
+    },
+    "optionsChatterLayout_resizeHelp": {
+        "message": "Drag the grip between the form and the chatter. Double-click it, or use the button of the line, to go back to the Odoo width.",
+        "description": "Options feature page (Chatter Layout): help of the switch"
+    },
+    "optionsChatterLayout_hide": {
+        "message": "Hide",
+        "description": "Options feature page (Chatter Layout): switch (also in the popup)"
+    },
+    "optionsChatterLayout_hideHelp": {
+        "message": "Leave only a thin strip, with the number of planned activities and a dot when a message arrives.",
+        "description": "Options feature page (Chatter Layout): help of the switch"
+    },
+    "optionsChatterLayout_focus": {
+        "message": "Chatter only",
+        "description": "Options feature page (Chatter Layout): switch of the focus mode (also in the popup)"
+    },
+    "optionsChatterLayout_focusHelp": {
+        "message": "Hide the form and give its place to the chatter, until Escape or the next record.",
+        "description": "Options feature page (Chatter Layout): help of the switch"
+    },
+    "chatterLayout_activities": {
+        "message": "$1 planned activities",
+        "description": "Chatter Layout: tooltip of the number on a hidden chatter, more than one"
+    },
+    "chatterLayout_activitiesOne": {
+        "message": "1 planned activity",
+        "description": "Chatter Layout: tooltip of the number on a hidden chatter, only one"
     }
 }

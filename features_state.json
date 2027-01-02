@@ -18,5 +18,6 @@
     "pinMessage": true,
     "ambient": true,
     "followUnfollow": true,
-    "messageActions": true
+    "messageActions": true,
+    "chatterLayout": true
 }

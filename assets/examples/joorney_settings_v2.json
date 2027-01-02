@@ -36,6 +36,11 @@
     "awesomeStyleEnabled": true,
     "awesomeStyleWhitelistMode": false,
     "cacheEncodingBase64": true,
+    "chatterLayoutEnabled": true,
+    "chatterLayoutFocusEnabled": true,
+    "chatterLayoutHideEnabled": true,
+    "chatterLayoutResizeEnabled": true,
+    "chatterLayoutWhitelistMode": false,
     "configurationVersion": 2,
     "contextOdooMenusContextMenu": {
         "3f9a1c2e": {

@@ -235,6 +235,195 @@
 }
 /*#endregion*/
 
+/*#region Chatter Layout (src/features/chatterLayout): state on <html>, and only on a chatter with the bar */
+/* No box of its own: the line is an item of the chatter's column, the handle is placed on the chatter */
+.joorney-chatter-bar {
+    display: contents;
+}
+.joorney-chatter-line {
+    --joorney-orange: #fca311;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    height: 24px;
+    margin-bottom: 8px;
+    padding-inline-start: 8px;
+    border-bottom: 1px dashed #8a93a6;
+    background-color: rgba(138, 147, 166, 0.08);
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    line-height: 16px;
+    user-select: none;
+}
+.joorney-chatter-logo {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    fill: #f28b12;
+}
+.joorney-chatter-title {
+    flex: 1;
+    padding-inline-start: 4px;
+    opacity: 0.75;
+}
+.joorney-chatter-line > button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 23px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.75;
+}
+.joorney-chatter-line > button:hover {
+    background-color: rgba(138, 147, 166, 0.25);
+    opacity: 1;
+}
+.joorney-chatter-line > button:focus-visible {
+    outline: 2px solid var(--joorney-orange);
+    outline-offset: -2px;
+    opacity: 1;
+}
+.joorney-chatter-line > button > svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.joorney-chatter-count {
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background-color: var(--joorney-orange);
+    color: #13213c;
+    font-weight: 600;
+    text-align: center;
+}
+.joorney-chatter-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin: 4px;
+    border-radius: 50%;
+    background-color: var(--joorney-orange);
+}
+.joorney-chatter-bar [hidden],
+.joorney-chatter-line > [data-joorney-action="reset"],
+.joorney-chatter-handle {
+    display: none;
+}
+
+/* Odoo's own layout on a phone and on paper */
+@media not screen, (max-width: 767.98px) {
+    .joorney-chatter-bar {
+        display: none;
+    }
+}
+@media screen and (min-width: 768px) {
+    .o-mail-Form-chatter:has(> .joorney-chatter-bar) {
+        position: relative;
+        flex-direction: column;
+    }
+
+    /* Beside the form */
+    [data-joorney-chatter="docked"] .o-mail-Form-chatter.o-aside > .joorney-chatter-bar > .joorney-chatter-handle {
+        position: absolute;
+        top: calc(50% - 18px);
+        inset-inline-start: 0;
+        z-index: 30;
+        display: block;
+        width: 8px;
+        height: 36px;
+        cursor: col-resize;
+        touch-action: none;
+    }
+    .joorney-chatter-handle::before {
+        content: "";
+        position: absolute;
+        inset: 0 2px;
+        border-radius: 2px;
+        background-color: #8a93a6;
+        opacity: 0.45;
+    }
+    .joorney-chatter-handle:is(:hover, :active)::before {
+        opacity: 1;
+    }
+    /* Same limits as layout.js: a smaller window never squeezes the form */
+    [data-joorney-chatter="docked"][data-joorney-chatter-sized]
+        .o-mail-Form-chatter.o-aside:has(> .joorney-chatter-bar) {
+        flex: 0 0 auto;
+        width: clamp(350px, var(--joorney-chatter-width), 100% - 700px);
+    }
+    [data-joorney-chatter="docked"][data-joorney-chatter-sized]
+        .o-mail-Form-chatter.o-aside
+        .joorney-chatter-line
+        > [data-joorney-action="reset"] {
+        display: flex;
+    }
+    /* Odoo stops the form at 1400px or 1534px: a narrow chatter would leave an empty space between them */
+    :is([data-joorney-chatter="docked"][data-joorney-chatter-sized], [data-joorney-chatter="hidden"])
+        .o_form_sheet_bg:has(~ .o-mail-Form-chatter.o-aside > .joorney-chatter-bar) {
+        max-width: none;
+    }
+    /* Odoo scrolls its buttons sideways when they do not fit */
+    .o-mail-Form-chatter:has(> .joorney-chatter-bar) .o-mail-Chatter-topbar {
+        flex-wrap: wrap;
+    }
+
+    [data-joorney-chatter="hidden"] .o-mail-Form-chatter:has(> .joorney-chatter-bar) {
+        padding-bottom: 0;
+    }
+    [data-joorney-chatter="hidden"] .o-mail-Form-chatter:has(> .joorney-chatter-bar) > :not(.joorney-chatter-bar),
+    [data-joorney-chatter="hidden"] .joorney-chatter-line > button:not([data-joorney-action="hide"]) {
+        display: none !important;
+    }
+    [data-joorney-chatter="hidden"] .o-mail-Form-chatter.o-aside:has(> .joorney-chatter-bar) {
+        flex: 0 0 28px;
+        width: 28px;
+    }
+    [data-joorney-chatter="hidden"] .joorney-chatter-line {
+        margin-bottom: 0;
+    }
+    [data-joorney-chatter="hidden"] .o-mail-Form-chatter.o-aside .joorney-chatter-line {
+        flex-direction: column;
+        gap: 6px;
+        height: 100%;
+        padding: 6px 0;
+        border-bottom: 0;
+        border-inline-start: 1px dashed #8a93a6;
+    }
+    [data-joorney-chatter="hidden"] .o-mail-Form-chatter.o-aside .joorney-chatter-title {
+        display: none;
+    }
+
+    [data-joorney-chatter="focus"] .o_form_sheet_bg:has(~ .o-mail-Form-chatter > .joorney-chatter-bar) {
+        display: none !important;
+    }
+    [data-joorney-chatter="focus"] .o-mail-Form-chatter:has(> .joorney-chatter-bar) {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+    [data-joorney-chatter="focus"] .joorney-chatter-line {
+        border-bottom: 1px solid var(--joorney-orange);
+    }
+    /* No form to put aside: chatter of the PDF preview layout, or of a form without sheet. A new record has nothing to
+       read, and the next new one has the same address: the focus would not end */
+    .o-mail-Form-chatter:has(.o-chatter-disabled) [data-joorney-action="focus"],
+    .o-mail-Form-chatter.o-isInFormSheetBg [data-joorney-action="focus"],
+    .o-mail-Form-chatter:not(.o_form_sheet_bg ~ *) [data-joorney-action="focus"] {
+        display: none;
+    }
+}
+/*#endregion*/
+
 .joorney-flash {
     animation: joorney-flash 1s ease-out;
 }

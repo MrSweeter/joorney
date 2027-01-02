@@ -3398,5 +3398,62 @@
     },
     "optionsMessageActions_whereText": {
         "message": "Tous les messages avec du texte, ajouté par Joorney"
+    },
+    "feature_chatterLayout_name": {
+        "message": "Disposition du chatter"
+    },
+    "feature_chatterLayout_description": {
+        "message": "Redimensionnez ou masquez le chatter d'un enregistrement."
+    },
+    "feature_chatterLayout_details": {
+        "message": "Odoo choisit la largeur du chatter. Cette fonctionnalité ajoute une fine ligne au-dessus : glissez la poignée à sa gauche pour le redimensionner, masquez-le, ou masquez le formulaire pour ne lire que les messages. Le formulaire prend la place libérée. La largeur est mémorisée sur cet appareil, pour tous les enregistrements."
+    },
+    "chatterLayout_title": {
+        "message": "Chatter"
+    },
+    "chatterLayout_hide": {
+        "message": "Masquer le chatter"
+    },
+    "chatterLayout_show": {
+        "message": "Afficher le chatter"
+    },
+    "chatterLayout_reset": {
+        "message": "Revenir à la largeur d'Odoo"
+    },
+    "chatterLayout_focus": {
+        "message": "Afficher seulement le chatter"
+    },
+    "chatterLayout_unfocus": {
+        "message": "Réafficher le formulaire"
+    },
+    "chatterLayout_resize": {
+        "message": "Glisser pour redimensionner, double-cliquer pour la largeur d'Odoo"
+    },
+    "chatterLayout_newMessage": {
+        "message": "Nouveau message"
+    },
+    "optionsChatterLayout_resize": {
+        "message": "Redimensionner"
+    },
+    "optionsChatterLayout_resizeHelp": {
+        "message": "Glissez la poignée entre le formulaire et le chatter. Double-cliquez dessus, ou utilisez le bouton de la ligne, pour revenir à la largeur d'Odoo."
+    },
+    "optionsChatterLayout_hide": {
+        "message": "Masquer"
+    },
+    "optionsChatterLayout_hideHelp": {
+        "message": "Ne laisse qu'une fine bande, avec le nombre d'activités planifiées et un point quand un message arrive."
+    },
+    "optionsChatterLayout_focus": {
+        "message": "Chatter seul"
+    },
+    "optionsChatterLayout_focusHelp": {
+        "message": "Masque le formulaire et donne sa place au chatter, jusqu'à Échap ou au prochain enregistrement."
+    },
+    "chatterLayout_activities": {
+        "message": "$1 activités planifiées"
+    },
+    "chatterLayout_activitiesOne": {
+        "message": "1 activité planifiée"
     }
 }

@@ -16,6 +16,9 @@ const LOCAL_DEFAULT = {
     joorneyLocalCacheCall: {},
     odooLanguages: {},
     unfocusAppNames: {},
+    // Place of the Odoo chatter. Not in sync storage: it depends on the screen
+    // width: null for Odoo's own (src/features/chatterLayout)
+    chatterLayout: { mode: 'docked', width: null },
     // Sync settings saved by the user, or before an automatic upgrade, an import or a restore, newest first
     settingsBackups: [],
     lastSettingsUpgrade: null, // { from, to, at, ok, error, backupId, dismissed } (src/migration/upgrade.js)
@@ -113,6 +116,17 @@ export async function addUnfocusAppNames(names) {
     if (!changed.length) return;
     for (const [xmlid, name] of changed) unfocusAppNames[xmlid] = name;
     await setLocal({ unfocusAppNames });
+}
+
+// Chatter Layout
+export async function getChatterLayout() {
+    const { chatterLayout } = await StorageLocal.get({ chatterLayout: LOCAL_DEFAULT.chatterLayout });
+    return { ...LOCAL_DEFAULT.chatterLayout, ...chatterLayout };
+}
+
+// Only what changed: another tab can have stored the rest since this one read it
+export async function updateChatterLayout(values) {
+    await setLocal({ chatterLayout: { ...(await getChatterLayout()), ...values } });
 }
 
 // Cache

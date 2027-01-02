@@ -159,6 +159,17 @@ export const ACTIONS = [
         },
     },
     {
+        name: 'settings-chatter-layout',
+        page: 'feature',
+        feature: 'chatterLayout',
+        run: async ({ click, expectStored }) => {
+            for (const part of ['Resize', 'Hide', 'Focus']) {
+                await click(`[data-setting="chatterLayout${part}Enabled"]`);
+                await expectStored(`chatterLayout${part}Enabled`, false);
+            }
+        },
+    },
+    {
         name: 'settings-loader-choice',
         page: 'feature',
         feature: 'awesomeLoadingSmall',
