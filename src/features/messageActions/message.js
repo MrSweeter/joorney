@@ -4,10 +4,20 @@ const BODY = '.o-mail-Message-body';
 export const BAR = '.o-mail-Message-actions';
 export const GROUP_CLASS = 'joorney-message-actions';
 
-const findBody = (element) => element.querySelector(BODY);
+export const findBody = (element) => element.querySelector(BODY);
 
 // Odoo isolates the HTML of an email, the other messages are plain nodes of the page
-const findEmailHost = (body) => Array.from(body.children).find((child) => child.shadowRoot);
+export const findEmailHost = (body) => Array.from(body.children).find((child) => child.shadowRoot);
+
+// Stops at the first text: this runs on each change of the page, and an email can be huge
+function hasText(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const { data, parentElement } = walker.currentNode;
+        if (!parentElement?.matches('style') && data.trim()) return true;
+    }
+    return false;
+}
 
 /**
  * @param {HTMLElement} element an Odoo message
@@ -35,6 +45,7 @@ export function readMessage(element, isAdmin) {
         isEmail: Boolean(emailHost),
         isOwn: element.matches('.o-selfAuthored'),
         isAdmin,
+        hasText: Boolean(body) && !isDeleted && hasText(emailHost?.shadowRoot ?? body),
         hasMenu: Boolean(bar && findMoreButton(bar)),
         shownByOdoo: Array.from(quickButtons, (button) => button.name),
     };

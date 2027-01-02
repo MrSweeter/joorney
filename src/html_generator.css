@@ -133,7 +133,8 @@
     border: 1px dashed #8a93a6;
     border-radius: 4px;
 }
-.joorney-message-actions > button {
+.joorney-message-actions > button,
+.joorney-reader > header > button {
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -144,18 +145,93 @@
     background: none;
     color: inherit;
 }
-.joorney-message-actions > button > i {
+.joorney-message-actions > button > i,
+.joorney-reader > header > button > i {
     opacity: 0.65;
 }
-.joorney-message-actions > button:hover {
+.joorney-message-actions > button:hover,
+.joorney-reader > header > button:hover:not(:disabled) {
     background-color: rgba(138, 147, 166, 0.25);
 }
-.joorney-message-actions > button:is(:hover, :focus-visible) > i {
+.joorney-message-actions > button:is(:hover, :focus-visible) > i,
+.joorney-reader > header > button:is(:hover, :focus-visible):not(:disabled) > i {
     opacity: 1;
 }
-.joorney-message-actions > button:focus-visible {
+.joorney-message-actions > button:focus-visible,
+.joorney-reader > header > button:focus-visible {
     outline: 2px solid #fca311;
     outline-offset: -1px;
+}
+/* Set apart: the only one that is not an action of Odoo */
+.joorney-message-actions > [data-joorney-action="reader"] {
+    border-radius: 0;
+}
+.joorney-message-actions > [data-joorney-action="reader"]:not(:first-child) {
+    border-inline-start: 1px dashed #8a93a6;
+}
+.joorney-message-actions > [data-joorney-action="reader"]:not(:last-child) {
+    border-inline-end: 1px dashed #8a93a6;
+}
+
+.joorney-reader {
+    box-sizing: border-box;
+    width: min(1100px, 100vw - 48px);
+    max-width: none;
+    height: calc(100vh - 48px);
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #8a93a6;
+    border-radius: 6px;
+    color: inherit;
+}
+.joorney-reader.is-full {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+}
+.joorney-reader[open] {
+    display: flex;
+    flex-direction: column;
+}
+.joorney-reader::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.joorney-reader > header {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 12px 8px 24px;
+    border-bottom: 1px dashed #8a93a6;
+}
+.joorney-reader > header > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.joorney-reader > header small,
+.joorney-reader > header > span {
+    opacity: 0.75;
+}
+.joorney-reader > header > span {
+    padding-inline-end: 8px;
+    font-variant-numeric: tabular-nums;
+}
+.joorney-reader > header > button {
+    width: 32px;
+    height: 32px;
+}
+.joorney-reader > header > button:disabled > i {
+    opacity: 0.25;
+}
+.joorney-reader > div {
+    flex: 1;
+    padding: 16px 24px;
+    overflow: auto;
+    outline: none;
 }
 /*#endregion*/
 

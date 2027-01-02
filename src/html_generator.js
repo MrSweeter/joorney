@@ -33,7 +33,7 @@ export function odooIconHTML(icon) {
         return `<i class="oi" data-icon="${escapeHTML(icon.oi)}" aria-hidden="true"></i>`;
     return `<i class="fa ${escapeHTML(icon.fa)}" aria-hidden="true"></i>`;
 }
-const injectedTitle = (title) =>
+export const injectedTitle = (title) =>
     title ? `${title}\n${t('common_injectedButtonTitle')}` : t('common_injectedButtonTitle');
 //#endregion
 

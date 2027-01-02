@@ -941,6 +941,12 @@
     display: none;
 }
 
+/* As in Odoo: src/html_generator.css */
+.joorney-ma-bar .is-apart:not(:first-child) {
+    border-inline-start: 1px dashed #8a93a6;
+    border-radius: 0;
+}
+
 .joorney-ma-message + .joorney-help {
     margin: 24px 0 8px;
 }
@@ -1015,6 +1021,18 @@ button.joorney-ma-row:hover {
 
 .joorney-ma-row[aria-pressed="true"] > .joorney-icon {
     border-color: currentcolor;
+}
+
+.joorney-ma-row.is-apart {
+    position: relative;
+    margin-top: 9px;
+}
+
+.joorney-ma-row.is-apart::before {
+    position: absolute;
+    inset: -5px 0 auto;
+    content: "";
+    border-top: 1px dashed #8a93a6;
 }
 
 @media (max-width: 640px) {

@@ -4016,7 +4016,7 @@
         "description": "Feature one-line description (options)"
     },
     "feature_messageActions_details": {
-        "message": "Odoo keeps most actions of a chatter message in a menu. This feature puts the ones you choose next to the smiley: edit, reply, forward, copy the link... Odoo still does the work, with its own rights.",
+        "message": "Odoo keeps most actions of a chatter message in a menu. This feature puts the ones you choose next to the smiley: edit, reply, forward, copy the link... One more button opens the message in a large window, to read long emails. Odoo still does the work, with its own rights.",
         "description": "Feature details, a few sentences (options)"
     },
     "messageActions_reply": {
@@ -4042,6 +4042,30 @@
     "messageActions_copyLink": {
         "message": "Copy the link",
         "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_read": {
+        "message": "Read in a large window",
+        "description": "Message Actions: button on a chatter message, tooltip and name in the options"
+    },
+    "messageActions_newer": {
+        "message": "Newer message (left arrow)",
+        "description": "Message Actions: button of the large window, tooltip"
+    },
+    "messageActions_older": {
+        "message": "Older message (right arrow)",
+        "description": "Message Actions: button of the large window, tooltip"
+    },
+    "messageActions_full": {
+        "message": "Fill the page",
+        "description": "Message Actions: button of the large window, tooltip"
+    },
+    "messageActions_reduce": {
+        "message": "Reduce the window",
+        "description": "Message Actions: button of the large window once it fills the page, tooltip"
+    },
+    "messageActions_close": {
+        "message": "Close",
+        "description": "Message Actions: button of the large window, tooltip"
     },
     "optionsMessageActions_help": {
         "message": "Click an action to add or remove its button",
@@ -4082,5 +4106,9 @@
     "optionsMessageActions_whereAll": {
         "message": "Every message",
         "description": "Options feature page (Message Actions): column 'Shows on'"
+    },
+    "optionsMessageActions_whereText": {
+        "message": "Every message with text, added by Joorney",
+        "description": "Options feature page (Message Actions): column 'Shows on'. The button is made by Joorney, the other ones are actions of Odoo"
     }
 }

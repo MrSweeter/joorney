@@ -21,7 +21,7 @@ FEATURES
 • Assign Me: one click assigns you to a task or Helpdesk ticket, or sets you as technician on Maintenance equipment.
 • Follow/Unfollow: follow or unfollow a record from the chatter header.
 • Pin Message: pin and unpin chatter messages in one click.
-• Message Actions: show the message buttons you choose in the chatter.
+• Message Actions: show the message buttons you choose in the chatter, and read long emails in a large window.
 • Tooltip Metadata: hover over the debug icon to see the current record's metadata.
 • Context Odoo Menus: open your favorite Odoo menus from the right-click menu.
 • Server Action Code: new server actions open with the "Execute Code" type already set.

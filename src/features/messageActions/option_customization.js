@@ -4,7 +4,7 @@ import { StorageSync } from '../../utils/browser.js';
 import { SUPPORTED_VERSION } from '../../utils/constant.js';
 import { t } from '../../utils/i18n.js';
 import { iconHTML } from '../../utils/icons.js';
-import { ACTIONS, findActions } from './actions.js';
+import { ACTIONS, findActions, READER } from './actions.js';
 import configuration from './configuration.js';
 
 const VISIBLE = 'messageActionsVisible';
@@ -83,7 +83,7 @@ export default class MessageActionsOptionCustomizationFeature extends OptionCust
     //#region Render
     render() {
         this.bar.innerHTML = findActions(this.visible)
-            .map(({ icon }) => iconHTML(icon))
+            .map(({ id, icon }) => iconHTML(icon, { classes: id === READER ? 'is-apart' : '' }))
             .join('');
         this.menu.innerHTML = ACTIONS.map((action) => this.rowHTML(action, this.visible.includes(action.id))).join('');
     }
@@ -93,7 +93,7 @@ export default class MessageActionsOptionCustomizationFeature extends OptionCust
         const whereID = `joorney_message_actions_${id}_where`;
         const fromID = `joorney_message_actions_${id}_from`;
         return `
-            <button type="button" class="joorney-ma-row" data-id="${id}" aria-pressed="${isOn}" aria-label="${label}" aria-describedby="${whereID} ${FROM_ID} ${fromID}">
+            <button type="button" class="joorney-ma-row${id === READER ? ' is-apart' : ''}" data-id="${id}" aria-pressed="${isOn}" aria-label="${label}" aria-describedby="${whereID} ${FROM_ID} ${fromID}">
                 ${iconHTML(icon)}
                 <b>${label}</b>
                 <span id="${whereID}">${escapeHTML(t(whereKey))}</span>

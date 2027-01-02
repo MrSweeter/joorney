@@ -1,5 +1,7 @@
 // Pure: also read by the settings page and by scripts/message_actions_check.js, without an Odoo page
 
+export const READER = 'reader';
+
 /**
  * @typedef {object} Message what the page tells about a message (message.js)
  * @property {boolean} isSystem tracked values, "Lead created"...
@@ -8,6 +10,7 @@
  * @property {boolean} isDeleted only "This message has been removed" is left
  * @property {boolean} isOwn
  * @property {boolean} isAdmin the user is an administrator
+ * @property {boolean} hasText
  * @property {boolean} hasMenu Odoo shows its "..." button
  * @property {string[]} shownByOdoo ids of Odoo's own buttons
  */
@@ -97,6 +100,16 @@ export const ACTIONS = [
         menuIcons: ['fa-link'],
         isShown: () => true,
     },
+    {
+        id: READER,
+        labelKey: 'messageActions_read',
+        whereKey: 'optionsMessageActions_whereText',
+        icon: 'expand_content',
+        fa: 'fa-expand',
+        oi: 'expand_content',
+        odooIDs: [],
+        isShown: ({ hasText }) => hasText,
+    },
 ];
 
 /**
@@ -117,7 +130,7 @@ export function actionsToShow(chosen, message, version) {
     return chosen.filter((action) => {
         if (action.from && version < Number.parseFloat(action.from)) return false;
         // Without its "..." Odoo already shows everything
-        if (!message.hasMenu) return false;
+        if (action.id !== READER && !message.hasMenu) return false;
         if (action.odooIDs.some((id) => message.shownByOdoo.includes(id))) return false;
         return action.isShown(message);
     });

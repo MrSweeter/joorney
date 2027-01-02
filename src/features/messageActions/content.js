@@ -1,13 +1,14 @@
 import { getSessionData, SessionKey } from '../../api/session.js';
 import ContentFeature from '../../generic/content.js';
-import { ensureJoorneyStyle, escapeHTML, odooIconHTML, stringToHTML } from '../../html_generator.js';
+import { ensureJoorneyStyle, escapeHTML, injectedTitle, odooIconHTML, stringToHTML } from '../../html_generator.js';
 import { StorageSync } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
 import { sanitizeVersion } from '../../utils/version.js';
-import { actionsToShow, findActions } from './actions.js';
+import { actionsToShow, findActions, READER } from './actions.js';
 import configuration from './configuration.js';
 import { clickAction, findMoreButton } from './menu.js';
 import { BAR, GROUP_CLASS, readMessage } from './message.js';
+import { MessageReader } from './reader.js';
 
 const MESSAGES = '.o-mail-Form-chatter .o-mail-Message';
 // Form edited in Studio, task shared on the portal
@@ -23,6 +24,7 @@ export default class MessageActionsContentFeature extends ContentFeature {
     constructor() {
         super(configuration);
         this.chosen = [];
+        this.reader = new MessageReader();
         this.onClick = this.onClick.bind(this);
     }
 
@@ -41,11 +43,13 @@ export default class MessageActionsContentFeature extends ContentFeature {
     unload() {
         super.unload();
         this.chosen = [];
+        this.reader.close();
         for (const group of document.querySelectorAll(`.${GROUP_CLASS}`)) group.remove();
     }
 
     async onDocumentDOMChange(_mutations) {
         if (!this.chosen.length) return;
+        this.reader.closeIfOrphaned();
         this.syncMessages();
     }
 
@@ -78,8 +82,10 @@ export default class MessageActionsContentFeature extends ContentFeature {
     }
 
     buttonHTML({ id, labelKey, fa, oi }) {
-        const label = escapeHTML(t(labelKey));
-        return `<button type="button" data-joorney-action="${id}" title="${label}" aria-label="${label}">${odooIconHTML({ fa, oi })}</button>`;
+        const label = t(labelKey);
+        // The others are standard actions of Odoo, only their place is new
+        const title = id === READER ? injectedTitle(label) : label;
+        return `<button type="button" data-joorney-action="${id}" title="${escapeHTML(title)}" aria-label="${escapeHTML(label)}">${odooIconHTML({ fa, oi })}</button>`;
     }
     //#endregion
 
@@ -89,6 +95,11 @@ export default class MessageActionsContentFeature extends ContentFeature {
         if (this.unloadIfOrphaned()) return;
         const id = event.target.closest('[data-joorney-action]')?.dataset.joorneyAction;
         const [action] = findActions([id]);
-        if (action) await clickAction(event.currentTarget.closest(BAR), action);
+        if (!action) return;
+        if (action.id === READER) {
+            this.reader.open(event.currentTarget.closest('.o-mail-Message'));
+            return;
+        }
+        await clickAction(event.currentTarget.closest(BAR), action);
     }
 }

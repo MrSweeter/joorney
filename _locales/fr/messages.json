@@ -3322,7 +3322,7 @@
         "message": "Affichez dans le chatter les boutons de message que vous choisissez."
     },
     "feature_messageActions_details": {
-        "message": "Odoo range la plupart des actions d'un message du chatter dans un menu. Cette fonctionnalité place celles que vous choisissez à côté du smiley : modifier, répondre, transférer, copier le lien... C'est toujours Odoo qui fait le travail, avec ses propres droits."
+        "message": "Odoo range la plupart des actions d'un message du chatter dans un menu. Cette fonctionnalité place celles que vous choisissez à côté du smiley : modifier, répondre, transférer, copier le lien... Un bouton de plus ouvre le message dans une grande fenêtre, pour lire les longs e-mails. C'est toujours Odoo qui fait le travail, avec ses propres droits."
     },
     "messageActions_reply": {
         "message": "Répondre"
@@ -3341,6 +3341,24 @@
     },
     "messageActions_copyLink": {
         "message": "Copier le lien"
+    },
+    "messageActions_read": {
+        "message": "Lire dans une grande fenêtre"
+    },
+    "messageActions_newer": {
+        "message": "Message plus récent (flèche gauche)"
+    },
+    "messageActions_older": {
+        "message": "Message plus ancien (flèche droite)"
+    },
+    "messageActions_full": {
+        "message": "Remplir la page"
+    },
+    "messageActions_reduce": {
+        "message": "Réduire la fenêtre"
+    },
+    "messageActions_close": {
+        "message": "Fermer"
     },
     "optionsMessageActions_help": {
         "message": "Cliquez sur une action pour ajouter ou retirer son bouton"
@@ -3371,5 +3389,8 @@
     },
     "optionsMessageActions_whereAll": {
         "message": "Tous les messages"
+    },
+    "optionsMessageActions_whereText": {
+        "message": "Tous les messages avec du texte, ajouté par Joorney"
     }
 }

@@ -22,7 +22,9 @@ export default {
         messageActionsEnabled: false,
         messageActionsWhitelistMode: false,
         // Ids of actions.js
-        messageActionsVisible: ['reply-to', 'edit'],
+        messageActionsVisible: ['reply-to', 'edit', 'reader'],
+        // Last size the user chose for the large window
+        messageActionsReaderFull: false,
     },
     supported_version: ['17+'],
 };

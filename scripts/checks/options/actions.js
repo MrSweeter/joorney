@@ -136,13 +136,13 @@ export const ACTIONS = [
                             .join() === icons,
                     `${message}: ${icons}`
                 );
-            await expectBar('reply,edit', 'at first');
+            await expectBar('reply,edit,expand_content', 'at first');
             const { top } = (await find(row('reply-to'))).getBoundingClientRect();
             await click(row('forward'));
-            await expectStored('messageActionsVisible', ['reply-to', 'edit', 'forward']);
-            await expectBar('reply,edit,forward', "added in Odoo's order");
+            await expectStored('messageActionsVisible', ['reply-to', 'edit', 'forward', 'reader']);
+            await expectBar('reply,edit,forward,expand_content', "added in Odoo's order");
             await expect(() => document.activeElement === document.querySelector(row('forward')), 'the focus stays');
-            for (const id of ['reply-to', 'edit', 'forward']) {
+            for (const id of ['reply-to', 'edit', 'forward', 'reader']) {
                 await click(row(id));
                 await find(`${row(id)}[aria-pressed="false"]`);
             }
