@@ -1912,7 +1912,7 @@
         "description": "Migration page: what the migration from version 1 to 2 does"
     },
     "migration_step_2": {
-        "message": "Removes settings left over from older migrations, stores the Theme Switch coordinates as numbers, and replaces the old default images of Unfocus App with the new ones.",
+        "message": "Removes settings that are no longer used, stores the Theme Switch coordinates as numbers, and replaces the old default images of Unfocus App with the new ones.",
         "description": "Migration page: what the migration from version 2 to 3 does"
     },
     "migration_running": {
@@ -2535,14 +2535,6 @@
     },
     "optionsTechnical_simulatedUiHelp": {
         "message": "Assign Me adds the new assignee to the page instead of reloading it.",
-        "description": "Options developers page: switch help"
-    },
-    "optionsTechnical_omniboxCurrentTab": {
-        "message": "Omnibox: open in current tab",
-        "description": "Options developers page: switch label"
-    },
-    "optionsTechnical_omniboxCurrentTabHelp": {
-        "message": "An address bar result opens in the current tab instead of a new one.",
         "description": "Options developers page: switch help"
     },
     "optionsTechnical_base64Cache": {

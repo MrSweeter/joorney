@@ -120,7 +120,6 @@
     "languageStatic": "en",
     "newServerActionCodeEnabled": true,
     "newServerActionCodeWhitelistMode": false,
-    "omniboxFocusCurrentTab": false,
     "optionsAdvancedHostView": true,
     "originsFilterOrigins": {
         "https://www.odoo.com": {

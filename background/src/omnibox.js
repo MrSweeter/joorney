@@ -62,24 +62,24 @@ async function onChange(text, suggest) {
     suggest(suggestions);
 }
 
-async function onEntered(text) {
+// Chrome tells how the user validated: Enter is 'currentTab', Alt+Enter 'newForegroundTab'
+async function onEntered(text, disposition) {
     if (!(await isOmniboxEnabled())) return;
     const url = getURLFromKeyword(text);
     if (url) {
-        openURL(url);
+        openURL(url, disposition);
     }
 }
 
-async function openURL(url) {
-    const { omniboxFocusCurrentTab } = await StorageSync.get({ omniboxFocusCurrentTab: false });
-    if (omniboxFocusCurrentTab) {
+function openURL(url, disposition) {
+    if (disposition === 'currentTab') {
         Tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (tabs.length > 0) {
                 Tabs.update(tabs[0].id, { url });
             }
         });
     } else {
-        Tabs.create({ url });
+        Tabs.create({ url, active: disposition !== 'newBackgroundTab' });
     }
 }
 
