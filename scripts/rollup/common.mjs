@@ -101,6 +101,18 @@ export function getContentConfig(output, plugins) {
 }
 
 /**
+ * Script of Advanced Code Editor running in the Odoo page, added by its content script with the Ace extensions it needs.
+ * @param {string} output bundle folder
+ */
+export function getAdvancedCodeEditorConfig(output) {
+    return {
+        input: 'src/features/advancedCodeEditor/page/index.js',
+        output: getScriptOutput(`${output}/page/advanced_code_editor.js`),
+        plugins: [copy({ targets: [{ src: 'lib/ace/*', dest: `${output}/lib/ace` }] })],
+    };
+}
+
+/**
  * Popup bundle and assets.
  * @param {string} output bundle folder
  * @param {object[]} plugins

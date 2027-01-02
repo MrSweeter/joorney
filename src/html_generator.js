@@ -254,6 +254,25 @@ export function generateActionButton({ name, label, title, icon }) {
 }
 
 /**
+ * Line above an Odoo component, as wide as it: a button with the logo and the current state, a text, a button for a menu
+ * and another one on the right. All filled by the caller.
+ */
+export function generateStatusLine({ name, title }) {
+    ensureJoorneyStyle();
+    return stringToHTML(`
+		<div class="joorney-status-line">
+			<button type="button" class="joorney-status-toggle" name="${escapeHTML(name)}" title="${escapeHTML(injectedTitle(title))}">
+				<img alt="" />
+				<span></span>
+			</button>
+			<span class="joorney-status-info"></span>
+			<button type="button" class="joorney-status-menu-toggle" title="${escapeHTML(injectedTitle())}" hidden></button>
+			<button type="button" class="joorney-status-action" title="${escapeHTML(injectedTitle())}" hidden></button>
+		</div>
+	`);
+}
+
+/**
  * Icon-only button, placed next to an input when there is no header to host a labelled button.
  * Same shape as the Odoo many2one external button (btn-sm).
  */

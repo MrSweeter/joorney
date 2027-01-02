@@ -25,6 +25,8 @@ jobs:
             - run: npx biome ci .
             - run: npm run i18n-check
             - run: npm run examples-check
+            - run: npm run completion-check
+            - run: npm run cache-check
 
     build:
         runs-on: ubuntu-latest

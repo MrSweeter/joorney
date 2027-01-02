@@ -17,6 +17,8 @@ export function getSessionData(key) {
     return SESSION_INFO?.[key];
 }
 
+export const getUserLanguage = () => getSessionData(SessionKey.USER_CONTEXT)?.lang ?? 'en_US';
+
 export async function loadSessionInfo() {
     if (SESSION_INFO) return;
     const scripts = document.querySelectorAll('script[type="text/javascript"]');

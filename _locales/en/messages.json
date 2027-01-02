@@ -669,6 +669,98 @@
             }
         }
     },
+    "advancedCodeEditor_lineOff": {
+        "message": "Standard editor. Switch to Joorney mode",
+        "description": "Line above Odoo's code editors in the standard mode, a click turns the tools of Joorney on"
+    },
+    "advancedCodeEditor_lineOn": {
+        "message": "Joorney mode",
+        "description": "Same line in Joorney mode without suggestions nor snippets, a click goes back to the standard editor"
+    },
+    "advancedCodeEditor_lineOnSuggestions": {
+        "message": "Joorney mode. Ctrl+Space for suggestions",
+        "description": "Same line in Joorney mode with suggestions or snippets, a click goes back to the standard editor"
+    },
+    "advancedCodeEditor_lineTitle": {
+        "message": "Suggestions, snippets, search and more, as chosen in the Joorney options. Click again to go back to the standard editor.",
+        "description": "Tooltip of the line above Odoo's code editors"
+    },
+    "advancedCodeEditor_loadError": {
+        "message": "Unable to load $file$ in the page",
+        "description": "Notification when a file of Joorney can't be added to the Odoo page. $file$ is its path",
+        "placeholders": {
+            "file": {
+                "content": "$1",
+                "example": "lib/ace/ext-language_tools.js"
+            }
+        }
+    },
+    "advancedCodeEditor_position": {
+        "message": "Ln $line$, Col $column$",
+        "description": "Position of the cursor in the code, on the right of the same line. Keep it short",
+        "placeholders": {
+            "line": {
+                "content": "$1",
+                "example": "12"
+            },
+            "column": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "advancedCodeEditor_selected": {
+        "message": "$count$ selected",
+        "description": "Number of selected characters, after the position of the cursor",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "34"
+            }
+        }
+    },
+    "advancedCodeEditor_cursors": {
+        "message": "$count$ cursors",
+        "description": "Number of cursors, only when there are several",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "advancedCodeEditor_fullScreen": {
+        "message": "Full screen",
+        "description": "Button on the right of the same line"
+    },
+    "advancedCodeEditor_leaveFullScreen": {
+        "message": "Leave full screen (Esc)",
+        "description": "Same button while the editor is in full screen"
+    },
+    "advancedCodeEditor_commandToggleFullScreen": {
+        "message": "Toggle full screen",
+        "description": "Command in the palette (F1) of the code editors, whose other commands are in English"
+    },
+    "advancedCodeEditor_commandLeaveFullScreen": {
+        "message": "Leave full screen",
+        "description": "Same palette, only while the editor is in full screen"
+    },
+    "advancedCodeEditor_linkNotFound": {
+        "message": "Its definition was not found in Odoo.",
+        "description": "Toast after Ctrl+click on a name of the code, which is the title of the toast"
+    },
+    "advancedCodeEditor_linkBlocked": {
+        "message": "The browser blocked the new tab. Try again, or allow pop-ups for this site.",
+        "description": "Same toast, when the browser took the new tab for a pop-up"
+    },
+    "advancedCodeEditor_themeErrorTitle": {
+        "message": "Theme not available",
+        "description": "Title of the toast when a theme can't be downloaded"
+    },
+    "advancedCodeEditor_themeError": {
+        "message": "It could not be downloaded from jsDelivr. The editor keeps the theme of Odoo.",
+        "description": "Text of the same toast. jsDelivr is a name"
+    },
     "followUnfollow_follow": {
         "message": "Follow",
         "description": "Chatter button imitating Odoo: use the Odoo wording"
@@ -4006,5 +4098,179 @@
     "optionsPinMessage_defaultShownHelp": {
         "message": "Records open with the pinned messages already shown in the chatter.",
         "description": "Options feature page (Pin Message): help of the 'Open the pinned section on load' switch"
+    },
+    "optionsAdvancedCodeEditor_autoStart": {
+        "message": "Open editors in Joorney mode",
+        "description": "Options feature page (Ace of Code): switch, off by default"
+    },
+    "optionsAdvancedCodeEditor_autoStartHelp": {
+        "message": "No click needed. The line above the code still goes back to the standard editor. Odoo tabs pick up a change on their next page load.",
+        "description": "Help of the 'Open editors in Joorney mode' switch"
+    },
+    "optionsAdvancedCodeEditor_toolsTitle": {
+        "message": "Tools",
+        "description": "Options feature page (Ace of Code): sub-heading of the switches, one per tool"
+    },
+    "optionsAdvancedCodeEditor_toolsHelp": {
+        "message": "Point at a tool to see it in the sample. Changes apply the next time an editor switches to Joorney mode; to change an open editor, use its Tools menu.",
+        "description": "Options feature page (Ace of Code): under the Tools sub-heading, above the sample editor. The tools are listed below it"
+    },
+    "optionsAdvancedCodeEditor_extensions": {
+        "message": "These tools use extensions of the Ace editor:",
+        "description": "Options feature page (Ace of Code): under the tools, followed by links to the source of each extension"
+    },
+    "optionsAdvancedCodeEditor_suggestions": {
+        "message": "Suggestions",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_suggestionsHelp": {
+        "message": "Fields, methods, tags and widgets while you type.",
+        "description": "Help of the Suggestions switch"
+    },
+    "optionsAdvancedCodeEditor_snippets": {
+        "message": "Odoo snippets",
+        "description": "Options feature page (Ace of Code): switch. A snippet is a short word that becomes a block of code"
+    },
+    "optionsAdvancedCodeEditor_snippetsHelp": {
+        "message": "Short words that become a block of code with blanks to fill in: \"notif\" in a server action, \"xpath-after\" in a view. Tab goes to the next blank.",
+        "description": "Help of the Odoo snippets switch. Don't translate notif and xpath-after"
+    },
+    "optionsAdvancedCodeEditor_search": {
+        "message": "Search and replace",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_searchHelp": {
+        "message": "In the whole code.",
+        "description": "Help of the Search and replace switch"
+    },
+    "optionsAdvancedCodeEditor_palette": {
+        "message": "Command palette",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_paletteHelp": {
+        "message": "Every command of the editor with its shortcut, or go to a line.",
+        "description": "Help of the Command palette switch"
+    },
+    "optionsAdvancedCodeEditor_statusBar": {
+        "message": "Cursor position",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_statusBarHelp": {
+        "message": "Line, column and size of the selection, above the code.",
+        "description": "Help of the Cursor position switch"
+    },
+    "optionsAdvancedCodeEditor_links": {
+        "message": "Links",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_linksHelp": {
+        "message": "Opens the definition of a field, a model, a group or an action in a new tab. Adding a cursor becomes Ctrl+Alt+click.",
+        "description": "Help of the Links switch. Without this tool, Ctrl+click adds a cursor"
+    },
+    "optionsAdvancedCodeEditor_hover": {
+        "message": "Help on hover",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_hoverHelp": {
+        "message": "For the field under the mouse: label, type, help, possible values, domain, where it comes from. Also the model of a variable and the parameters of a method.",
+        "description": "Help of the Help on hover switch"
+    },
+    "optionsAdvancedCodeEditor_fullScreen": {
+        "message": "Full screen",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_fullScreenHelp": {
+        "message": "A button above the code to use the whole window, a key to leave.",
+        "description": "Help of the Full screen switch"
+    },
+    "optionsAdvancedCodeEditor_wrap": {
+        "message": "Wrap long lines",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_wrapHelp": {
+        "message": "Long lines continue below instead of going out of the editor.",
+        "description": "Help of the Wrap long lines switch"
+    },
+    "optionsAdvancedCodeEditor_shortHelp": {
+        "message": "Short help on hover",
+        "description": "Options feature page (Ace of Code): switch"
+    },
+    "optionsAdvancedCodeEditor_shortHelpHelp": {
+        "message": "Leaves out what is usual for a field: not required, editable, stored, searchable, not translated, same for every company. Off, all of it is listed too.",
+        "description": "Help of the Short help on hover switch"
+    },
+    "optionsAdvancedCodeEditor_theme": {
+        "message": "Theme",
+        "description": "Options feature page (Ace of Code): list, colors of the code"
+    },
+    "optionsAdvancedCodeEditor_themeHelp": {
+        "message": "Except Monokai, a theme is downloaded from jsDelivr the first time it is used. If the download fails, the editor uses the theme of Odoo.",
+        "description": "Options feature page (Ace of Code): shown by the \"?\" after the Theme label, and in the Tools menu above an editor. Monokai and jsDelivr are names"
+    },
+    "optionsAdvancedCodeEditor_themeOdooDark": {
+        "message": "Monokai (Odoo dark)",
+        "description": "Choice of the Theme list: the theme Odoo uses for its own editors in dark mode. Monokai is its name"
+    },
+    "optionsAdvancedCodeEditor_themesLight": {
+        "message": "Light",
+        "description": "Group of the Theme list"
+    },
+    "optionsAdvancedCodeEditor_themesDark": {
+        "message": "Dark",
+        "description": "Group of the Theme list"
+    },
+    "optionsAdvancedCodeEditor_fontSize": {
+        "message": "Font size",
+        "description": "Options feature page (Ace of Code): list"
+    },
+    "optionsAdvancedCodeEditor_sameAsOdoo": {
+        "message": "Same as Odoo",
+        "description": "First choice of the Theme and Font size lists: Joorney changes nothing"
+    },
+    "optionsAdvancedCodeEditor_groupWrite": {
+        "message": "Write",
+        "description": "Options feature page (Ace of Code): group of tools (suggestions, snippets)"
+    },
+    "optionsAdvancedCodeEditor_groupUnderstand": {
+        "message": "Understand",
+        "description": "Options feature page (Ace of Code): group of tools (help on hover, links)"
+    },
+    "optionsAdvancedCodeEditor_groupMove": {
+        "message": "Move around",
+        "description": "Options feature page (Ace of Code): group of tools (search, palette, cursor position, full screen)"
+    },
+    "optionsAdvancedCodeEditor_keySpace": {
+        "message": "Space",
+        "description": "Key of a shortcut, as in Ctrl+Space"
+    },
+    "optionsAdvancedCodeEditor_keyEscape": {
+        "message": "Esc",
+        "description": "Key of a shortcut, as written on the keyboard"
+    },
+    "optionsAdvancedCodeEditor_keyClick": {
+        "message": "click",
+        "description": "Mouse click of a shortcut, as in Ctrl+click"
+    },
+    "optionsAdvancedCodeEditor_beforeVersionHelp": {
+        "message": "From Odoo $version$, Odoo has its own search: this switch changes nothing there.",
+        "description": "Tooltip of the 'before 19.4' chip, next to Search and replace",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "19.4"
+            }
+        }
+    },
+    "feature_advancedCodeEditor_name": {
+        "message": "Ace of Code",
+        "description": "Feature name (popup, options, right-click menu)"
+    },
+    "feature_advancedCodeEditor_description": {
+        "message": "Suggestions, snippets, search and full screen in Odoo's code editors.",
+        "description": "Feature one-line description (options)"
+    },
+    "feature_advancedCodeEditor_details": {
+        "message": "Adds a line above Odoo's code editors to switch to Joorney mode. The editor stays standard until you click it, unless you choose on this page to open editors in Joorney mode. You also choose the tools here. Suggestions while you type: variables, methods and fields of the action's model in server actions, scheduled actions and automation rules; tags, attributes, fields, widgets, groups and CSS classes in views, Studio included; keywords and words of the document in the other editors. Ready-made snippets for server actions and views. Search and replace, command palette, cursor position and full screen. Ctrl+click opens the definition of a field, a model, a group or an action, and hovering a name shows what it is. About 40 themes, downloaded from jsDelivr when you choose one. HTML pages, reports and templates are not covered.",
+        "description": "Feature details, a few sentences (options)"
     }
 }

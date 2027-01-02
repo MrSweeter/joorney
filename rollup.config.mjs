@@ -3,6 +3,7 @@ import { defineConfig } from 'rollup';
 import copy from 'rollup-plugin-copy';
 import watchAssets from 'rollup-plugin-watch-assets';
 import {
+    getAdvancedCodeEditorConfig,
     getContentConfig,
     getDefaultPlugins,
     getESMOutput,
@@ -54,6 +55,7 @@ export default () => {
             ],
         },
         getContentConfig(bundleOutput, defaultPlugins),
+        getAdvancedCodeEditorConfig(bundleOutput),
         getPopupConfig(bundleOutput, defaultPlugins),
         {
             input: 'options/index.js',

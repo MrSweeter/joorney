@@ -522,6 +522,82 @@
             }
         }
     },
+    "advancedCodeEditor_lineOff": {
+        "message": "Éditeur standard. Passer en mode Joorney"
+    },
+    "advancedCodeEditor_lineOn": {
+        "message": "Mode Joorney"
+    },
+    "advancedCodeEditor_lineOnSuggestions": {
+        "message": "Mode Joorney. Ctrl+Espace pour les suggestions"
+    },
+    "advancedCodeEditor_lineTitle": {
+        "message": "Suggestions, extraits de code, recherche et plus, selon les options de Joorney. Cliquez à nouveau pour revenir à l'éditeur standard."
+    },
+    "advancedCodeEditor_loadError": {
+        "message": "Impossible de charger $file$ dans la page",
+        "placeholders": {
+            "file": {
+                "content": "$1",
+                "example": "lib/ace/ext-language_tools.js"
+            }
+        }
+    },
+    "advancedCodeEditor_position": {
+        "message": "Li $line$, Col $column$",
+        "placeholders": {
+            "line": {
+                "content": "$1",
+                "example": "12"
+            },
+            "column": {
+                "content": "$2",
+                "example": "5"
+            }
+        }
+    },
+    "advancedCodeEditor_selected": {
+        "message": "$count$ sélectionnés",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "34"
+            }
+        }
+    },
+    "advancedCodeEditor_cursors": {
+        "message": "$count$ curseurs",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "advancedCodeEditor_fullScreen": {
+        "message": "Plein écran"
+    },
+    "advancedCodeEditor_leaveFullScreen": {
+        "message": "Quitter le plein écran (Échap)"
+    },
+    "advancedCodeEditor_commandToggleFullScreen": {
+        "message": "Activer ou quitter le plein écran"
+    },
+    "advancedCodeEditor_commandLeaveFullScreen": {
+        "message": "Quitter le plein écran"
+    },
+    "advancedCodeEditor_linkNotFound": {
+        "message": "Sa définition est introuvable dans Odoo."
+    },
+    "advancedCodeEditor_linkBlocked": {
+        "message": "Le navigateur a bloqué le nouvel onglet. Réessayez, ou autorisez les pop-ups pour ce site."
+    },
+    "advancedCodeEditor_themeErrorTitle": {
+        "message": "Thème indisponible"
+    },
+    "advancedCodeEditor_themeError": {
+        "message": "Il n'a pas pu être téléchargé depuis jsDelivr. L'éditeur garde le thème d'Odoo."
+    },
     "followUnfollow_follow": {
         "message": "Suivre"
     },
@@ -3314,5 +3390,137 @@
     },
     "optionsPinMessage_defaultShownHelp": {
         "message": "Les enregistrements s'ouvrent avec les messages épinglés déjà affichés dans le chatter."
+    },
+    "optionsAdvancedCodeEditor_autoStart": {
+        "message": "Ouvrir les éditeurs en mode Joorney"
+    },
+    "optionsAdvancedCodeEditor_autoStartHelp": {
+        "message": "Sans clic. La ligne au-dessus du code permet toujours de revenir à l'éditeur standard. Les onglets Odoo prennent un changement en compte au prochain chargement de la page."
+    },
+    "optionsAdvancedCodeEditor_toolsTitle": {
+        "message": "Outils"
+    },
+    "optionsAdvancedCodeEditor_toolsHelp": {
+        "message": "Pointez un outil pour le voir dans l'exemple. Les changements s'appliquent la prochaine fois qu'un éditeur passe en mode Joorney ; pour changer un éditeur ouvert, utilisez son menu Outils."
+    },
+    "optionsAdvancedCodeEditor_extensions": {
+        "message": "Ces outils utilisent des extensions de l'éditeur Ace :"
+    },
+    "optionsAdvancedCodeEditor_suggestions": {
+        "message": "Suggestions"
+    },
+    "optionsAdvancedCodeEditor_suggestionsHelp": {
+        "message": "Champs, méthodes, balises et widgets pendant la saisie."
+    },
+    "optionsAdvancedCodeEditor_snippets": {
+        "message": "Extraits de code Odoo"
+    },
+    "optionsAdvancedCodeEditor_snippetsHelp": {
+        "message": "Des mots courts qui deviennent un bloc de code à compléter : « notif » dans une action de serveur, « xpath-after » dans une vue. Tab passe au champ suivant."
+    },
+    "optionsAdvancedCodeEditor_search": {
+        "message": "Rechercher et remplacer"
+    },
+    "optionsAdvancedCodeEditor_searchHelp": {
+        "message": "Dans tout le code."
+    },
+    "optionsAdvancedCodeEditor_palette": {
+        "message": "Palette de commandes"
+    },
+    "optionsAdvancedCodeEditor_paletteHelp": {
+        "message": "Toutes les commandes de l'éditeur avec leur raccourci, ou aller à une ligne."
+    },
+    "optionsAdvancedCodeEditor_statusBar": {
+        "message": "Position du curseur"
+    },
+    "optionsAdvancedCodeEditor_statusBarHelp": {
+        "message": "Ligne, colonne et taille de la sélection, au-dessus du code."
+    },
+    "optionsAdvancedCodeEditor_links": {
+        "message": "Liens"
+    },
+    "optionsAdvancedCodeEditor_linksHelp": {
+        "message": "Ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action dans un nouvel onglet. Ajouter un curseur devient Ctrl+Alt+clic."
+    },
+    "optionsAdvancedCodeEditor_hover": {
+        "message": "Aide au survol"
+    },
+    "optionsAdvancedCodeEditor_hoverHelp": {
+        "message": "Pour le champ sous la souris : libellé, type, aide, valeurs possibles, domaine, origine. Aussi le modèle d'une variable et les paramètres d'une méthode."
+    },
+    "optionsAdvancedCodeEditor_fullScreen": {
+        "message": "Plein écran"
+    },
+    "optionsAdvancedCodeEditor_fullScreenHelp": {
+        "message": "Un bouton au-dessus du code pour utiliser toute la fenêtre, une touche pour quitter."
+    },
+    "optionsAdvancedCodeEditor_wrap": {
+        "message": "Retour à la ligne automatique"
+    },
+    "optionsAdvancedCodeEditor_wrapHelp": {
+        "message": "Les longues lignes continuent en dessous au lieu de sortir de l'éditeur."
+    },
+    "optionsAdvancedCodeEditor_shortHelp": {
+        "message": "Aide au survol courte"
+    },
+    "optionsAdvancedCodeEditor_shortHelpHelp": {
+        "message": "Sans ce qui est habituel pour un champ : facultatif, modifiable, stocké, cherchable, non traduit, identique pour toutes les sociétés. Désactivé, tout est listé."
+    },
+    "optionsAdvancedCodeEditor_theme": {
+        "message": "Thème"
+    },
+    "optionsAdvancedCodeEditor_themeHelp": {
+        "message": "Sauf Monokai, un thème est téléchargé depuis jsDelivr à sa première utilisation. Si le téléchargement échoue, l'éditeur utilise le thème d'Odoo."
+    },
+    "optionsAdvancedCodeEditor_themeOdooDark": {
+        "message": "Monokai (Odoo sombre)"
+    },
+    "optionsAdvancedCodeEditor_themesLight": {
+        "message": "Clairs"
+    },
+    "optionsAdvancedCodeEditor_themesDark": {
+        "message": "Sombres"
+    },
+    "optionsAdvancedCodeEditor_fontSize": {
+        "message": "Taille du texte"
+    },
+    "optionsAdvancedCodeEditor_sameAsOdoo": {
+        "message": "Comme Odoo"
+    },
+    "optionsAdvancedCodeEditor_groupWrite": {
+        "message": "Écrire"
+    },
+    "optionsAdvancedCodeEditor_groupUnderstand": {
+        "message": "Comprendre"
+    },
+    "optionsAdvancedCodeEditor_groupMove": {
+        "message": "Se déplacer"
+    },
+    "optionsAdvancedCodeEditor_keySpace": {
+        "message": "Espace"
+    },
+    "optionsAdvancedCodeEditor_keyEscape": {
+        "message": "Échap"
+    },
+    "optionsAdvancedCodeEditor_keyClick": {
+        "message": "clic"
+    },
+    "optionsAdvancedCodeEditor_beforeVersionHelp": {
+        "message": "À partir d'Odoo $version$, Odoo a sa propre recherche : cet interrupteur n'y change rien.",
+        "placeholders": {
+            "version": {
+                "content": "$1",
+                "example": "19.4"
+            }
+        }
+    },
+    "feature_advancedCodeEditor_name": {
+        "message": "L'as du code"
+    },
+    "feature_advancedCodeEditor_description": {
+        "message": "Suggestions, extraits, recherche et plein écran dans les éditeurs de code."
+    },
+    "feature_advancedCodeEditor_details": {
+        "message": "Ajoute une ligne au-dessus des éditeurs de code d'Odoo pour passer en mode Joorney. L'éditeur reste standard tant que vous ne cliquez pas dessus, sauf si vous choisissez sur cette page d'ouvrir les éditeurs en mode Joorney. Vous y choisissez aussi les outils. Suggestions pendant la saisie : variables, méthodes et champs du modèle de l'action dans les actions de serveur, les actions planifiées et les règles d'automatisation ; balises, attributs, champs, widgets, groupes et classes CSS dans les vues, Studio compris ; mots-clés et mots du document dans les autres éditeurs. Extraits de code prêts à l'emploi pour les actions de serveur et les vues. Rechercher et remplacer, palette de commandes, position du curseur et plein écran. Ctrl+clic ouvre la définition d'un champ, d'un modèle, d'un groupe ou d'une action, et le survol d'un nom montre ce qu'il est. Une quarantaine de thèmes, téléchargés depuis jsDelivr quand vous en choisissez un. Les pages HTML, les rapports et les modèles QWeb ne sont pas couverts."
     }
 }
