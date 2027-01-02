@@ -3,11 +3,22 @@
 
 <div id="joorney-technical" class="joorney-page joorney-tech">
     <h1 class="joorney-page-title" data-i18n="options_menu_developers">Developers</h1>
-    <p class="joorney-page-subtitle" data-i18n="optionsTechnical_subtitle">Experimental options and storage, for people working on Joorney or Odoo. This page shows because debug mode is on.</p>
+    <p class="joorney-page-subtitle" data-i18n="optionsTechnical_subtitle">Options and storage, for people working on Joorney or Odoo.</p>
+
+    <section class="joorney-panel joorney-tech-dev" aria-labelledby="joorney_tech_dev_title">
+        <div>
+            <h2 class="joorney-panel-title">
+                <span id="joorney_tech_dev_title" data-i18n="optionsTechnical_developerMode">Developer mode</span>
+                <code class="joorney-mono">developerMode</code>
+            </h2>
+            <p class="joorney-help" data-i18n="optionsTechnical_developerModeOn">When it is on:</p>
+            <ul id="joorney-tech-dev-effects"></ul>
+        </div>
+        <button type="button" role="switch" class="joorney-switch" id="joorney_experimentalDeveloperModeUI" aria-labelledby="joorney_tech_dev_title" aria-checked="false"></button>
+    </section>
 
     <section class="joorney-panel" aria-labelledby="joorney_tech_flags_title">
-        <h2 class="joorney-panel-title" id="joorney_tech_flags_title" data-i18n="optionsTechnical_flags">Experimental options</h2>
-        <p class="joorney-help" data-i18n="optionsTechnical_flagsHelp">Saved with your synced settings.</p>
+        <h2 class="joorney-panel-title" id="joorney_tech_flags_title" data-i18n="optionsTechnical_flags">On Odoo pages</h2>
         <div id="joorney-tech-flags"></div>
     </section>
 

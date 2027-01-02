@@ -13,6 +13,7 @@ import { tours } from '../../src/checklist/tour.js';
 import { isRegexOrigin, normalizeOrigin } from '../../src/origins.js';
 
 export async function loadPage(features, currentSettings) {
+    loadDeveloperMode(currentSettings);
     loadFlags(currentSettings);
 
     handleWindowActionFallback(currentSettings.windowActionFallbacks);
@@ -23,19 +24,22 @@ export async function loadPage(features, currentSettings) {
 }
 
 //#region Flags
-const FLAGS = [
+const bold = (text) => `<b>${escapeHTML(text)}</b>`;
+const code = (text) => `<code class="joorney-mono">${escapeHTML(text)}</code>`;
+
+// parts: HTML put in place of $1, $2... of the text
+const DEVELOPER_MODE_EFFECTS = [
+    { textKey: 'optionsTechnical_developerMode_versions', parts: () => [bold(t('options_menu_versions'))] },
     {
-        key: 'developerMode',
-        id: 'joorney_experimentalDeveloperModeUI',
-        labelKey: 'optionsTechnical_developerMode',
-        helpKey: 'optionsTechnical_developerModeHelp',
-        onChange: async (value) => {
-            await StorageSync.set({ developerMode: value });
-            await updateSupportedDevelopmentVersion(value ? (await getOdooData())?.developmentOdooVersions : []);
-            // The danger zone (?chaos) unlocks with developer mode: show its buttons without a reload
-            await loadChaos();
-        },
+        textKey: 'optionsTechnical_developerMode_menu',
+        parts: () => [bold(t('options_menu_more')), code('?debug=1')],
     },
+    { textKey: 'optionsTechnical_developerMode_ambient', parts: () => [bold(featureName({ id: 'ambient' }))] },
+    { textKey: 'optionsTechnical_developerMode_danger', parts: () => [code('?chaos')] },
+];
+
+// Options of the code every feature shares
+const FLAGS = [
     {
         key: 'useSimulatedUI',
         id: 'joorney_experimentalSimulatedUI',
@@ -43,6 +47,30 @@ const FLAGS = [
         helpKey: 'optionsTechnical_simulatedUiHelp',
     },
 ];
+
+function bindSwitch(toggle, isOn, onChange) {
+    toggle.setAttribute('aria-checked', !!isOn);
+    toggle.onclick = async () => {
+        const value = toggle.getAttribute('aria-checked') !== 'true';
+        toggle.setAttribute('aria-checked', value);
+        await onChange(value);
+    };
+}
+
+function loadDeveloperMode(currentSettings) {
+    document.getElementById('joorney-tech-dev-effects').innerHTML = DEVELOPER_MODE_EFFECTS.map(({ textKey, parts }) => {
+        const html = parts();
+        const text = escapeHTML(t(textKey, ...html.map((_part, index) => `{${index}}`)));
+        return `<li>${text.replace(/{(\d)}/g, (_match, index) => html[index])}</li>`;
+    }).join('');
+    const toggle = document.getElementById('joorney_experimentalDeveloperModeUI');
+    bindSwitch(toggle, currentSettings.developerMode, async (value) => {
+        await StorageSync.set({ developerMode: value });
+        await updateSupportedDevelopmentVersion(value ? (await getOdooData())?.developmentOdooVersions : []);
+        // The danger zone (?chaos) unlocks with developer mode: show its buttons without a reload
+        await loadChaos();
+    });
+}
 
 function loadFlags(currentSettings) {
     const container = document.getElementById('joorney-tech-flags');
@@ -55,15 +83,12 @@ function loadFlags(currentSettings) {
                     <code class="joorney-mono">${flag.key}</code>
                     <p class="joorney-opt-help">${escapeHTML(t(flag.helpKey))}</p>
                 </div>
-                <button type="button" role="switch" class="joorney-switch" id="${flag.id}" aria-checked="${!!currentSettings[flag.key]}"></button>
+                <button type="button" role="switch" class="joorney-switch" id="${flag.id}"></button>
             </div>
         `);
-        const toggle = row.querySelector('button');
-        toggle.onclick = async () => {
-            const value = toggle.getAttribute('aria-checked') !== 'true';
-            toggle.setAttribute('aria-checked', value);
-            await (flag.onChange ?? ((v) => StorageSync.set({ [flag.key]: v })))(value);
-        };
+        bindSwitch(row.querySelector('button'), currentSettings[flag.key], (value) =>
+            StorageSync.set({ [flag.key]: value })
+        );
         container.appendChild(row);
     }
 }
