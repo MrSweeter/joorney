@@ -1,3 +1,4 @@
+import { SETTING_ROWS as CHATTER_LAYOUT_ROWS } from '../../../src/features/chatterLayout/setting_rows.js';
 import { escapeHTML } from '../../../src/html_generator.js';
 import { t } from '../../../src/utils/i18n.js';
 import { iconHTML } from '../../../src/utils/icons.js';
@@ -301,7 +302,21 @@ const messageActions = () => `
     </div>
 `;
 
-const BLOCKS = { awesomeLoading, awesomeStyle, unfocusApp, themeSwitch, contextOdooMenus, pinMessage, messageActions };
+const chatterLayout = () => `
+    ${CHATTER_LAYOUT_ROWS.map(optHTML).join('')}
+    ${popupHelpHTML(t('optionsFeature_behaviourHelp'))}
+`;
+
+const BLOCKS = {
+    awesomeLoading,
+    awesomeStyle,
+    unfocusApp,
+    themeSwitch,
+    contextOdooMenus,
+    pinMessage,
+    messageActions,
+    chatterLayout,
+};
 
 export function settingsBlockHTML(featureID) {
     const block = SHARED_BLOCK[featureID] ?? featureID;
