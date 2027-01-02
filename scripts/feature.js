@@ -126,7 +126,7 @@ function updateFeatureState(featureID, add) {
 }
 
 // Feature keys (src/utils/i18n.js featureName/featureDescription/featureDetails), all required by
-// scripts/i18n_check.js for every src/features folder. English placeholder in every language.
+// scripts/checks/i18n.js for every src/features folder. English placeholder in every language.
 function updateFeatureLocales(featureName, add) {
     const localesFolder = `${__dirname}/../_locales`;
     const { default_locale } = JSON.parse(fs.readFileSync(`${__dirname}/../manifest.json`, 'utf8'));

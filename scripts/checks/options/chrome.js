@@ -1,18 +1,18 @@
 // First: the modules of the extension read 'chrome' when they load
-import '../../gh-page/src/chrome_stub.js';
-import { baseSettings, defaultEnabledFeatures, loadFeaturesConfiguration } from '../../configuration.js';
-import { chromeStub } from '../../gh-page/src/chrome_stub.js';
-import { getSituation } from '../../gh-page/src/situations.js';
-import { findTarget } from '../../options/src/checklist/content.js';
-import { tours } from '../../options/src/checklist/tour.js';
-import awesomeLoadingSmall from '../../src/features/awesomeLoadingSmall/configuration.js';
-import contextOdooMenus from '../../src/features/contextOdooMenus/configuration.js';
-import { MESSAGE_ACTION } from '../../src/utils/messaging.js';
-import announces from '../../store/announce.json';
+import '../../../gh-page/src/chrome_stub.js';
+import { baseSettings, defaultEnabledFeatures, loadFeaturesConfiguration } from '../../../configuration.js';
+import { chromeStub } from '../../../gh-page/src/chrome_stub.js';
+import { getSituation } from '../../../gh-page/src/situations.js';
+import { findTarget } from '../../../options/src/checklist/content.js';
+import { tours } from '../../../options/src/checklist/tour.js';
+import awesomeLoadingSmall from '../../../src/features/awesomeLoadingSmall/configuration.js';
+import contextOdooMenus from '../../../src/features/contextOdooMenus/configuration.js';
+import { MESSAGE_ACTION } from '../../../src/utils/messaging.js';
+import announces from '../../../store/announce.json';
 import { ACTIONS } from './actions.js';
 
 /**
- * Loaded before the real options page or popup by scripts/options_check/index.js: a browser, some settings, and what
+ * Loaded before the real options page or popup by scripts/checks/options/index.js: a browser, some settings, and what
  * the check looks for in the page.
  * In the address: 'with' lists the settings to turn on (dev, advanced), 'tours' to leave the tours to do,
  * 'homeTourDone' for all but the one of Home, and 'announcementClosed'; 'situation' is the tab of the popup.

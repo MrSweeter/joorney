@@ -31,7 +31,7 @@ export const MIGRATION_PAGE_ID = 'page-migration';
 // Format of the exported file itself, not of the settings (configurationVersion)
 const SETTINGS_FILE_FORMAT = 1;
 
-// i18n keys of the errors (the *Key names let scripts/i18n_check.js see them)
+// i18n keys of the errors (the *Key names let scripts/checks/i18n.js see them)
 const FILE_ERRORS = {
     readKey: 'optionsImportExport_error_read',
     jsonKey: 'optionsImportExport_error_json',

@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIGURATION_VERSION, detectVersion, migrateSettings, SETTINGS_META_KEY } from '../src/migration/index.js';
+import { CONFIGURATION_VERSION, detectVersion, migrateSettings, SETTINGS_META_KEY } from '../../src/migration/index.js';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const EXAMPLES = path.join(root, 'assets', 'examples');
 // chrome.storage.sync QUOTA_BYTES_PER_ITEM and QUOTA_BYTES
 const SYNC_ITEM_BYTES = 8192;
@@ -111,7 +111,7 @@ async function main() {
 
     const current = withoutMeta(files[CONFIGURATION_VERSION]);
     for (const version of versions.slice(0, -1)) {
-        const migrate = (await import(`../src/migration/migrate_${version}.js`)).default;
+        const migrate = (await import(`../../src/migration/migrate_${version}.js`)).default;
         const next = migrate(structuredClone(withoutMeta(files[version])));
         next.configurationVersion = version + 1;
         assert.deepStrictEqual(

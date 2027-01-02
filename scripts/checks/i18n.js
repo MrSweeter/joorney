@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SKIP_FOLDERS = ['node_modules', 'bundle', 'docs', 'lib', '_locales', 'locales'];
 const SITE_FOLDER = 'gh-page';
 const SITE_PREFIX = 'site_';

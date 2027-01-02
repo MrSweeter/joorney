@@ -11,11 +11,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rollup } from 'rollup';
-import { SITUATIONS } from '../../gh-page/src/situations.js';
-import { getDefaultPlugins } from '../rollup/common.mjs';
+import { SITUATIONS } from '../../../gh-page/src/situations.js';
+import { getDefaultPlugins } from '../../rollup/common.mjs';
 import { ACTIONS } from './actions.js';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const TYPES = {
     '.js': 'text/javascript',
     '.css': 'text/css',
@@ -101,7 +101,7 @@ async function bundle(input) {
 
 // The sources, not bundle/: the check never runs on an old build
 const [stub, options, popup] = await Promise.all(
-    ['scripts/options_check/chrome.js', 'options/index.js', 'popup/index.js'].map(bundle)
+    ['scripts/checks/options/chrome.js', 'options/index.js', 'popup/index.js'].map(bundle)
 ).catch((error) => {
     console.error(`✗ ${error.message}`);
     process.exit(1);

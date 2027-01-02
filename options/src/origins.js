@@ -5,7 +5,7 @@ import { regexSchemePrefix } from '../../src/utils/authorize.js';
  * Errors carry an i18n key, so each page renders them its own way.
  */
 
-// i18n keys of the errors (the *Key names let scripts/i18n_check.js see them)
+// i18n keys of the errors (the *Key names let scripts/checks/i18n.js see them)
 const ORIGIN_ERRORS = {
     missingKey: 'options_error_missingOrigin',
     invalidKey: 'options_error_invalidOrigin',
