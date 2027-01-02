@@ -1,5 +1,5 @@
 import { bindChoices } from '../../../options/src/ui/choices.js';
-import OptionCustomizationFeature from '../../generic/option_customization.js';
+import OptionCustomizationFeature, { noteHTML } from '../../generic/option_customization.js';
 import { escapeHTML } from '../../html_generator.js';
 import { Console, StorageSync, SYNC_ITEM_BYTES, sendTabMessage, syncItemBytes, Tabs } from '../../utils/browser.js';
 import { t } from '../../utils/i18n.js';
@@ -36,10 +36,16 @@ export default class AwesomeLoadingShareOptionCustomizationFeature extends Optio
         };
     }
 
-    async load() {
-        const container = document.querySelector(`div[data-feature-customization="awesomeLoading"]`);
-        if (!container) throw new Error(`Invalid state for feature: ${this.configuration.id}`);
-        container.classList.remove('d-none');
+    blockHTML() {
+        return `
+            <div id="joorney_awe_loading_tiles" class="joorney-loaders" role="radiogroup" aria-label="${escapeHTML(t('optionsAwl_group'))}"></div>
+            <div id="joorney_awe_loading_add" class="joorney-loader-add"></div>
+            ${noteHTML(t('optionsAwl_help'))}
+        `;
+    }
+
+    async load(container) {
+        await super.load(container);
 
         this.tilesEl = document.getElementById('joorney_awe_loading_tiles');
         this.addEl = document.getElementById('joorney_awe_loading_add');

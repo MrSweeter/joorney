@@ -40,7 +40,6 @@ import {
     setHostFeature,
 } from '../../src/ui/state.js';
 import { ambientSettingsHTML, loadAmbientSettings, unloadAmbientSettings } from './ambient.js';
-import { settingsBlockHTML } from './settings.js';
 
 /**
  * Feature page: one feature with its default, its settings and the hosts it runs on.
@@ -428,16 +427,8 @@ export async function loadPage(features, currentSettings, params = {}) {
             await loadAmbientSettings();
             return;
         }
-        const html = settingsBlockHTML(feature.id);
-        // customization.option without a block in settings.js (BLOCKS): say so rather than show an empty tab
-        if (!html) {
-            container.innerHTML = `<p class="joorney-empty">${escapeHTML(t('optionsFeature_settingsMissing'))}</p>`;
-            return;
-        }
-        container.innerHTML = html;
-        applyI18n(container);
         customization = await importFeatureCustomizationFile(feature.id);
-        await customization.load();
+        await customization.load(container);
     }
 }
 

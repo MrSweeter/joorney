@@ -7,6 +7,7 @@ import { iconHTML } from '../../utils/icons.js';
 import configuration from './configuration.js';
 import { resolveSuperfocusImage } from './image.js';
 import { mergeRunbotBuilds, RUNBOT_BUILDS_ORIGIN, SHARED_ORIGIN } from './origins.js';
+import { settingsBlockHTML } from './settings_block.js';
 
 // Same values as content.js: `true` is how older versions stored an unfocused app
 const UNFOCUS_STATE = Object.freeze({ UNFOCUS: 0, DEFAULT: 1, SUPER: 2 });
@@ -56,8 +57,12 @@ export default class UnfocusAppOptionCustomizationFeature extends OptionCustomiz
         super(configuration);
     }
 
-    async load() {
-        await super.load();
+    blockHTML() {
+        return settingsBlockHTML();
+    }
+
+    async load(container) {
+        await super.load(container);
         this.openOrigins = new Set();
         this.pendingOrigin = null;
         // The app last set back to normal, for its Undo line: { origin, app, value, state }

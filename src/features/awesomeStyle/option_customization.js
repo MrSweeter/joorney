@@ -1,6 +1,7 @@
 import OptionCustomizationFeature from '../../generic/option_customization.js';
 import { Console, StorageSync, SYNC_ITEM_BYTES, syncItemBytes } from '../../utils/browser.js';
 import { getLocaleTag, t } from '../../utils/i18n.js';
+import { iconHTML } from '../../utils/icons.js';
 import configuration from './configuration.js';
 
 const formatNumber = (number) => number.toLocaleString(getLocaleTag());
@@ -12,8 +13,29 @@ export default class AwesomeStyleOptionCustomizationFeature extends OptionCustom
         this.savedCSS = '';
     }
 
-    async load() {
-        await super.load();
+    blockHTML() {
+        return `
+            <label class="joorney-label" for="joorney_awe_style_css" data-i18n="optionsAwesomeStyle_css">Your CSS</label>
+            <textarea
+                id="joorney_awe_style_css"
+                class="joorney-input joorney-style-css"
+                rows="10"
+                placeholder=".modal-dialog:has(.o_error_dialog)  {
+    max-width: 75%;
+}"
+                spellcheck="false"
+            ></textarea>
+            <div class="joorney-style-bar">
+                <button type="button" id="joorney_awe_style_save" class="joorney-btn" data-i18n="options_save">Save</button>
+                <span id="joorney_awe_style_state" role="status"></span>
+                <small id="joorney_awe_style_size"></small>
+            </div>
+            <p class="joorney-error" id="joorney_awe_style_error" role="alert" hidden>${iconHTML('error')}<span></span></p>
+        `;
+    }
+
+    async load(container) {
+        await super.load(container);
         document.getElementById('joorney_awe_style_save').onclick = this.saveAwesomeStyle;
 
         const configuration = await StorageSync.get(this.configuration.defaultSettings);

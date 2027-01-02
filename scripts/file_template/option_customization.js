@@ -1,4 +1,4 @@
-import OptionCustomizationFeature from '../../generic/option_customization.js';
+import OptionCustomizationFeature, { settingSwitchesHTML } from '../../generic/option_customization.js';
 import configuration from './configuration.js';
 
 export default class FEATURE_CLASS_NAMEOptionCustomizationFeature extends OptionCustomizationFeature {
@@ -6,8 +6,9 @@ export default class FEATURE_CLASS_NAMEOptionCustomizationFeature extends Option
         super(configuration);
     }
 
-    async load() {
-        await super.load();
-        TODO('Complete empty generated method for option customization rendering');
+    // Settings tab of the feature page; '<button role="switch" data-setting>' switches are wired
+    blockHTML() {
+        // TODO: one row per setting, { setting, icon, labelKey, helpKey }, share them with popup.js (setting_rows.js)
+        return settingSwitchesHTML([]);
     }
 }

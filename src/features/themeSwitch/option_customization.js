@@ -6,6 +6,7 @@ import { getUserLocation, StorageLocal, StorageSync } from '../../utils/browser.
 import { t } from '../../utils/i18n.js';
 import configuration from './configuration.js';
 import { findPlace, getPlace, placeOptionsHTML } from './places.js';
+import { settingsBlockHTML } from './settings_block.js';
 
 const COORDINATE_FIELDS = [
     { id: 'joorney_theme_switch_latitude', key: 'themeSwitchLocationLatitude', coord: 'latitude', limit: 90 },
@@ -60,8 +61,12 @@ export default class ThemeSwitchOptionCustomizationFeature extends OptionCustomi
         this.selectPlace = this.selectPlace.bind(this);
     }
 
-    async load() {
-        await super.load();
+    blockHTML() {
+        return settingsBlockHTML();
+    }
+
+    async load(container) {
+        await super.load(container);
         this.settings = await StorageSync.get(this.defaultSettings);
         this.modes = document.getElementById('joorney_theme_switch_mode');
         // The page was left meanwhile

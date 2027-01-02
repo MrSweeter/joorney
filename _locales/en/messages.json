@@ -3363,7 +3363,7 @@
     },
     "optionsFeature_settingsMissing": {
         "message": "This feature has settings, but this version of Joorney cannot show them yet.",
-        "description": "Options feature page: Settings card of a feature declaring settings whose block is not registered (developer mistake, should not happen in a release)"
+        "description": "Options feature page: Settings card of a feature declaring settings whose block is empty (developer mistake, should not happen in a release)"
     },
     "optionsFeature_ambientSlider": {
         "message": "Compare the light and dark themes",
