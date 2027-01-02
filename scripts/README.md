@@ -20,6 +20,7 @@ Each one ends with the exit code 1 on error, and its first lines say what it che
 | [i18n.js](./checks/i18n.js): translations, keys, announcements | `npm run i18n-check` | | Yes |
 | [examples.js](./checks/examples.js): example settings and migrations | `npm run examples-check` | | Yes |
 | [options/](./checks/options): options page and popup, with a simulated extension | `npm run options-check` | Google Chrome | No |
+| [message_actions.js](./checks/message_actions.js): Message Actions, its rules then the real menus of Odoo | `npm run message-actions-check -- <addresses>` | Google Chrome, `npm run build`, Odoo databases it writes in | No |
 
 A new check goes in `checks/`, with its command in `package.json` and a line in this table.
 

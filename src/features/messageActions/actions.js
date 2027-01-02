@@ -1,4 +1,4 @@
-// Pure: also read by the settings page and by scripts/message_actions_check.js, without an Odoo page
+// Pure: also read by the settings page and by scripts/checks/message_actions.js, without an Odoo page
 
 export const READER = 'reader';
 

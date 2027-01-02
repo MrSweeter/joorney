@@ -14,7 +14,8 @@
         "cloc": "cloc --exclude-dir=node_modules,bundle,docs,lib .",
         "i18n-check": "node scripts/checks/i18n.js",
         "examples-check": "node scripts/checks/examples.js",
-        "options-check": "node scripts/checks/options/index.js"
+        "options-check": "node scripts/checks/options/index.js",
+        "message-actions-check": "node scripts/checks/message_actions.js"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.4",
