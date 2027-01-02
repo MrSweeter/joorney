@@ -15,6 +15,7 @@ function countRequests() {
 /**
  * What a user does, and what must be stored after it. Run in the page by chrome.js, one page load each.
  * - page, feature, with: the options page, as in index.js (no page: the one they open on); situation: the popup instead
+ * - reducedMotion: the system asks for it; timezone: of the browser, the one of this computer by default
  * - run({ click, type, press, find, expect, expectStored }): throws when something is missing or not saved
  */
 export const ACTIONS = [
@@ -590,17 +591,209 @@ export const ACTIONS = [
         },
     },
     {
-        name: 'feature-ambient-none-and-one',
+        name: 'feature-ambient-modes',
         page: 'feature',
         feature: 'ambient',
-        run: async ({ click, expectStored }) => {
-            await click('[data-ambient-category-id="event"] .ambient-category-none-toggle');
-            await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === false);
+        run: async ({ click, type, expect, expectStored }) => {
+            const all = document.getElementById('joorney-ambient-all');
+            await expect(() => all.value === 'once', 'once a day by default');
+            await expect(() => !document.querySelector('[data-ambient-id="new-year-evt"]'), 'no countdown setting');
+            const events = document.querySelector('[data-ambient-category-id="event"] .joorney-disclosure small');
+            await expect(() => events.textContent.startsWith('1 of 1 on'), 'the countdown is not counted');
             await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
-            await click('[data-ambient-id="halloween-yly"] [role="switch"]');
+            await type('[data-ambient-id="halloween-yly"] select', 'off');
             await expectStored('ambientStatus', (status) => status?.['halloween-yly'] === false);
-            await click('[data-ambient-category-id="event"] .ambient-category-all-toggle');
-            await expectStored('ambientStatus', (status) => status?.['odoo-birthday-evt'] === true);
+            await expect(() => all.value === '' && all.selectedOptions[0].text === 'Mixed', 'mixed modes');
+            const count = document.querySelector('[data-ambient-category-id="yearly"] .joorney-disclosure small');
+            await expect(() => count.textContent.startsWith('3 of 4 on'), 'a disabled effect is not counted');
+            await type('#joorney-ambient-all', 'still');
+            await expectStored(
+                'ambientStatus',
+                (status) => status?.['halloween-yly'] === 'still' && status['odoo-birthday-evt'] === 'still'
+            );
+            await expectStored('ambientStatus', (status) => !('winter-ssn' in status));
+            await expect(() => all.value === 'still', 'the same mode for all');
+            await type('#joorney-ambient-all', 'off');
+            await expectStored('ambientStatus', (status) => status?.['new-year-evt'] === false);
+            await expect(() => document.getElementById('joorney-ambient-reduced').hidden, 'motion is allowed');
+        },
+    },
+    {
+        name: 'feature-ambient-reduced-motion',
+        page: 'feature',
+        feature: 'ambient',
+        reducedMotion: true,
+        run: async ({ click, type, expect, expectStored }) => {
+            await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
+            const select = document.querySelector('[data-ambient-id="halloween-yly"] select');
+            await expect(() => select.value === 'still', 'the default is displayed as its still design');
+            await expect(
+                () => [...select.options].filter(({ disabled }) => disabled).length === 2,
+                'the two modes with a show are not available'
+            );
+            await expect(() => !document.getElementById('joorney-ambient-reduced').hidden, 'the reason is given');
+            await click('[data-ambient-id="halloween-yly"] .joorney-play-ambient');
+            const canvas = document.getElementById('previewAmbient');
+            await expect(() => {
+                const { width, height } = canvas;
+                const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+                const top = data.length / 2;
+                return !data.subarray(0, top).some(Boolean) && data.subarray(top).some(Boolean);
+            }, 'the preview is the still design, at the bottom');
+            await click('#joorney-ambient-stop');
+            await expect(() => document.getElementById('joorney-ambient-stage').hidden, 'the preview is closed');
+            await type('[data-ambient-id="aprilfool-yly"] select', 'off');
+            await expectStored(
+                'ambientStatus',
+                (status) => status?.['aprilfool-yly'] === false && !('halloween-yly' in status)
+            );
+        },
+    },
+    {
+        name: 'feature-ambient-still-preview',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, type, expect }) => {
+            const canvas = document.getElementById('previewAmbient');
+            const stage = document.getElementById('joorney-ambient-stage');
+            const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const isMoving = async () => {
+                const before = canvas.toDataURL();
+                await pause(300);
+                return canvas.toDataURL() !== before;
+            };
+            const isDrawn = () => {
+                const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+                return data.some(Boolean);
+            };
+            await click('[data-ambient-category-id="yearly"] .joorney-disclosure');
+            await type('[data-ambient-id="halloween-yly"] select', 'still');
+            await click('[data-ambient-id="halloween-yly"] .joorney-play-ambient');
+            await expect(async () => isDrawn() && !(await isMoving()), 'still only: the preview does not move');
+            await pause(1500);
+            await expect(() => stage.hidden, 'and closes without the time of the show');
+            await type('[data-ambient-id="halloween-yly"] select', 'every');
+            await click('[data-ambient-id="halloween-yly"] .joorney-play-ambient');
+            await expect(async () => isDrawn() && (await isMoving()), 'every time: the preview is the show');
+            await click('#joorney-ambient-stop');
+        },
+    },
+    {
+        name: 'feature-ambient-scenes',
+        page: 'feature',
+        feature: 'ambient',
+        run: ({ findFestiveProblems }) => {
+            const problems = findFestiveProblems();
+            if (problems.length) throw new Error(problems.join('\n'));
+        },
+    },
+    {
+        name: 'feature-ambient-home-menu',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ findHomeMenuProblems }) => {
+            const problems = await findHomeMenuProblems();
+            if (problems.length) throw new Error(problems.join('\n'));
+        },
+    },
+    {
+        name: 'feature-ambient-preview-again',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ click, expect }) => {
+            const canvas = document.getElementById('previewAmbient');
+            const preview = async (category, id) => {
+                const fold = document.querySelector(`[data-ambient-category-id="${category}"] .joorney-disclosure`);
+                if (fold.getAttribute('aria-expanded') !== 'true') fold.click();
+                await click(`[data-ambient-id="${id}"] .joorney-play-ambient`);
+            };
+            const stop = async () => {
+                await click('#joorney-ambient-stop');
+                await expect(() => document.getElementById('joorney-ambient-stage').hidden, 'the preview is closed');
+            };
+            // On a sharp screen, the canvas of a festive ambient has more pixels than the one of a season
+            Object.defineProperty(globalThis, 'devicePixelRatio', { value: 2 });
+            const density = () => canvas.width / canvas.getBoundingClientRect().width;
+            await preview('season', 'winter-ssn');
+            await expect(() => density() === 1, 'the snow has its size');
+            await stop();
+            await preview('yearly', 'halloween-yly');
+            await expect(() => density() === 2, 'the lanterns have theirs');
+            await stop();
+            await expect(() => {
+                const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+                return !data.some(Boolean);
+            }, 'nothing is left of the lanterns');
+            await preview('season', 'winter-ssn');
+            await expect(() => density() === 1, 'the snow has its size again');
+            await expect(() => canvas.getContext('2d').getTransform().isIdentity, 'and its scale');
+            await stop();
+        },
+    },
+    {
+        name: 'feature-ambient-birthday',
+        page: 'feature',
+        feature: 'ambient',
+        timezone: 'Pacific/Auckland',
+        run: async ({ expect, ambientManager }) => {
+            const year = new Date().getFullYear();
+            for (const [time, isBirthday] of [
+                ['05-14T23:59', false],
+                ['05-15T00:01', true],
+                ['05-15T23:59', true],
+                ['05-16T00:01', false],
+            ]) {
+                const { id } = await ambientManager.getAmbientForDate(new Date(`${year}-${time}`));
+                await expect(() => (id === 'odoo-birthday-evt') === isBirthday, `the birthday of Odoo on ${time}`);
+            }
+        },
+    },
+    {
+        name: 'feature-ambient-event-over',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ ambientManager, expectStored }) => {
+            const inDays = (days) =>
+                new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 19).replace('T', ' ');
+            const event = (id, from) => ({
+                id,
+                display_name: `Event ${id}`,
+                date_begin: inDays(from),
+                date_end: inDays(from + 1),
+            });
+            globalThis.fetch = async () => Response.json({ result: [event(1, -5), event(2, 5), event(3, 15)] });
+            await ambientManager.constructor.computeEvents();
+            const hasNext = (dates) => dates['future-odoo-experience-cpt']?.name === 'Event 2';
+            await expectStored('ambient_dates', hasNext, 'local');
+        },
+    },
+    {
+        name: 'feature-ambient-event-cache',
+        page: 'feature',
+        feature: 'ambient',
+        run: async ({ ambientManager, cache, checkHostsExpiration, expect, expectStored }) => {
+            const realNow = Date.now.bind(Date);
+            let requests = 0;
+            globalThis.fetch = async () => {
+                requests++;
+                return Response.json({ result: [] });
+            };
+            await cache(60 * 24 * 60, async () => 'answer', 'otherCall');
+            await ambientManager.constructor.computeEvents();
+            const first = requests;
+            await expect(() => first > 0, 'the events are requested');
+            for (const [hours, expected, message] of [
+                [13, first, 'kept after 13 hours'],
+                [29 * 24, first, 'kept after 29 days'],
+                [31 * 24, 2 * first, 'requested again after 31 days'],
+            ]) {
+                Date.now = () => realNow() + hours * 3_600_000;
+                await checkHostsExpiration();
+                const hasOther = (hosts) => Object.values(hosts).some((calls) => calls.otherCall);
+                await expectStored('joorneyLocalCacheCall', (hosts) => !hasOther(hosts), 'local');
+                await ambientManager.constructor.computeEvents();
+                await expect(() => requests === expected, message);
+            }
         },
     },
     {
@@ -625,6 +818,28 @@ export const ACTIONS = [
             await click('[data-ambient-category-id="compute"] .joorney-disclosure');
             const row = await find('[data-ambient-id="future-odoo-experience-cpt"]');
             await expect(() => JSON.parse(row.title).id === row.dataset.ambientId, 'its raw data in developer mode');
+        },
+    },
+    {
+        name: 'feature-ambient-countdown-setting',
+        page: 'feature',
+        feature: 'ambient',
+        with: 'dev',
+        run: async ({ click, type, expect, expectStored }) => {
+            await click('[data-ambient-category-id="event"] .joorney-disclosure');
+            const select = document.querySelector('[data-ambient-id="new-year-evt"] select');
+            const all = document.getElementById('joorney-ambient-all');
+            const modes = [...select.options].map(({ value }) => value);
+            await expect(() => modes.join() === 'every,still,off', 'the countdown is not limited to once a day');
+            await expect(() => select.value === 'every' && all.value === 'once', 'its default is not a mixed mode');
+            await type('[data-ambient-id="new-year-evt"] select', 'off');
+            await expectStored('ambientStatus', (status) => status?.['new-year-evt'] === false);
+            await expect(() => all.value === '', 'mixed modes');
+            await type('#joorney-ambient-all', 'once');
+            await expectStored('ambientStatus', (status) => status?.['halloween-yly'] === 'once');
+            await expect(() => select.value === 'every' && all.value === 'once', 'once a day for all the others');
+            await type('#joorney-ambient-all', 'every');
+            await expect(() => select.value === 'every' && all.value === 'every', 'every time for all');
         },
     },
     {

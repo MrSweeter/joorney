@@ -7,6 +7,8 @@ const LOCAL_DEFAULT = {
     journey_announces: {},
     offs: [], // Sites where Joorney is disabled: the key predates the wording, renaming it would need a migration
     ambient_dates: {},
+    ambient_shows: {}, // Day of the last show of each festive ambient ('once a day' mode)
+    ambient_stamps: [], // Odoo Experience on Tour: src/features/ambient/festive/stamps.js
     joorney_sunrise: 0,
     joorney_sunset: 23 * 60 + 59,
     joorney_date: '',
@@ -133,6 +135,21 @@ export async function getAmbientDates() {
 }
 export async function setAmbientDates(datesData) {
     await setLocal({ ambient_dates: datesData });
+}
+export async function getAmbientShowDay(id) {
+    const { ambient_shows } = await StorageLocal.get({ ambient_shows: LOCAL_DEFAULT.ambient_shows });
+    return ambient_shows[id];
+}
+export async function setAmbientShowDay(id, day) {
+    const { ambient_shows } = await StorageLocal.get({ ambient_shows: LOCAL_DEFAULT.ambient_shows });
+    if (ambient_shows[id] !== day) await setLocal({ ambient_shows: { ...ambient_shows, [id]: day } });
+}
+export async function getAmbientStamps() {
+    const { ambient_stamps } = await StorageLocal.get({ ambient_stamps: LOCAL_DEFAULT.ambient_stamps });
+    return ambient_stamps;
+}
+export async function setAmbientStamps(stamps) {
+    await setLocal({ ambient_stamps: stamps });
 }
 
 // ThemeSwitch

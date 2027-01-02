@@ -17,7 +17,7 @@ export default {
     defaultSettings: {
         ambientEnabled: false,
         ambientWhitelistMode: false,
-        ambientStatus: {},
+        ambientStatus: {}, // By ambient id. Festive ones: a mode (AMBIENT_MODES in ambient.js) or false, seasons: true or false
         ambientHemisphere: 'north', // 'north', 'south': months of the seasons
         ambientSnowEnabled: true,
         ambientSnow: 'globe', // 'globe', 'ball', 'cap', 'frost'

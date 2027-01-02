@@ -225,10 +225,10 @@
         "message": "Change le thème d'Odoo selon votre localisation, une plage horaire, ou simplement votre préférence. Odoo gère désormais cela avec une préférence utilisateur, un vrai changement côté serveur plutôt que seulement côté interface."
     },
     "feature_ambient_description": {
-        "message": "Neige, citrouilles et feux d'artifice sur le menu d'Odoo, les bons jours."
+        "message": "Lanternes, champagne et feuilles mortes sur le menu d'Odoo, les bons jours."
     },
     "feature_ambient_details": {
-        "message": "Donnez vie au menu principal d'Odoo avec des effets de particules pour les événements et jours spéciaux : neige en hiver, citrouilles volantes pour Halloween, feux d'artifice pour le Nouvel An. Les effets peuvent avoir un impact sur les performances, chaque événement ou effet peut donc être désactivé dans les options. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options. En hiver, la neige recouvre les icônes des applications : choisissez son style dans les options."
+        "message": "Donnez vie au menu principal d'Odoo les jours spéciaux : des citrouilles qui s'allument pour Halloween, du champagne au réveillon. Chaque effet joue un spectacle à côté de vos applications, puis laisse un petit dessin fixe dans les coins. Dans les options, choisissez pour chacun s'il joue une fois par jour, à chaque fois, en dessin fixe seulement, ou jamais. Les saisons passent derrière les icônes des applications et restent désactivées tant que vous ne les activez pas dans les options. En hiver, la neige recouvre les icônes des applications : choisissez son style dans les options."
     },
     "feature_starringPriorityEffect_description": {
         "message": "Des étoiles jaillissent quand vous définissez une priorité."
@@ -1547,7 +1547,7 @@
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
     "migration_step_2": {
-        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, et remplace les anciennes images par défaut de Masquer les applications par les nouvelles."
+        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, remplace les anciennes images par défaut de Masquer les applications par les nouvelles, et donne un mode d'affichage aux jours de fête d'Effets d'ambiance."
     },
     "migration_running": {
         "message": "Migration en cours…"
@@ -2223,7 +2223,7 @@
         "message": "Annonces de l'extension"
     },
     "optionsTechnical_storage_ambient": {
-        "message": "Événements d'ambiance calculés"
+        "message": "Événements, spectacles et tampons d'ambiance"
     },
     "optionsTechnical_storage_sun": {
         "message": "Lever / coucher du soleil"
@@ -2363,12 +2363,6 @@
     "ambient_newYear": {
         "message": "Nouvel An"
     },
-    "ambient_valentine": {
-        "message": "Saint-Valentin"
-    },
-    "ambient_stPatrick": {
-        "message": "Jour de chance (Saint-Patrick)"
-    },
     "ambient_aprilFool": {
         "message": "Poisson d'avril"
     },
@@ -2383,6 +2377,30 @@
     },
     "optionsAmbient_none": {
         "message": "Aucun"
+    },
+    "optionsAmbient_modeAll": {
+        "message": "Tous les effets festifs"
+    },
+    "optionsAmbient_modeHelp": {
+        "message": "Chaque effet joue un spectacle, puis un dessin fixe reste dans les coins du menu principal. Une fois par jour : le spectacle joue à la première ouverture du menu principal de la journée."
+    },
+    "optionsAmbient_modeReducedMotion": {
+        "message": "Votre système demande de réduire les animations : les spectacles ne jouent jamais ici, seul leur dessin fixe s'affiche."
+    },
+    "optionsAmbient_modeOnce": {
+        "message": "Une fois par jour"
+    },
+    "optionsAmbient_modeEvery": {
+        "message": "À chaque fois"
+    },
+    "optionsAmbient_modeStill": {
+        "message": "Dessin fixe seul"
+    },
+    "optionsAmbient_modeOff": {
+        "message": "Désactivé"
+    },
+    "optionsAmbient_modeMixed": {
+        "message": "Variable"
     },
     "optionsAmbient_count": {
         "message": "$on$ sur $total$ actifs",

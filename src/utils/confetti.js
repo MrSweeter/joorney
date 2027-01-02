@@ -274,18 +274,6 @@ class Fetti {
     static randomPhysics(opts) {
         const radAngle = opts.angle * (Math.PI / 180);
         const radSpread = opts.spread * (Math.PI / 180);
-        let scalar = opts.scalar;
-        if (typeof scalar === 'function') {
-            scalar = scalar() ?? 1;
-        }
-        let gravity = opts.gravity;
-        if (typeof gravity === 'function') {
-            gravity = gravity() ?? 1;
-        }
-        let drift = opts.drift;
-        if (typeof drift === 'function') {
-            drift = drift() ?? 1;
-        }
 
         return new Fetti(
             opts.x,
@@ -300,15 +288,15 @@ class Fetti {
             0,
             opts.ticks,
             opts.decay,
-            drift,
+            opts.drift,
             Math.random() + 2,
             0,
             0,
             0,
             0,
-            gravity * 3,
+            opts.gravity * 3,
             0.6,
-            scalar,
+            opts.scalar,
             opts.flat,
             opts.alpha,
             { sway: opts.sway, spin: opts.spin, wind: opts.wind }
@@ -502,8 +490,6 @@ class Fetti {
         let alpha = 1 - progress;
         if (this.alpha.invert) {
             alpha = progress;
-        } else if (this.alpha.double) {
-            alpha = progress < 0.5 ? progress / 0.5 : progress > 0.5 ? 1 - (progress / 0.5 - 1) : 1;
         } else if (this.alpha.fade) {
             // Part of the life spent fading in, and as much fading out
             alpha = Math.min(1, progress / this.alpha.fade, (1 - progress) / this.alpha.fade);
@@ -516,19 +502,7 @@ class Fetti {
         context.fillStyle = `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${alpha})`;
         context.beginPath();
 
-        if (this.shape.type === 'path' && typeof this.shape.path === 'string' && Array.isArray(this.shape.matrix)) {
-            context.fill(
-                this.transformPath2D(
-                    this.shape.path,
-                    this.shape.matrix,
-                    this.x,
-                    this.y,
-                    Math.abs(x2 - x1) * 0.1,
-                    Math.abs(y2 - y1) * 0.1,
-                    (Math.PI / 10) * this.wobble
-                )
-            );
-        } else if (this.shape.type === 'bitmap') {
+        if (this.shape.type === 'bitmap') {
             this.updateFettiBitmap(context, x1, x2, y1, y2, alpha);
         } else if (this.shape === 'circle') {
             this.updateFettiCircle(context, x1, x2, y1, y2);
@@ -545,29 +519,6 @@ class Fetti {
         context.fill();
 
         return this.tick < this.totalTicks;
-    }
-
-    transformPath2D(pathString, pathMatrix, x, y, scaleX, scaleY, rotation) {
-        const path2d = new Path2D(pathString);
-
-        const t1 = new Path2D();
-        t1.addPath(path2d, new DOMMatrix(pathMatrix));
-
-        const t2 = new Path2D();
-        // see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix/DOMMatrix
-        t2.addPath(
-            t1,
-            new DOMMatrix([
-                Math.cos(rotation) * scaleX,
-                Math.sin(rotation) * scaleX,
-                -Math.sin(rotation) * scaleY,
-                Math.cos(rotation) * scaleY,
-                x,
-                y,
-            ])
-        );
-
-        return t2;
     }
 }
 
@@ -602,7 +553,6 @@ function getOrigin(options) {
 function getAlpha(options) {
     const alpha = prop(options, 'alpha', Object);
     alpha.max = prop(alpha, 'max', Number);
-    alpha.double = prop(alpha, 'double', Boolean);
     alpha.invert = prop(alpha, 'invert', Boolean);
 
     return alpha;
@@ -656,62 +606,8 @@ function hexToRgb(str) {
     };
 }
 
-export function shapeFromText(textData, flips = { vertical: false, horizontal: false }) {
-    let text;
-    let scalar = 1;
-    let color = '#000000';
-    let // see https://nolanlawson.com/2022/04/08/the-struggle-of-using-native-emoji-on-the-web/
-        fontFamily =
-            '"Twemoji Mozilla", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "EmojiOne Color", "Android Emoji", "system emoji", sans-serif';
-
-    if (typeof textData === 'string') {
-        text = textData;
-    } else {
-        text = textData.text;
-        scalar = 'scalar' in textData ? textData.scalar : scalar;
-        fontFamily = 'fontFamily' in textData ? textData.fontFamily : fontFamily;
-        color = 'color' in textData ? textData.color : color;
-    }
-
-    // all other confetti are 10 pixels,
-    // so this pixel size is the de-facto 100% scale confetti
-    const fontSize = 10 * scalar;
-    const font = `${fontSize}px ${fontFamily}`;
-
-    let canvas = new OffscreenCanvas(1, 1);
-    let ctx = canvas.getContext('2d');
-
-    ctx.font = font;
-    const size = ctx.measureText(text);
-    const width = Math.floor(size.width);
-    const height = Math.floor(size.fontBoundingBoxAscent + size.fontBoundingBoxDescent);
-
-    canvas = new OffscreenCanvas(width, height);
-    ctx = canvas.getContext('2d');
-    ctx.font = font;
-    ctx.fillStyle = color;
-
-    ctx.fillText(text, 0, fontSize);
-
-    const scale = 1 / scalar;
-
-    return {
-        type: 'bitmap',
-        // TODO these probably need to be transfered for workers
-        bitmap: canvas.transferToImageBitmap(),
-        matrix: [
-            scale * (flips?.horizontal ? -1 : 1),
-            0,
-            0,
-            scale * (flips?.vertical ? -1 : 1),
-            (-width * scale) / 2,
-            (-height * scale) / 2,
-        ],
-    };
-}
-
 /**
- * Shape of several colours, drawn once: a 'path' shape has a single colour and is parsed again on every frame.
+ * Shape of several colours, drawn once: its paths are not parsed again on every frame.
  * @param {{path: string, fill: string, alpha?: number, rotate?: number}[]} layers - bottom first, rotate in degrees
  * around the center
  * @param {number} box - side of the square the paths are drawn in, their size in pixels at scalar 1
@@ -739,63 +635,6 @@ export function shapeFromPaths(layers, box) {
         bitmap: canvas.transferToImageBitmap(),
         matrix: [1 / resolution, 0, 0, 1 / resolution, -box / 2, -box / 2],
     };
-}
-
-// note: you CAN only use a path for confetti.shapeFrompath(), but for
-// performance reasons it is best to use it once in development and save
-// the result to avoid the performance penalty at runtime
-// cf custom_path.js
-export function shapeFromPath(pathData) {
-    let path;
-    let matrix;
-
-    if (typeof pathData === 'string') {
-        path = pathData;
-    } else {
-        path = pathData.path;
-        matrix = pathData.matrix;
-    }
-
-    const path2d = new Path2D(path);
-    const tempCanvas = document.createElement('canvas');
-    const tempCtx = tempCanvas.getContext('2d');
-
-    if (!matrix) {
-        // attempt to figure out the width of the path, up to 1000x1000
-        const maxSize = 1000;
-        let minX = maxSize;
-        let minY = maxSize;
-        let maxX = 0;
-        let maxY = 0;
-
-        // do some line skipping... this is faster than checking
-        // every pixel and will be mostly still correct
-        for (let x = 0; x < maxSize; x += 2) {
-            for (let y = 0; y < maxSize; y += 2) {
-                if (tempCtx.isPointInPath(path2d, x, y, 'nonzero')) {
-                    minX = Math.min(minX, x);
-                    minY = Math.min(minY, y);
-                    maxX = Math.max(maxX, x);
-                    maxY = Math.max(maxY, y);
-                }
-            }
-        }
-
-        const width = maxX - minX;
-        const height = maxY - minY;
-
-        const maxDesiredSize = 10;
-        const scale = Math.min(maxDesiredSize / width, maxDesiredSize / height);
-
-        matrix = [scale, 0, 0, scale, -Math.round(width / 2 + minX) * scale, -Math.round(height / 2 + minY) * scale];
-    }
-
-    const d = {
-        type: 'path',
-        path: path,
-        matrix: matrix,
-    };
-    return d;
 }
 
 //#endregion

@@ -5,7 +5,11 @@
     "ambientSnow": "globe",
     "ambientSnowEnabled": true,
     "ambientStatus": {
-        "aprilfool-yly": false
+        "aprilfool-yly": false,
+        "halloween-yly": true,
+        "patrick-yly": true,
+        "spring-ssn": true,
+        "valentine-yly": false
     },
     "ambientWhitelistMode": false,
     "assignMeTaskEnabled": true,
