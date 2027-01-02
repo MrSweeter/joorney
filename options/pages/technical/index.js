@@ -43,12 +43,6 @@ const FLAGS = [
         helpKey: 'optionsTechnical_simulatedUiHelp',
     },
     {
-        key: 'omniboxFocusCurrentTab',
-        id: 'joorney_experimentalOmniboxFocusCurrentTab',
-        labelKey: 'optionsTechnical_omniboxCurrentTab',
-        helpKey: 'optionsTechnical_omniboxCurrentTabHelp',
-    },
-    {
         key: 'cacheEncodingBase64',
         id: 'joorney_experimentalBase64CacheEncoding',
         labelKey: 'optionsTechnical_base64Cache',

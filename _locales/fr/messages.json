@@ -1547,7 +1547,7 @@
         "message": "L'effet Tâche étoilée devient l'effet Priorité étoilée."
     },
     "migration_step_2": {
-        "message": "Supprime les paramètres restés d'anciennes migrations, enregistre les coordonnées de Thème automatique comme des nombres, et remplace les anciennes images par défaut de Masquer les applications par les nouvelles."
+        "message": "Supprime les paramètres qui ne sont plus utilisés, enregistre les coordonnées de Thème automatique comme des nombres, et remplace les anciennes images par défaut de Masquer les applications par les nouvelles."
     },
     "migration_running": {
         "message": "Migration en cours…"
@@ -2070,12 +2070,6 @@
     },
     "optionsTechnical_simulatedUiHelp": {
         "message": "« M'assigner » ajoute la personne à la page au lieu de la recharger."
-    },
-    "optionsTechnical_omniboxCurrentTab": {
-        "message": "Omnibox : ouvrir dans l'onglet actuel"
-    },
-    "optionsTechnical_omniboxCurrentTabHelp": {
-        "message": "Un résultat de la barre d'adresse s'ouvre dans l'onglet actuel au lieu d'un nouveau."
     },
     "optionsTechnical_base64Cache": {
         "message": "Encodage du cache : Base64"
