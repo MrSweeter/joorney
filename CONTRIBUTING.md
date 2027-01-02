@@ -18,6 +18,7 @@ Thank you for considering contributing to this project! Below is a guide on how 
    `npm install`
 3. **Make Your Changes**: Implement the desired modifications.
     - User-facing text goes in `_locales/<lang>/messages.json` (every language) and is read with `t('key')` from `src/utils/i18n.js`, or `data-i18n*` attributes + `applyI18n()` in HTML. Check the keys with `npm run i18n-check`.
+    - Start a new feature with `node scripts/feature.js create <name> 17+ -l -n` (`--help` for every option). It creates the feature folder and adds the feature to the state, texts and example settings files. `update` adds options to an existing feature.
 4. **Build for Development/Testing**:
    `npm run dev`
 5. **Update** the `CONTRIBUTORS.md` file to add your name.
