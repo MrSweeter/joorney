@@ -771,8 +771,10 @@
     margin-top: 40px;
 }
 
+/* A narrow column */
 .joorney-cm-view .joorney-panel-title {
     margin: 0;
+    font-size: 16px;
 }
 
 /* The menus of the browser on its page, one over the other: a picture of the result, not one more list */
