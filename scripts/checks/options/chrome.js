@@ -7,6 +7,7 @@ import { findTarget } from '../../../options/src/checklist/content.js';
 import { tours } from '../../../options/src/checklist/tour.js';
 import awesomeLoadingSmall from '../../../src/features/awesomeLoadingSmall/configuration.js';
 import contextOdooMenus from '../../../src/features/contextOdooMenus/configuration.js';
+import { ToastManager } from '../../../src/toast/index.js';
 import { MESSAGE_ACTION } from '../../../src/utils/messaging.js';
 import announces from '../../../store/announce.json';
 import { ACTIONS } from './actions.js';
@@ -165,6 +166,8 @@ const find = (selector) =>
     );
 
 const actionTools = {
+    // The one of the Odoo pages. Here, not in actions.js: index.js also reads that file, outside a browser
+    ToastManager,
     find,
     expect: (test, message) => waitFor(test, `not true: ${message}`),
     click: async (selector) => (await find(selector)).click(),

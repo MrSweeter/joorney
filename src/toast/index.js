@@ -54,8 +54,11 @@ export const ToastManager = {
         return this._notify(feature, title, message, 'info', force);
     },
 
-    warn(feature, title, message, force = false) {
-        return this._notify(feature, title, message, 'warning', force);
+    /**
+     * @param {{ label: string, onClick: function }} [action] a button, the toast then stays until it is closed
+     */
+    warn(feature, title, message, force = false, action = undefined) {
+        return this._notify(feature, title, message, 'warning', force, action);
     },
 
     error(feature, title, message, force = false) {
@@ -66,7 +69,7 @@ export const ToastManager = {
         return this._notify(feature, title, message, 'success', force);
     },
 
-    async _notify(feature, title, message, type, force) {
+    async _notify(feature, title, message, type, force, action = undefined) {
         if (!this.toastType) {
             // Not loaded (unsupported version, non-Odoo page...): fallback to console
             Console.warn(`[${feature}] ${title}: ${message}`);
@@ -97,23 +100,23 @@ export const ToastManager = {
         }
 
         if (this.isLargeMode()) {
-            this._ui(feature, title, message, type, true);
+            this._ui(feature, title, message, type, true, action);
             return true;
         }
 
         this._log(feature, title, message, type, false);
-        this._ui(feature, title, message, type, false);
+        this._ui(feature, title, message, type, false, action);
 
         return true;
     },
 
-    _ui(feature, title, message, type, large) {
+    _ui(feature, title, message, type, large, action = undefined) {
         const container = document.getElementById(ToastContainerElementID);
         if (!container) return;
-        const item = buildToastItem(feature, title, message, type, large);
+        const item = buildToastItem(feature, title, message, type, large, action);
         container.appendChild(item);
         const toastID = item.id;
-        existingToast[toastID] = { msg: message, id: this._show(toastID) };
+        existingToast[toastID] = { msg: message, id: this._show(toastID, action) };
     },
 
     _log(feature, title, message, type, antispam = true) {
@@ -145,7 +148,7 @@ export const ToastManager = {
         }
     },
 
-    _show(toastID) {
+    _show(toastID, action) {
         const toast = document.getElementById(toastID);
         if (!toast) return;
 
@@ -159,6 +162,12 @@ export const ToastManager = {
 
         document.getElementById(`close-${toastID}`).onclick = () => this._hide(toastID);
         toast.onclick = () => this._hide(toastID);
+
+        if (action) {
+            // The click also reaches the toast, which closes
+            toast.querySelector('.toast-action').onclick = () => action.onClick();
+            return undefined;
+        }
 
         return setTimeout(
             () => {
