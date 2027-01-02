@@ -41,7 +41,6 @@ export const baseSettings = {
     // Experimental
     developerMode: false,
     useSimulatedUI: false,
-    cacheEncodingBase64: true,
 };
 
 export const extensionFeatureState = FeaturesState;

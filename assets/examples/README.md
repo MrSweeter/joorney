@@ -6,7 +6,7 @@ and migrating `v0` gives exactly `v3`.
 
 | File | Joorney | Format |
 | --- | --- | --- |
-| [joorney_settings_v3.json](joorney_settings_v3.json) | 3.0.0+ | current export format, with the `__joorney` file metadata. Theme Switch coordinates are numbers (text up to v2), without `omniboxFocusCurrentTab` |
+| [joorney_settings_v3.json](joorney_settings_v3.json) | 3.0.0+ | current export format, with the `__joorney` file metadata. Theme Switch coordinates are numbers (text up to v2), without `omniboxFocusCurrentTab` and `cacheEncodingBase64` |
 | [joorney_settings_v2.json](joorney_settings_v2.json) | 2.4.0 – 2.7.x | `starringPriorityEffect*`, no file metadata |
 | [joorney_settings_v1.json](joorney_settings_v1.json) | 1.0.0 – 2.3.x | the starring effect still named `starringTaskEffect*` |
 | [joorney_settings_v0.json](joorney_settings_v0.json) | before 1.0.0 | no version, one global `originsFilterIsBlacklist` instead of a mode per feature |

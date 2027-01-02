@@ -2071,12 +2071,6 @@
     "optionsTechnical_simulatedUiHelp": {
         "message": "« M'assigner » ajoute la personne à la page au lieu de la recharger."
     },
-    "optionsTechnical_base64Cache": {
-        "message": "Encodage du cache : Base64"
-    },
-    "optionsTechnical_base64CacheHelp": {
-        "message": "Pour les données en cache sur cet appareil."
-    },
     "optionsTechnical_fallbacks": {
         "message": "Replis des actions de fenêtre"
     },
